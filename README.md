@@ -46,7 +46,7 @@ The `data.json` file is generated from the upstream NC Resources spreadsheet by 
 
 - **NC flag palette:** blue `#002868`, red `#CE1126`, gold `#F5B335`, cream `#FAF6E8`
 - **Mobile-first:** designed for a borrowed phone on a slow connection. Filters are top-of-page, results are full-width cards, calls and directions are one tap away.
-- **No tracking:** no analytics, no cookies, no third-party scripts. Even the data file lives on the same origin.
+- **Lightweight & ad-free:** no logins, no ads, and the directory data file lives on the same origin. Uses Google Analytics 4 (`G-ZEGMQ54LX8`) on the live domain for aggregate traffic measurement.
 - **Print-friendly:** the print stylesheet hides the chrome so a social worker can print a filtered list.
 
 ## License
