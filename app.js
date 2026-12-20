@@ -43,6 +43,7 @@
   const toastEl = $("toast");
 
   const SAVED_STORAGE_KEY = "ncresources_saved_v1";
+  const RENDER_PAGE_SIZE = 100;
   const SSN_RE = /social security\s*(card|cards|number|numbers|num|#|information|info)|\bssn\b|\bssns\b|ss\s*card|ss#|social security or medicard/i;
 
   let dataset = null;
@@ -53,6 +54,8 @@
   let viewingSaved = false;
   let refine = { verified: false, phone: false, website: false, noSsn: false, onlySsn: false };
   let toastTimer = null;
+  let activeRenderedRows = [];
+  let renderedCount = 0;
 
   const POPULAR_CITIES = [
     "Raleigh",
@@ -88,6 +91,9 @@
     "NW", "NE", "SW", "SE", "PO", "LLC", "INC", "ST", "MT", "HQ", "CC", "BATS",
     "CARE", "HOPE", "STEP", "ACTS", "SHIIP", "DHS", "HHS", "DHHS", "DPS",
     "MOM", "SHAC", "DEQ", "WAP", "NCHFA", "FCC", "GEM", "MTW", "CVAN",
+    "FQHC", "CSBG", "NEMT", "NCDOT", "NCCAA", "NCCHCA", "NCCASA", "NCCEH",
+    "SHP", "SVDP", "NAMI", "BHUC", "FBC", "CSLC", "MCO", "LME", "AAA",
+    "VSO", "EBCI", "WDB", "SFMNP", "CENC", "NWNC", "SENC", "PHA", "USDA",
   ]);
   const MINOR_WORDS = new Set(["of", "the", "and", "in", "for", "at", "by", "to", "on", "a", "an", "or"]);
 
@@ -345,6 +351,8 @@
       footBy: "by Diana K @",
       footUpdated: "Updated",
       footAbout: "About this directory & hotlines",
+      showMore: "Show more agencies",
+      remainingLabel: "remaining",
     },
     es: {
       skipLink: "Ir a búsqueda y filtros",
@@ -452,6 +460,8 @@
       footBy: "por Diana K @",
       footUpdated: "Actualizado",
       footAbout: "Acerca del directorio y líneas de ayuda",
+      showMore: "Mostrar más agencias",
+      remainingLabel: "más",
     },
   };
 
@@ -1021,12 +1031,32 @@
       <p>nc-resources.org · Printed ${escapeHtml(today)} · Please call agencies before visiting · 24/7 referrals: 2-1-1 · Crisis: 988 · Emergency: 911</p>`;
   }
 
+  function loadMoreMarkup(remaining) {
+    if (remaining <= 0) return "";
+    const nextBatch = Math.min(RENDER_PAGE_SIZE, remaining);
+    return `<div class="load-more-wrap"><button type="button" class="load-more-btn" data-load-more="true">${escapeHtml(t("showMore"))} (+${nextBatch.toLocaleString()} · ${remaining.toLocaleString()} ${escapeHtml(t("remainingLabel"))})</button></div>`;
+  }
+
+  function renderMoreResults(expandAll) {
+    if (!activeRenderedRows.length || renderedCount >= activeRenderedRows.length) return;
+    const existingWrap = resultsEl.querySelector(".load-more-wrap");
+    if (existingWrap) existingWrap.remove();
+    const nextEnd = expandAll
+      ? activeRenderedRows.length
+      : Math.min(renderedCount + RENDER_PAGE_SIZE, activeRenderedRows.length);
+    const chunkHtml = activeRenderedRows.slice(renderedCount, nextEnd).map(cardHTML).join("");
+    renderedCount = nextEnd;
+    resultsEl.insertAdjacentHTML("beforeend", chunkHtml + loadMoreMarkup(activeRenderedRows.length - renderedCount));
+  }
+
   function render(state) {
     updateSavedBadges();
     syncRefineButtons();
     const rows = filterRows(state);
 
     if (rows === null) {
+      activeRenderedRows = [];
+      renderedCount = 0;
       homeDiscoveryEl.classList.remove("is-hidden");
       toolbarEl.classList.add("is-hidden");
       statewideSectionEl.classList.add("is-hidden");
@@ -1064,6 +1094,8 @@
     updatePrintHeader(state, rows.length + statewideExtra.length);
 
     if (rows.length === 0) {
+      activeRenderedRows = [];
+      renderedCount = 0;
       resultsEl.innerHTML = viewingSaved
         ? `<div class="empty"><p><strong>${escapeHtml(t("savedHeading"))}</strong></p><p>${escapeHtml(t("savedEmpty"))}</p></div>`
         : `<div class="empty">
@@ -1072,7 +1104,9 @@
             <p>${escapeHtml(t("noMatches211"))} <a href="tel:211"><strong>2-1-1</strong></a>.</p>
           </div>`;
     } else {
-      resultsEl.innerHTML = rows.map(cardHTML).join("");
+      activeRenderedRows = rows;
+      renderedCount = Math.min(RENDER_PAGE_SIZE, rows.length);
+      resultsEl.innerHTML = rows.slice(0, renderedCount).map(cardHTML).join("") + loadMoreMarkup(rows.length - renderedCount);
     }
 
     if (statewideExtra.length > 0 && (state.bucket || state.search || rows.length < 15)) {
@@ -1090,6 +1124,12 @@
   function handleCardActions(container) {
     if (!container) return;
     container.addEventListener("click", (e) => {
+      const loadMoreBtn = e.target.closest("[data-load-more]");
+      if (loadMoreBtn) {
+        renderMoreResults(false);
+        return;
+      }
+
       const saveBtn = e.target.closest(".save-btn");
       if (saveBtn) {
         const id = Number(saveBtn.dataset.saveId);
@@ -1225,7 +1265,11 @@
 
     clearBtn.addEventListener("click", clearAll);
     if (allCategoriesBtn) allCategoriesBtn.addEventListener("click", clearAll);
-    if (printBtn) printBtn.addEventListener("click", () => window.print());
+    if (printBtn) printBtn.addEventListener("click", () => {
+      renderMoreResults(true);
+      window.print();
+    });
+    window.addEventListener("beforeprint", () => renderMoreResults(true));
 
     if (copyListBtn) {
       copyListBtn.addEventListener("click", () => {

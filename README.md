@@ -14,7 +14,7 @@ A pure static site — vanilla HTML, CSS, JavaScript. No framework, no build ste
 ├── about.html              about + disclaimer
 ├── styles.css              NC state flag-inspired theme
 ├── app.js                  filter logic + result rendering
-├── data.json               the resource directory (~2,500 rows)
+├── data.json               the resource directory (~10,276 rows across all 100 NC counties)
 ├── favicon.svg             star icon
 ├── manifest.webmanifest    PWA manifest
 └── vercel.json             headers + caching config
