@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://nc-resources.org";
-const CSS_VER = "8";
+const CSS_VER = "9";
 const JS_VER = "10";
 const ANALYTICS_VER = "1";
 const SEO_JS_VER = "1";
@@ -653,7 +653,7 @@ function footerHtml(lang = "en") {
       <p><strong>Este es un servicio público gratuito.</strong> La información fue recopilada de los sitios de cada agencia, directorios de NC DHHS y redes públicas. Los horarios y teléfonos cambian con frecuencia. <strong>Por favor llama antes de ir.</strong></p>
     </div>
     <div class="foot-bottom">
-      <p class="credit">Hecho con <span aria-hidden="true">❤️</span><span class="visually-hidden"> amor </span>por Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a></p>
+      <p class="credit">Hecho con <span aria-hidden="true">❤️</span><span class="visually-hidden"> amor </span>por Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
       <p class="meta">Actualizado ${escapeHtml(formatVerifiedDate(generatedAt))} · <a href="/">English Directory</a> · <a href="/counties">100 Condados</a> · <a href="/statewide">Estatal NC</a> · <a href="/about">Acerca de</a></p>
     </div>
   </div>
@@ -668,7 +668,7 @@ function footerHtml(lang = "en") {
       <p><strong>This is a free public service.</strong> Information was gathered from each agency's own website, NC DHHS county directories, and public referral networks. Agency hours, phone numbers, and funding change frequently. <strong>Please call before going.</strong></p>
     </div>
     <div class="foot-bottom">
-      <p class="credit">Built with <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span>by Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a></p>
+      <p class="credit">Built with <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span>by Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
       <p class="meta">Updated ${escapeHtml(formatVerifiedDate(generatedAt))} · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/es">Español</a> · <a href="/about">About &amp; Hotlines</a></p>
     </div>
   </div>
@@ -2194,7 +2194,7 @@ ${safeJsonLd(homeJsonLd)}
     </div>
 
     <div class="foot-bottom">
-      <p class="credit"><span data-i18n="footBuilt">Built with</span> <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span><span data-i18n="footBy">by Diana K @</span> <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a></p>
+      <p class="credit"><span data-i18n="footBuilt">Built with</span> <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span><span data-i18n="footBy">by Diana K @</span> <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
       <p class="meta"><span data-i18n="footUpdated">Updated</span> <span id="data-date" aria-live="polite">${escapeHtml(formatVerifiedDate(generatedAt))}</span> · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/es">Español</a> · <a href="/about" data-i18n="footAbout">About this directory &amp; hotlines</a></p>
     </div>
   </div>
