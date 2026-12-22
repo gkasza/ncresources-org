@@ -1,0 +1,78 @@
+# NC Resources (nc-resources.org)
+
+> Free, independent, ad-free public service directory of 10,276 verified community assistance programs across all 100 North Carolina counties (522 cities & towns, 14 help categories, English & Spanish).
+
+## 24/7 Urgent North Carolina Hotlines
+- Life-Threatening Emergency: 911
+- 24/7 Community Referrals (Food, Rent, Shelter, Utilities): 2-1-1 (NC 211)
+- Mental Health & Crisis Lifeline: 988 (Veterans press 1, Español press 2)
+- National Domestic Violence Hotline (24/7): 1-800-799-7233
+- NC Veterans Support (NC4VETS): 1-844-624-8387
+- NC Peer Warmline (24/7): 1-855-733-7762
+
+## Main Directory & Hub Pages
+- [Interactive Directory (English)](https://nc-resources.org/): Search and filter 10,276 listings by city, county, category, keyword, or SSN requirement.
+- [Directorio en Español](https://nc-resources.org/es): Recursos gratuitos en los 100 condados de Carolina del Norte.
+- [All 100 North Carolina Counties](https://nc-resources.org/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, and clinics.
+- [Statewide North Carolina Programs](https://nc-resources.org/statewide): 142 statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, and NC MedAssist.
+- [About & 24/7 NC Hotlines](https://nc-resources.org/about): Data sources, verification standards, and emergency hotlines.
+
+## Help Categories
+- [Free Food Pantries, Food Banks & Meals in North Carolina](https://nc-resources.org/help/food-and-meals): 2,943 verified listings
+- [Rent & Housing Assistance Programs in North Carolina](https://nc-resources.org/help/rent-and-housing): 881 verified listings
+- [Emergency Homeless Shelters in North Carolina](https://nc-resources.org/help/emergency-shelter): 495 verified listings
+- [Electric, Gas & Water Utility Bill Help in North Carolina](https://nc-resources.org/help/utilities): 602 verified listings
+- [Free Medical Clinics, Dental Care & Medicaid in North Carolina](https://nc-resources.org/help/healthcare-and-medicaid): 1,303 verified listings
+- [Free Mental Health, Crisis Support & Domestic Violence Help in NC](https://nc-resources.org/help/mental-health-and-crisis): 777 verified listings
+- [Childcare, WIC, SNAP & Family Support in North Carolina](https://nc-resources.org/help/childcare-and-family): 669 verified listings
+- [Free Diaper Banks, Formula & Baby Supplies in North Carolina](https://nc-resources.org/help/diapers-and-baby-supplies): 290 verified listings
+- [Free Clothing Closets, Winter Coats & School Clothes in NC](https://nc-resources.org/help/free-clothing): 368 verified listings
+- [Free & Low-Cost Medical & Community Transportation in NC](https://nc-resources.org/help/transportation): 254 verified listings
+- [Free Hygiene Supplies, Showers & Laundry in North Carolina](https://nc-resources.org/help/personal-care-and-hygiene): 252 verified listings
+- [Free Furniture, Beds & Household Goods in North Carolina](https://nc-resources.org/help/household-goods): 320 verified listings
+- [Free Tax Prep (VITA) & Emergency Financial Help in North Carolina](https://nc-resources.org/help/tax-and-financial-help): 236 verified listings
+- [Community Aid, Summer Meals & Disaster Relief in North Carolina](https://nc-resources.org/help/community-aid): 886 verified listings
+
+## Major County Pages (All 100 Available at https://nc-resources.org/county/<county>-county-nc)
+- [Wake County, NC](https://nc-resources.org/county/wake-county-nc): 422 verified listings
+- [Mecklenburg County, NC](https://nc-resources.org/county/mecklenburg-county-nc): 349 verified listings
+- [Guilford County, NC](https://nc-resources.org/county/guilford-county-nc): 275 verified listings
+- [Forsyth County, NC](https://nc-resources.org/county/forsyth-county-nc): 259 verified listings
+- [Durham County, NC](https://nc-resources.org/county/durham-county-nc): 228 verified listings
+- [Cumberland County, NC](https://nc-resources.org/county/cumberland-county-nc): 194 verified listings
+- [Buncombe County, NC](https://nc-resources.org/county/buncombe-county-nc): 372 verified listings
+- [New Hanover County, NC](https://nc-resources.org/county/new-hanover-county-nc): 161 verified listings
+- [Gaston County, NC](https://nc-resources.org/county/gaston-county-nc): 210 verified listings
+- [Catawba County, NC](https://nc-resources.org/county/catawba-county-nc): 211 verified listings
+- [Orange County, NC](https://nc-resources.org/county/orange-county-nc): 150 verified listings
+- [Pitt County, NC](https://nc-resources.org/county/pitt-county-nc): 146 verified listings
+- [Union County, NC](https://nc-resources.org/county/union-county-nc): 79 verified listings
+- [Cabarrus County, NC](https://nc-resources.org/county/cabarrus-county-nc): 122 verified listings
+- [Johnston County, NC](https://nc-resources.org/county/johnston-county-nc): 123 verified listings
+- [Iredell County, NC](https://nc-resources.org/county/iredell-county-nc): 128 verified listings
+- [Onslow County, NC](https://nc-resources.org/county/onslow-county-nc): 104 verified listings
+- [Alamance County, NC](https://nc-resources.org/county/alamance-county-nc): 125 verified listings
+- [Rowan County, NC](https://nc-resources.org/county/rowan-county-nc): 92 verified listings
+- [Robeson County, NC](https://nc-resources.org/county/robeson-county-nc): 117 verified listings
+
+## Major City Pages
+- [Asheville, NC](https://nc-resources.org/city/asheville-nc): 349 verified listings
+- [Charlotte, NC](https://nc-resources.org/city/charlotte-nc): 343 verified listings
+- [Raleigh, NC](https://nc-resources.org/city/raleigh-nc): 340 verified listings
+- [Winston-Salem, NC](https://nc-resources.org/city/winston-salem-nc): 306 verified listings
+- [Durham, NC](https://nc-resources.org/city/durham-nc): 274 verified listings
+- [Greenville, NC](https://nc-resources.org/city/greenville-nc): 234 verified listings
+- [Fayetteville, NC](https://nc-resources.org/city/fayetteville-nc): 224 verified listings
+- [Wilmington, NC](https://nc-resources.org/city/wilmington-nc): 202 verified listings
+- [Elizabeth City, NC](https://nc-resources.org/city/elizabeth-city-nc): 197 verified listings
+- [Greensboro, NC](https://nc-resources.org/city/greensboro-nc): 197 verified listings
+- [Gastonia, NC](https://nc-resources.org/city/gastonia-nc): 172 verified listings
+- [Hickory, NC](https://nc-resources.org/city/hickory-nc): 147 verified listings
+- [New Bern, NC](https://nc-resources.org/city/new-bern-nc): 131 verified listings
+- [Henderson, NC](https://nc-resources.org/city/henderson-nc): 126 verified listings
+- [Shelby, NC](https://nc-resources.org/city/shelby-nc): 117 verified listings
+- [Statesville, NC](https://nc-resources.org/city/statesville-nc): 113 verified listings
+- [Hendersonville, NC](https://nc-resources.org/city/hendersonville-nc): 112 verified listings
+- [Boone, NC](https://nc-resources.org/city/boone-nc): 102 verified listings
+- [Rocky Mount, NC](https://nc-resources.org/city/rocky-mount-nc): 102 verified listings
+- [Goldsboro, NC](https://nc-resources.org/city/goldsboro-nc): 98 verified listings

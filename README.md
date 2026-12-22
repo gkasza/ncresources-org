@@ -2,7 +2,7 @@
 
 A free, mobile-first directory of community help — food banks, shelters, diaper banks, rent and utility assistance, transportation, and more — across North Carolina.
 
-**Live site:** [ncresources.org](https://ncresources.org) (once deployed)
+**Live site:** [nc-resources.org](https://nc-resources.org)
 
 ## What's in this repo
 
@@ -40,7 +40,8 @@ The `data.json` file is generated from the upstream NC Resources spreadsheet by 
 
 1. Re-run the data pipeline against [nc211.org](https://nc211.org) (see the data project README)
 2. Re-run `python scripts/export_to_json.py` to regenerate `data.json`
-3. Commit + push; Vercel auto-deploys
+3. Re-run `node scripts/build-seo.mjs` to regenerate static county/city/category SEO pages, `index.html`, `sitemap.xml`, and `llms.txt`
+4. Commit + push; Vercel auto-deploys
 
 ## Design notes
 

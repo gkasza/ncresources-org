@@ -56,6 +56,14 @@
   let toastTimer = null;
   let activeRenderedRows = [];
   let renderedCount = 0;
+  let searchTrackTimer = null;
+  let lastFilterSig = "";
+
+  function track(eventName, params) {
+    if (typeof window.ncrTrack === "function") {
+      window.ncrTrack(eventName, params);
+    }
+  }
 
   const POPULAR_CITIES = [
     "Raleigh",
@@ -970,8 +978,14 @@
       ? `<div class="verified">${escapeHtml(t("lastChecked"))} <time datetime="${escapeHtml(r.last_verified)}">${escapeHtml(formatVerifiedDate(r.last_verified))}</time></div>`
       : "";
 
+    const dataAttrs = [
+      r.county ? `data-county="${escapeHtml(r.county)}"` : "",
+      r.city ? `data-city="${escapeHtml(r.city)}"` : "",
+      r.bucket ? `data-bucket="${escapeHtml(r.bucket)}"` : "",
+    ].filter(Boolean).join(" ");
+
     return `
-    <article class="card" ${flagAttr}${ssnAttr}>
+    <article class="card" ${flagAttr}${ssnAttr}${dataAttrs ? " " + dataAttrs : ""}>
       <header class="card-head">
         <div class="card-top-row">
           <div class="card-badges">${badges.join("")}</div>
@@ -1135,6 +1149,7 @@
         const id = Number(saveBtn.dataset.saveId);
         if (!id) return;
         const willSave = !savedIds.has(id);
+        const cardEl = saveBtn.closest(".card");
         if (willSave) {
           savedIds.add(id);
           showToast(t("savedToast"));
@@ -1142,6 +1157,12 @@
           savedIds.delete(id);
           showToast(t("removedToast"));
         }
+        track("resource_save", {
+          action: willSave ? "save" : "remove",
+          county: cardEl && cardEl.dataset.county,
+          city: cardEl && cardEl.dataset.city,
+          help_category: cardEl && cardEl.dataset.bucket,
+        });
         persistSavedIds();
         if (viewingSaved) {
           render(readState());
@@ -1166,6 +1187,12 @@
         if (span) span.textContent = open ? t("detailsHide") : t("detailsOpen");
         if (!open) return;
 
+        track("resource_details_open", {
+          county: card && card.dataset.county,
+          city: card && card.dataset.city,
+          help_category: card && card.dataset.bucket,
+        });
+
         const rowId = toggle.dataset.rowId;
         const para = detail.querySelector("p[data-detail-for]");
         if (!para || !rowId || para.dataset.loaded === "true") return;
@@ -1187,6 +1214,11 @@
         const id = Number(shareBtn.dataset.shareId);
         const row = dataset.rows.find((r) => r.id === id);
         if (!row) return;
+        track("resource_share", {
+          county: row.county || "",
+          city: row.city || "",
+          help_category: row.bucket || "",
+        });
         const text = formatListingForShare(row) + "\nFound via https://nc-resources.org/ (please call before going)";
         if (navigator.share) {
           navigator.share({ title: formatAgencyName(row.agency), text }).catch(() => {});
@@ -1200,12 +1232,6 @@
   function applyState(state, push) {
     populateFacets(state);
     render(state);
-    const newUrl = urlFromState(state);
-    if (push) {
-      history.pushState(state, "", newUrl);
-    } else {
-      history.replaceState(state, "", newUrl);
-    }
     const titleParts = ["NC Resources"];
     if (viewingSaved) {
       titleParts.push("Saved List");
@@ -1215,6 +1241,59 @@
       if (state.search) titleParts.push(`"${state.search}"`);
     }
     document.title = titleParts.join(" · ") + " — Free help across North Carolina";
+
+    if (state.placeType === "county" && state.placeValue) {
+      document.documentElement.dataset.county = state.placeValue;
+      delete document.documentElement.dataset.city;
+    } else if (state.placeType === "city" && state.placeValue) {
+      document.documentElement.dataset.city = state.placeValue;
+      delete document.documentElement.dataset.county;
+    } else {
+      delete document.documentElement.dataset.county;
+      delete document.documentElement.dataset.city;
+    }
+    if (state.bucket) {
+      document.documentElement.dataset.category = state.bucket;
+    } else {
+      delete document.documentElement.dataset.category;
+    }
+
+    const newUrl = urlFromState(state);
+    if (push) {
+      history.pushState(state, "", newUrl);
+    } else {
+      history.replaceState(state, "", newUrl);
+    }
+
+    if (push && (state.placeValue || state.bucket)) {
+      const sig = `${state.placeType}|${state.placeValue}|${state.bucket}`;
+      if (sig !== lastFilterSig) {
+        lastFilterSig = sig;
+        track("directory_filter", {
+          place_type: state.placeType,
+          county: state.placeType === "county" ? state.placeValue : (state.placeValue === "Statewide" ? "Statewide" : ""),
+          city: state.placeType === "city" ? state.placeValue : "",
+          help_category: state.bucket,
+          result_count: activeRenderedRows.length,
+        });
+      }
+    }
+
+    if (push && state.search && state.search.length >= 2) {
+      clearTimeout(searchTrackTimer);
+      searchTrackTimer = setTimeout(() => {
+        const cur = readState();
+        if (cur.search && cur.search.length >= 2) {
+          track("directory_search", {
+            search_term: cur.search,
+            county: cur.placeType === "county" ? cur.placeValue : "",
+            city: cur.placeType === "city" ? cur.placeValue : "",
+            help_category: cur.bucket,
+            result_count: activeRenderedRows.length,
+          });
+        }
+      }, 900);
+    }
   }
 
   function clearAll() {
@@ -1267,6 +1346,14 @@
     if (allCategoriesBtn) allCategoriesBtn.addEventListener("click", clearAll);
     if (printBtn) printBtn.addEventListener("click", () => {
       renderMoreResults(true);
+      const s = readState();
+      track("print_list", {
+        county: s.placeType === "county" ? s.placeValue : "",
+        city: s.placeType === "city" ? s.placeValue : "",
+        help_category: s.bucket,
+        result_count: activeRenderedRows.length,
+        viewing_saved: viewingSaved ? "yes" : "no",
+      });
       window.print();
     });
     window.addEventListener("beforeprint", () => renderMoreResults(true));
@@ -1369,6 +1456,7 @@
         if (!lang || lang === currentLang) return;
         currentLang = lang;
         applyTranslations();
+        track("language_switch", { ui_language: lang });
         if (dataset && dataDateEl && dataset.generated_at) {
           dataDateEl.textContent = formatVerifiedDate(dataset.generated_at);
         }
@@ -1444,7 +1532,7 @@
     });
 
     try {
-      const res = await fetch("/data.json", { cache: "no-cache" });
+      const res = await fetch("/data.json", { credentials: "omit" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       dataset = await res.json();
     } catch (err) {
