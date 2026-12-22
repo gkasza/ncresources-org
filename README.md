@@ -42,6 +42,7 @@ The `data.json` file is generated from the upstream NC Resources spreadsheet by 
 2. Re-run `python scripts/export_to_json.py` to regenerate `data.json`
 3. Re-run `node scripts/build-seo.mjs` to regenerate static county/city/category SEO pages, `index.html`, `sitemap.xml`, and `llms.txt`
 4. Commit + push; Vercel auto-deploys
+5. Run `node scripts/ping-indexnow.mjs` to notify Bing/IndexNow immediately of updated URLs
 
 ## Design notes
 
