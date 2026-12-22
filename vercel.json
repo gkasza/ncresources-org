@@ -4,6 +4,14 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        { "type": "host", "value": "www.nc-resources.org" }
+      ],
+      "destination": "https://nc-resources.org/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         { "type": "host", "value": "www.nc-resources.org" }

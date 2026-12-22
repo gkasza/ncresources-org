@@ -1532,7 +1532,7 @@
     });
 
     try {
-      const res = await fetch("/data.json", { credentials: "omit" });
+      const res = await fetch("/data.json", { mode: "cors", credentials: "omit" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       dataset = await res.json();
     } catch (err) {
