@@ -731,7 +731,7 @@ function pageShell({
 <link rel="canonical" href="${escapeHtml(canonical)}" />
 ${hreflangTags}
 <title>${escapeHtml(title)}</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="stylesheet" href="/styles.css?v=${CSS_VER}" />
 <script src="/analytics.js?v=${ANALYTICS_VER}" defer></script>
@@ -748,7 +748,7 @@ ${urgentBarHtml(lang)}
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-inner">
     <a href="/" class="brand" aria-label="NC Resources home">
-      <span class="brand-halo"><img src="/favicon.svg" class="brand-logo" width="44" height="44" alt="" aria-hidden="true" /></span>
+      <span class="brand-halo"><img src="/favicon.svg?v=2" class="brand-logo" width="44" height="44" alt="" aria-hidden="true" /></span>
       <span class="brand-text">
         <strong>NC Resources</strong>
         <em>${lang === "es" ? "Ayuda comunitaria gratis · Los 100 condados de NC" : "Free community help · All 100 NC counties"}</em>
@@ -1905,7 +1905,7 @@ for (const city of topCities) {
 <link rel="alternate" hreflang="es-US" href="${SITE}/es" />
 <link rel="alternate" hreflang="x-default" href="${SITE}/" />
 <title>${escapeHtml(pageTitle)}</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="stylesheet" href="/styles.css?v=${CSS_VER}" />
 <link rel="preload" href="/data.json" as="fetch" type="application/json" crossorigin="anonymous" />
@@ -1939,7 +1939,7 @@ ${safeJsonLd(homeJsonLd)}
   <div class="hero-inner">
     <a href="/" class="brand" aria-label="NC Resources home">
       <span class="brand-halo">
-        <img src="/favicon.svg" class="brand-logo" width="44" height="44" alt="" aria-hidden="true" />
+        <img src="/favicon.svg?v=2" class="brand-logo" width="44" height="44" alt="" aria-hidden="true" />
       </span>
       <span class="brand-text">
         <strong>NC Resources</strong>

@@ -6,43 +6,44 @@
     </clipPath>
   </defs>
   <g clip-path="url(#circle-clip)">
-    <!-- right half of flag: red on top, white below -->
-    <rect x="36" y="0"  width="64" height="50" fill="#CE1126" />
-    <rect x="36" y="50" width="64" height="50" fill="#FFFFFF" />
-    <!-- left canton: blue -->
-    <rect x="0" y="0" width="36" height="100" fill="#002868" />
+    <!-- right side of flag: red on top, white below -->
+    <rect x="48" y="0"  width="52" height="50" fill="#CE1126" />
+    <rect x="48" y="50" width="52" height="50" fill="#FFFFFF" />
+    <!-- left canton: NC flag navy blue -->
+    <rect x="0" y="0" width="48" height="100" fill="#002868" />
 
-    <!-- gold scroll bar top (date stripe stylized) -->
-    <rect x="2.5" y="14" width="31" height="3" fill="#F5B335" />
-    <!-- gold scroll bar bottom -->
-    <rect x="2.5" y="83" width="31" height="3" fill="#F5B335" />
+    <!-- gold scroll bars (top & bottom, cleanly inset from circle curve) -->
+    <rect x="13" y="23" width="28" height="3.2" rx="1.6" fill="#F5B335" />
+    <rect x="13" y="73.8" width="28" height="3.2" rx="1.6" fill="#F5B335" />
 
-    <!-- N (gold serif) -->
-    <text x="3" y="62"
+    <!-- N (gold serif, cleanly spaced left of star) -->
+    <text x="12" y="56"
+          text-anchor="middle"
           font-family="Georgia, 'Times New Roman', serif"
-          font-size="24" font-weight="700"
+          font-size="16" font-weight="700"
           fill="#F5B335">N</text>
 
-    <!-- 5-point gold star, centered in blue panel -->
-    <path d="M18 41
-             L20.4 47.4
-             L27.2 47.7
-             L21.9 51.9
-             L23.7 58.5
-             L18 54.7
-             L12.3 58.5
-             L14.1 51.9
-             L8.8 47.7
-             L15.6 47.4 Z"
-          fill="#F5B335" />
+    <!-- 5-point white star (authentic NC flag), centered cleanly between N and C -->
+    <path d="M26 43.8
+             L27.5 48.2
+             L32.1 48.3
+             L28.4 51.1
+             L29.8 55.5
+             L26 52.8
+             L22.2 55.5
+             L23.6 51.1
+             L19.9 48.3
+             L24.5 48.2 Z"
+          fill="#FFFFFF" />
 
-    <!-- C (gold serif) -->
-    <text x="22.5" y="62"
+    <!-- C (gold serif, cleanly spaced right of star) -->
+    <text x="39.5" y="56"
+          text-anchor="middle"
           font-family="Georgia, 'Times New Roman', serif"
-          font-size="24" font-weight="700"
+          font-size="16" font-weight="700"
           fill="#F5B335">C</text>
 
     <!-- subtle inner ring for crispness -->
-    <circle cx="50" cy="50" r="49.25" fill="none" stroke="#001a4a" stroke-width="0.6" opacity="0.4" />
+    <circle cx="50" cy="50" r="49.25" fill="none" stroke="#001a4a" stroke-width="0.8" opacity="0.45" />
   </g>
 </svg>
