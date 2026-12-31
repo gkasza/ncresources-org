@@ -2105,6 +2105,99 @@ body.is-loading .filters-shell::after {
   margin-top: 2.25rem;
 }
 
+/* ---------- Action Guides & Outdated-Info Feedback ---------- */
+.guide-article {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  box-shadow: var(--shadow-xs);
+  margin-top: 1.25rem;
+}
+.guide-article h2 {
+  margin: 1.65rem 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+  color: var(--navy);
+}
+.guide-article h2:first-child { margin-top: 0; }
+.guide-article p,
+.guide-article li {
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+.guide-article ul,
+.guide-article ol {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0 1rem;
+}
+.guide-article li { margin-bottom: 0.45rem; }
+.guide-callout {
+  background: #F4F7FC;
+  border: 1px solid #C9D8EE;
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  margin: 1rem 0 1.25rem;
+}
+.guide-callout strong { color: var(--navy); }
+.guide-steps {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem 0 1.25rem;
+}
+.guide-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.95rem 1.05rem;
+  background: #FDFBF5;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.guide-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #FFF;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.guide-step h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: var(--navy);
+}
+.guide-step p { margin: 0; font-size: 0.92rem; }
+
+.seo-flag-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.35rem;
+  font: inherit;
+  font-size: 0.76rem;
+  color: var(--ink-muted, #64748B);
+  cursor: pointer;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.seo-flag-btn:hover { color: var(--navy); }
+.seo-flag-btn[disabled] {
+  opacity: 0.65;
+  cursor: default;
+  text-decoration: none;
+}
+
 /* Make static <a> fallback scenario/cat cards look identical to <button> cards */
 a.scenario-card,
 a.cat-card {
@@ -2121,7 +2214,7 @@ a.spotlight-btn {
 }
 
 @media print {
-  .seo-crumbs, .seo-filter-bar, .seo-directory-block, .seo-faq, .seo-share-btn, .home-seo-directory {
+  .seo-crumbs, .seo-filter-bar, .seo-directory-block, .seo-faq, .seo-share-btn, .seo-flag-btn, .home-seo-directory {
     display: none !important;
   }
 }
@@ -2190,4 +2283,6 @@ a.spotlight-btn {
   .cta[href^="tel:"]::after,
   .cta[href*="maps."]::after { content: ""; }
   .card-foot { border-top: none; padding-top: 0.2rem; margin-top: 0.25rem; }
+  .guide-article { box-shadow: none; border: none; padding: 0; }
+  .guide-step, .guide-callout { break-inside: avoid; page-break-inside: avoid; box-shadow: none; }
 }

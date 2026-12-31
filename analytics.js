@@ -89,6 +89,17 @@
     }
   }
 
+  function cardPosition(card) {
+    if (!card) return undefined;
+    var container = card.closest(".seo-listings, #results, #statewideList") || card.parentElement;
+    if (!container) return undefined;
+    var cards = container.querySelectorAll(".card:not(.is-hidden)");
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i] === card) return i + 1;
+    }
+    return undefined;
+  }
+
   document.addEventListener("click", function (e) {
     var link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!link) return;
@@ -108,12 +119,14 @@
             county: inCard.dataset.county || undefined,
             city: inCard.dataset.city || undefined,
             help_category: inCard.dataset.bucket || undefined,
+            card_position: cardPosition(inCard),
           });
         } else {
           window.ncrTrack("resource_call", {
             county: inCard.dataset.county || undefined,
             city: inCard.dataset.city || undefined,
             help_category: inCard.dataset.bucket || undefined,
+            card_position: cardPosition(inCard),
           });
         }
         return;
@@ -137,6 +150,7 @@
             county: card.dataset.county || undefined,
             city: card.dataset.city || undefined,
             help_category: card.dataset.bucket || undefined,
+            card_position: cardPosition(card),
           });
         } else {
           window.ncrTrack("resource_website", {
@@ -144,6 +158,7 @@
             city: card.dataset.city || undefined,
             help_category: card.dataset.bucket || undefined,
             link_domain: domain,
+            card_position: cardPosition(card),
           });
         }
         return;
@@ -155,6 +170,17 @@
           link_domain: safeDomain(href),
         });
       }
+      return;
+    }
+
+    var pageType = (document.documentElement.dataset && document.documentElement.dataset.pageType) || "";
+    if (pageType && pageType !== "home" && href.indexOf("/?") === 0) {
+      window.ncrTrack("seo_to_app_click", { target_path: href.slice(0, 100) });
+    } else if (
+      (pageType === "guide" || pageType === "guides_hub") &&
+      (href.indexOf("/help/") === 0 || href.indexOf("/local/") === 0 || href.indexOf("/county/") === 0 || href.indexOf("/statewide") === 0 || href.indexOf("/guides/") === 0)
+    ) {
+      window.ncrTrack("guide_cta_click", { target_path: href.slice(0, 100) });
     }
   });
 })();

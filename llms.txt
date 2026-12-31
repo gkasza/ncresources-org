@@ -15,7 +15,34 @@
 - [Directorio en Español](https://nc-resources.org/es): Recursos gratuitos en los 100 condados de Carolina del Norte.
 - [All 100 North Carolina Counties](https://nc-resources.org/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, and clinics.
 - [Statewide North Carolina Programs](https://nc-resources.org/statewide): 142 statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, and NC MedAssist.
+- [No-SSN Assistance in North Carolina](https://nc-resources.org/help/no-ssn-required): 9,754 verified listings with no Social Security number requirement (also in Spanish at https://nc-resources.org/ayuda/sin-seguro-social).
+- [Step-by-Step NC Action Guides](https://nc-resources.org/guides): Plain-language checklists for LIEAP/CIP utility shutoff help, SNAP/WIC, eviction & rent aid, free medical/dental clinics, and emergency shelter.
 - [About & 24/7 NC Hotlines](https://nc-resources.org/about): Data sources, verification standards, and emergency hotlines.
+
+## Step-by-Step North Carolina Action Guides
+- [NC Electric, Gas & Water Bill Help: LIEAP & CIP Guide](https://nc-resources.org/guides/nc-utility-bill-help-lieap-cip): Step-by-step guide to North Carolina utility bill assistance: Crisis Intervention Program (CIP) for shutoff notices, LIEAP winter heating aid, Duke Energy help & local crisis ministries.
+- [NC Food Stamps (SNAP), WIC & Emergency Food Guide](https://nc-resources.org/guides/nc-snap-food-stamps-epass): Step-by-step guide to getting free groceries today in NC, applying for Food Stamps (SNAP / FNS) on NC ePASS, expedited 7-day emergency SNAP, WIC, and SUN Bucks.
+- [NC Emergency Rent Help, Eviction Defense & Section 8 Guide](https://nc-resources.org/guides/nc-eviction-and-rent-help): Where to find emergency rent payment help, free legal eviction defense (Legal Aid of NC), security deposit grants, and Section 8 housing authorities across North Carolina.
+- [Free Medical Clinics, Dental Care & NC Medicaid Guide](https://nc-resources.org/guides/nc-free-medical-dental-medicaid): How uninsured North Carolina residents get free doctor visits, NC Medicaid expansion coverage, free mail-order prescriptions (NC MedAssist), and low-cost dental care.
+- [How to Find an Emergency Homeless Shelter Tonight in NC](https://nc-resources.org/guides/nc-emergency-shelter-and-housing): Immediate steps to find an open emergency homeless shelter, family shelter, youth shelter, or confidential domestic violence shelter tonight across North Carolina.
+
+## Spanish Hubs (Español)
+- [Directorio Principal en Español](https://nc-resources.org/es)
+- [Ayuda Sin Seguro Social en NC](https://nc-resources.org/ayuda/sin-seguro-social)
+- [Despensas de Comida Gratis y Bancos de Alimentos en Carolina del Norte](https://nc-resources.org/ayuda/comida-y-despensas)
+- [Ayuda para Pagar la Renta y Vivienda en Carolina del Norte](https://nc-resources.org/ayuda/renta-y-vivienda)
+- [Refugios de Emergencia para Familias y Personas sin Hogar en NC](https://nc-resources.org/ayuda/refugios-de-emergencia)
+- [Ayuda para Pagar Facturas de Luz, Gas y Agua en Carolina del Norte](https://nc-resources.org/ayuda/luz-gas-y-agua)
+- [Clínicas Médicas Gratis, Dentistas Económicos y Medicaid en NC](https://nc-resources.org/ayuda/clinicas-gratis-y-medicaid)
+- [Ayuda Gratuita de Salud Mental, Crisis y Violencia Doméstica en NC](https://nc-resources.org/ayuda/salud-mental-y-crisis)
+- [Cuidado Infantil, WIC, SNAP y Apoyo Familiar en Carolina del Norte](https://nc-resources.org/ayuda/cuidado-infantil-y-familia)
+- [Bancos de Pañales Gratis, Fórmula y Artículos de Bebé en NC](https://nc-resources.org/ayuda/panales-y-bebe)
+- [Ropa Gratis, Abrigos de Invierno y Ropa Escolar en Carolina del Norte](https://nc-resources.org/ayuda/ropa-y-calzado-gratis)
+- [Transporte Médico Gratuito y Transporte Comunitario en NC](https://nc-resources.org/ayuda/transporte-gratis)
+- [Artículos de Higiene Gratis, Duchas y Lavandería en Carolina del Norte](https://nc-resources.org/ayuda/higiene-personal)
+- [Muebles Gratis, Camas y Artículos del Hogar en Carolina del Norte](https://nc-resources.org/ayuda/muebles-y-hogar)
+- [Preparación Gratis de Impuestos (VITA) y Ayuda Financiera en NC](https://nc-resources.org/ayuda/impuestos-y-finanzas)
+- [Ayuda Comunitaria, Comidas de Verano y Alivio de Desastres en NC](https://nc-resources.org/ayuda/ayuda-comunitaria)
 
 ## Help Categories
 - [Free Food Pantries, Food Banks & Meals in North Carolina](https://nc-resources.org/help/food-and-meals): 2,943 verified listings

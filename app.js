@@ -652,6 +652,7 @@
     if (s.bucket) params.set("need", s.bucket);
     if (s.search) params.set("q", s.search);
     if (s.lang === "es") params.set("lang", "es");
+    if (refine.noSsn) params.set("nossn", "1");
     const qs = params.toString();
     return qs ? `?${qs}` : "/";
   }
@@ -664,6 +665,8 @@
     s.bucket = params.get("need") || "";
     s.search = (params.get("q") || "").trim();
     if (params.get("lang") === "es") s.lang = "es";
+    refine.noSsn = params.get("nossn") === "1";
+    if (refine.noSsn) refine.onlySsn = false;
     return s;
   }
 
@@ -802,7 +805,7 @@
     if (viewingSaved) {
       return dataset.rows.filter((r) => savedIds.has(r.id) && matchesRefine(r));
     }
-    if (!state.placeValue && !state.bucket && !state.search) return null;
+    if (!state.placeValue && !state.bucket && !state.search && !refine.noSsn && !refine.onlySsn) return null;
     const placeKey = state.placeType === "county" ? "county" : "city";
     const q = (state.search || "").toLowerCase();
     return dataset.rows.filter((r) => {
@@ -1096,11 +1099,13 @@
       if (state.placeValue) {
         const placeDisplay = state.placeValue === "Statewide" ? t("statewideChip") : state.placeValue;
         parts.push(`${t("inPlace")} <strong>${escapeHtml(placeDisplay)}</strong>`);
-      } else if (state.bucket || state.search) {
+      } else if (state.bucket || state.search || refine.noSsn || refine.onlySsn) {
         parts.push(state.placeType === "county" ? t("inAnyCounty") : t("acrossNC"));
       }
       if (state.bucket) parts.push(escapeHtml(catLabel(state.bucket)));
       if (state.search) parts.push(`${t("matching")} <strong>"${escapeHtml(state.search)}"</strong>`);
+      if (refine.noSsn) parts.push(`<strong>${escapeHtml(t("refineNoSsn"))}</strong>`);
+      if (refine.onlySsn) parts.push(`<strong>${escapeHtml(t("refineOnlySsn"))}</strong>`);
       const word = rows.length === 1 ? t("agencySingular") : t("agencyPlural");
       statusEl.innerHTML = `<span class="count">${rows.length.toLocaleString()}</span> ${word} ${parts.join(" · ")}`;
     }
@@ -1135,6 +1140,17 @@
     }
   }
 
+  function cardPosition(cardEl) {
+    if (!cardEl) return undefined;
+    const parent = cardEl.closest("#results, #statewideList") || cardEl.parentElement;
+    if (!parent) return undefined;
+    const cards = parent.querySelectorAll(".card");
+    for (let i = 0; i < cards.length; i++) {
+      if (cards[i] === cardEl) return i + 1;
+    }
+    return undefined;
+  }
+
   function handleCardActions(container) {
     if (!container) return;
     container.addEventListener("click", (e) => {
@@ -1162,6 +1178,7 @@
           county: cardEl && cardEl.dataset.county,
           city: cardEl && cardEl.dataset.city,
           help_category: cardEl && cardEl.dataset.bucket,
+          card_position: cardPosition(cardEl),
         });
         persistSavedIds();
         if (viewingSaved) {
@@ -1191,6 +1208,7 @@
           county: card && card.dataset.county,
           city: card && card.dataset.city,
           help_category: card && card.dataset.bucket,
+          card_position: cardPosition(card),
         });
 
         const rowId = toggle.dataset.rowId;
@@ -1214,10 +1232,12 @@
         const id = Number(shareBtn.dataset.shareId);
         const row = dataset.rows.find((r) => r.id === id);
         if (!row) return;
+        const shareCard = shareBtn.closest(".card");
         track("resource_share", {
           county: row.county || "",
           city: row.city || "",
           help_category: row.bucket || "",
+          card_position: cardPosition(shareCard),
         });
         const text = formatListingForShare(row) + "\nFound via https://nc-resources.org/ (please call before going)";
         if (navigator.share) {
@@ -1284,13 +1304,23 @@
       searchTrackTimer = setTimeout(() => {
         const cur = readState();
         if (cur.search && cur.search.length >= 2) {
+          const count = activeRenderedRows.length;
           track("directory_search", {
             search_term: cur.search,
             county: cur.placeType === "county" ? cur.placeValue : "",
             city: cur.placeType === "city" ? cur.placeValue : "",
             help_category: cur.bucket,
-            result_count: activeRenderedRows.length,
+            result_count: count,
+            is_zero_results: count === 0 ? 1 : 0,
           });
+          if (count === 0) {
+            track("directory_search_empty", {
+              search_term: cur.search,
+              county: cur.placeType === "county" ? cur.placeValue : "",
+              city: cur.placeType === "city" ? cur.placeValue : "",
+              help_category: cur.bucket,
+            });
+          }
         }
       }, 900);
     }
@@ -1394,7 +1424,11 @@
       btn.addEventListener("click", () => {
         refine[key] = !refine[key];
         if (refine[key] && exclusiveKey) refine[exclusiveKey] = false;
-        render(readState());
+        if (key === "noSsn" || key === "onlySsn") {
+          applyState(readState(), true);
+        } else {
+          render(readState());
+        }
       });
     };
     bindRefine(toggleVerifiedBtn, "verified");
@@ -1478,7 +1512,8 @@
 
     window.addEventListener("popstate", (e) => {
       viewingSaved = false;
-      const s = e.state || stateFromUrl();
+      const fromUrl = stateFromUrl();
+      const s = e.state || fromUrl;
       currentLang = s.lang === "es" ? "es" : "en";
       applyTranslations();
       placeTypeEl.value = s.placeType || "city";

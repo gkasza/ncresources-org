@@ -14,6 +14,7 @@
   var toastEl = document.getElementById("toast");
 
   var activeCat = "";
+  var lastVisibleCount = cards.length;
   var searchTimer = null;
   var toastTimer = null;
 
@@ -56,6 +57,16 @@
 
     if (countEl) countEl.textContent = visible.toLocaleString();
     if (emptyEl) emptyEl.classList.toggle("is-hidden", visible > 0);
+    lastVisibleCount = visible;
+    return visible;
+  }
+
+  function getCardPosition(card) {
+    var visibleCards = document.querySelectorAll(".seo-listings .card:not(.is-hidden)");
+    for (var i = 0; i < visibleCards.length; i++) {
+      if (visibleCards[i] === card) return i + 1;
+    }
+    return undefined;
   }
 
   catBtns.forEach(function (btn) {
@@ -67,9 +78,12 @@
         b.classList.toggle("is-active", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      applyFilter();
+      var count = applyFilter();
       if (typeof window.ncrTrack === "function" && activeCat) {
-        window.ncrTrack("directory_filter", { help_category: activeCat });
+        window.ncrTrack("directory_filter", {
+          help_category: activeCat,
+          result_count: count,
+        });
       }
     });
   });
@@ -83,7 +97,16 @@
         searchTimer = setTimeout(function () {
           var latest = searchInput.value.trim();
           if (latest.length >= 2) {
-            window.ncrTrack("directory_search", { search_term: latest });
+            window.ncrTrack("directory_search", {
+              search_term: latest,
+              result_count: lastVisibleCount,
+              is_zero_results: lastVisibleCount === 0 ? 1 : 0,
+            });
+            if (lastVisibleCount === 0) {
+              window.ncrTrack("directory_search_empty", {
+                search_term: latest,
+              });
+            }
           }
         }, 900);
       }
@@ -112,16 +135,17 @@
   }
 
   function buildShareText(card) {
+    var isEs = document.documentElement.lang === "es";
     var lines = [];
     var nameEl = card.querySelector(".card-name");
     var locEl = card.querySelector(".card-loc-text");
     var telEl = card.querySelector('a.cta[href^="tel:"]');
     var webEl = card.querySelector('a.cta[href^="http"]:not([href*="maps."])');
     if (nameEl) lines.push(nameEl.textContent.trim());
-    if (locEl) lines.push("Address: " + locEl.textContent.replace(/\s+/g, " ").trim());
-    if (telEl) lines.push("Phone: " + telEl.textContent.replace(/^Call\s*/i, "").trim());
-    if (webEl) lines.push("Website: " + webEl.getAttribute("href"));
-    lines.push("Found via https://nc-resources.org/ (please call before going)");
+    if (locEl) lines.push((isEs ? "Dirección: " : "Address: ") + locEl.textContent.replace(/\s+/g, " ").trim());
+    if (telEl) lines.push((isEs ? "Teléfono: " : "Phone: ") + telEl.textContent.replace(/^(Call|Llamar(?:\s+al)?)\s*/i, "").trim());
+    if (webEl) lines.push((isEs ? "Sitio web: " : "Website: ") + webEl.getAttribute("href"));
+    lines.push(isEs ? "Encontrado en https://nc-resources.org/es (llama antes de ir)" : "Found via https://nc-resources.org/ (please call before going)");
     return {
       title: nameEl ? nameEl.textContent.trim() : "NC Resources",
       text: lines.join("\n"),
@@ -129,6 +153,24 @@
   }
 
   document.addEventListener("click", function (e) {
+    var flagBtn = e.target && e.target.closest ? e.target.closest(".seo-flag-btn") : null;
+    if (flagBtn && !flagBtn.disabled) {
+      var flagCard = flagBtn.closest(".card");
+      flagBtn.disabled = true;
+      var isEs = document.documentElement.lang === "es";
+      flagBtn.textContent = isEs ? "Reportado — gracias" : "Flagged — thank you";
+      if (typeof window.ncrTrack === "function") {
+        window.ncrTrack("resource_issue_flag", {
+          county: flagCard && flagCard.dataset.county ? flagCard.dataset.county : undefined,
+          city: flagCard && flagCard.dataset.city ? flagCard.dataset.city : undefined,
+          help_category: flagCard && flagCard.dataset.bucket ? flagCard.dataset.bucket : undefined,
+          agency_name: (flagBtn.getAttribute("data-agency") || "").slice(0, 100),
+        });
+      }
+      showToast(isEs ? "Gracias — marcado para revisión. Llama al 2-1-1 si necesitas ayuda ahora." : "Thanks — flagged for verification. Dial 2-1-1 for immediate help.");
+      return;
+    }
+
     var btn = e.target && e.target.closest ? e.target.closest(".seo-share-btn") : null;
     if (!btn) return;
     var card = btn.closest(".card");
@@ -139,13 +181,14 @@
         county: card.dataset.county || undefined,
         city: card.dataset.city || undefined,
         help_category: card.dataset.bucket || undefined,
+        card_position: getCardPosition(card),
       });
     }
     if (navigator.share) {
       navigator.share(payload).catch(function () {});
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(payload.text).then(function () {
-        showToast("Copied listing details — ready to paste or text");
+        showToast(document.documentElement.lang === "es" ? "Detalles copiados — listos para compartir" : "Copied listing details — ready to paste or text");
       }).catch(function () {});
     }
   });
