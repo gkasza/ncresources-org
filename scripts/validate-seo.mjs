@@ -112,13 +112,21 @@ for (const file of htmlFiles) {
     }
   }
 
-  // 4. Strict CSP check (no inline executable scripts, no inline on* handlers)
+  // 4. Strict CSP check (no inline executable scripts, no inline on* handlers, no inline styles)
   const badInlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/gi)];
   if (badInlineScripts.length) {
     errors.push(`[${rel}] Inline executable <script> violates strict CSP`);
   }
   if (/\son(?:click|load|error|change|input|submit)=["']/i.test(html)) {
     errors.push(`[${rel}] Inline event handler attribute violates strict CSP`);
+  }
+  const htmlWithoutJsonLd = html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi, "");
+  const inlineStyleAttr = htmlWithoutJsonLd.match(/<[a-z][a-z0-9:-]*\b[^>]*\sstyle\s*=\s*["'][^"']*["']/i);
+  if (inlineStyleAttr) {
+    errors.push(`[${rel}] Inline style attribute violates CSP (style-src 'self'): ${inlineStyleAttr[0].slice(0, 120)}`);
+  }
+  if (/<style(?:\s[^>]*)?>/i.test(htmlWithoutJsonLd)) {
+    errors.push(`[${rel}] Inline <style> tag violates CSP (style-src 'self')`);
   }
 
   // 5. Hreflang collection

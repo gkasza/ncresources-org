@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /*?need=
+Disallow: /*?city=
+Disallow: /*?place=
+Disallow: /*?county=
+Disallow: /*?lang=
+Disallow: /*?nossn=
+Disallow: /*?q=
 
 Sitemap: https://nc-resources.org/sitemap.xml

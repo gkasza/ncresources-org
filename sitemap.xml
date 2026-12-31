@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/start</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/es</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -115,10 +121,52 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/help/nc-dss-social-services</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ayuda/servicios-sociales-dss</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/help/nc-wic-offices</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ayuda/oficinas-wic</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/help/free-tax-prep-vita</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/help/free-dental-clinics</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/alamance-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/alamance-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/alexander-county-nc</loc>
@@ -127,10 +175,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/alexander-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/alleghany-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/alleghany-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/anson-county-nc</loc>
@@ -139,10 +199,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/anson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/ashe-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/ashe-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/avery-county-nc</loc>
@@ -151,10 +223,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/avery-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/beaufort-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/beaufort-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/bertie-county-nc</loc>
@@ -163,10 +247,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/bertie-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/bladen-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/bladen-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/brunswick-county-nc</loc>
@@ -175,10 +271,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/brunswick-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/buncombe-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/buncombe-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/burke-county-nc</loc>
@@ -187,10 +295,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/burke-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/cabarrus-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/cabarrus-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/caldwell-county-nc</loc>
@@ -199,10 +319,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/caldwell-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/camden-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/camden-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/carteret-county-nc</loc>
@@ -211,10 +343,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/carteret-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/caswell-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/caswell-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/catawba-county-nc</loc>
@@ -223,10 +367,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/catawba-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/chatham-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/chatham-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/cherokee-county-nc</loc>
@@ -235,10 +391,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/cherokee-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/chowan-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/chowan-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/clay-county-nc</loc>
@@ -247,10 +415,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/clay-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/cleveland-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/cleveland-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/columbus-county-nc</loc>
@@ -259,10 +439,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/columbus-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/craven-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/craven-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/cumberland-county-nc</loc>
@@ -271,10 +463,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/cumberland-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/currituck-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/currituck-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/dare-county-nc</loc>
@@ -283,10 +487,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/dare-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/davidson-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/davidson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/davie-county-nc</loc>
@@ -295,10 +511,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/davie-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/duplin-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/duplin-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/durham-county-nc</loc>
@@ -307,10 +535,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/durham-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/edgecombe-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/edgecombe-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/forsyth-county-nc</loc>
@@ -319,10 +559,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/forsyth-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/franklin-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/franklin-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/gaston-county-nc</loc>
@@ -331,10 +583,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/gaston-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/gates-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/gates-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/graham-county-nc</loc>
@@ -343,10 +607,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/graham-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/granville-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/granville-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/greene-county-nc</loc>
@@ -355,10 +631,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/greene-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/guilford-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/guilford-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/halifax-county-nc</loc>
@@ -367,10 +655,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/halifax-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/harnett-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/harnett-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/haywood-county-nc</loc>
@@ -379,10 +679,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/haywood-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/henderson-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/henderson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/hertford-county-nc</loc>
@@ -391,10 +703,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/hertford-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/hoke-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/hoke-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/hyde-county-nc</loc>
@@ -403,10 +727,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/hyde-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/iredell-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/iredell-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/jackson-county-nc</loc>
@@ -415,10 +751,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/jackson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/johnston-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/johnston-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/jones-county-nc</loc>
@@ -427,10 +775,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/jones-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/lee-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/lee-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/lenoir-county-nc</loc>
@@ -439,10 +799,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/lenoir-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/lincoln-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/lincoln-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/macon-county-nc</loc>
@@ -451,10 +823,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/macon-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/madison-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/madison-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/martin-county-nc</loc>
@@ -463,10 +847,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/martin-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/mcdowell-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/mcdowell-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/mecklenburg-county-nc</loc>
@@ -475,10 +871,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/mecklenburg-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/mitchell-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/mitchell-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/montgomery-county-nc</loc>
@@ -487,10 +895,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/montgomery-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/moore-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/moore-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/nash-county-nc</loc>
@@ -499,10 +919,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/nash-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/new-hanover-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/new-hanover-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/northampton-county-nc</loc>
@@ -511,10 +943,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/northampton-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/onslow-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/onslow-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/orange-county-nc</loc>
@@ -523,10 +967,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/orange-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/pamlico-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/pamlico-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/pasquotank-county-nc</loc>
@@ -535,10 +991,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/pasquotank-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/pender-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/pender-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/perquimans-county-nc</loc>
@@ -547,10 +1015,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/perquimans-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/person-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/person-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/pitt-county-nc</loc>
@@ -559,10 +1039,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/pitt-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/polk-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/polk-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/randolph-county-nc</loc>
@@ -571,10 +1063,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/randolph-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/richmond-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/richmond-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/robeson-county-nc</loc>
@@ -583,10 +1087,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/robeson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/rockingham-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/rockingham-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/rowan-county-nc</loc>
@@ -595,10 +1111,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/rowan-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/rutherford-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/rutherford-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/sampson-county-nc</loc>
@@ -607,10 +1135,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/sampson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/scotland-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/scotland-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/stanly-county-nc</loc>
@@ -619,10 +1159,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/stanly-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/stokes-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/stokes-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/surry-county-nc</loc>
@@ -631,10 +1183,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/surry-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/swain-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/swain-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/transylvania-county-nc</loc>
@@ -643,10 +1207,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/transylvania-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/tyrrell-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/tyrrell-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/union-county-nc</loc>
@@ -655,10 +1231,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/union-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/vance-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/vance-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/wake-county-nc</loc>
@@ -667,10 +1255,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/wake-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/warren-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/warren-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/washington-county-nc</loc>
@@ -679,10 +1279,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/washington-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/watauga-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/watauga-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/wayne-county-nc</loc>
@@ -691,10 +1303,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/wayne-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/wilkes-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/wilkes-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/county/wilson-county-nc</loc>
@@ -703,16 +1327,34 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/wilson-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/yadkin-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/flyer/yadkin-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/county/yancey-county-nc</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/flyer/yancey-county-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nc-resources.org/city/asheville-nc</loc>
@@ -4291,6 +4933,36 @@
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://nc-resources.org/ciudad/high-point-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ciudad/chapel-hill-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ciudad/wilson-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ciudad/jacksonville-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ciudad/concord-nc</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
     <loc>https://nc-resources.org/guides</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -4325,5 +4997,59 @@
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/guides/nc-emergency-financial-assistance</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/guides/nc-free-furniture-and-beds</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/guides/nc-medicaid-medical-transportation-nemt</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/guides/nc-daycare-vouchers-childcare-subsidy</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/guides/nc-free-counseling-and-mental-health</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ayuda/guia-facturas-luz-gas-lieap-cip</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ayuda/guia-renta-vivienda-desalojo</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ayuda/guia-ayuda-economica-emergencia</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://nc-resources.org/ayuda/guia-salud-mental-crisis</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
   </url>
 </urlset>

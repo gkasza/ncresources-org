@@ -62,6 +62,10 @@
   function track(eventName, params) {
     if (typeof window.ncrTrack === "function") {
       window.ncrTrack(eventName, params);
+    } else if (typeof window.ncTrack === "function") {
+      window.ncTrack(eventName, params);
+    } else if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, params);
     }
   }
 
@@ -361,6 +365,15 @@
       footAbout: "About this directory & hotlines",
       showMore: "Show more agencies",
       remainingLabel: "remaining",
+      reportOutdated: "Report outdated info",
+      reportFlagged: "Flagged — thank you",
+      reportPhone: "Phone wrong",
+      reportHours: "Hours changed",
+      reportClosed: "Closed / out of funds",
+      reportAddress: "Wrong address",
+      reportThanks: "Thanks for flagging this — we review reports to keep NC listings accurate.",
+      reportMoreHelp: "More ways to help",
+      reportToast: "Thanks — flagged for verification. Dial 2-1-1 for immediate help.",
     },
     es: {
       skipLink: "Ir a búsqueda y filtros",
@@ -470,6 +483,15 @@
       footAbout: "Acerca del directorio y líneas de ayuda",
       showMore: "Mostrar más agencias",
       remainingLabel: "más",
+      reportOutdated: "¿Info desactualizada?",
+      reportFlagged: "Reportado — gracias",
+      reportPhone: "Teléfono incorrecto",
+      reportHours: "Horario cambió",
+      reportClosed: "Cerrado / sin fondos",
+      reportAddress: "Dirección incorrecta",
+      reportThanks: "Gracias por avisarnos — revisamos los reportes para mantener el directorio al día.",
+      reportMoreHelp: "Más formas de ayudar",
+      reportToast: "Gracias — marcado para revisión. Llama al 2-1-1 si necesitas ayuda ahora.",
     },
   };
 
@@ -647,6 +669,11 @@
 
   function urlFromState(s) {
     const params = new URLSearchParams();
+    if (viewingSaved) {
+      if (s.lang === "es") params.set("lang", "es");
+      params.set("saved", "1");
+      return `?${params.toString()}`;
+    }
     if (s.placeType !== "city") params.set("place", s.placeType);
     if (s.placeValue) params.set(s.placeType, s.placeValue);
     if (s.bucket) params.set("need", s.bucket);
@@ -659,12 +686,13 @@
 
   function stateFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    const s = { placeType: "city", placeValue: "", bucket: "", search: "", lang: "en" };
+    const s = { placeType: "city", placeValue: "", bucket: "", search: "", lang: "en", saved: false };
     if (params.get("place") === "county") s.placeType = "county";
     s.placeValue = params.get(s.placeType) || "";
     s.bucket = params.get("need") || "";
     s.search = (params.get("q") || "").trim();
     if (params.get("lang") === "es") s.lang = "es";
+    if (params.get("saved") === "1") s.saved = true;
     refine.noSsn = params.get("nossn") === "1";
     if (refine.noSsn) refine.onlySsn = false;
     return s;
@@ -780,12 +808,330 @@
     renderCategoryGrid(counts);
   }
 
-  function matchesSearch(r, q) {
-    if (!q) return true;
-    const hay = [
-      r.agency, r.program, r.bucket, r.address, r.city, r.county, r.eligibility, r.schedule,
-    ].filter(Boolean).join(" ").toLowerCase();
-    return hay.includes(q);
+  function normText(s) {
+    if (!s) return "";
+    return String(s)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function escapeRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  const SHORT_EXACT_WORDS = new Set([
+    "gas", "cip", "wic", "ebt", "fns", "dss", "bed", "beds", "pad", "pads",
+    "rent", "car", "bus", "va", "id", "tax", "food", "coat", "baby", "vita",
+    "nemt", "snap", "tanf", "ssvf", "fqhc", "wap", "meal", "care", "free",
+    "shoe", "luz", "agua", "salud",
+  ]);
+
+  const SEARCH_STOPWORDS = new Set([
+    "help", "free", "near", "me", "in", "nc", "for", "of", "a", "an", "the",
+    "my", "to", "with", "and", "or", "need", "get", "find",
+    "de", "la", "el", "en", "para", "por", "gratis", "ayuda", "con", "un",
+    "una", "los", "las", "del", "al", "necesito",
+  ]);
+
+  const SEARCH_PHRASES = [
+    ["medicaid transportation", ["medical transportation", "nemt", "transit", "transportation", "paratransit"]],
+    ["medical transportation", ["medical transportation", "nemt", "transit", "transportation", "paratransit"]],
+    ["childcare assistance", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["child care assistance", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["financial assistance", ["financial", "work first", "crisis", "community action", "emergency assistance", "rent", "utilities"]],
+    ["emergency financial", ["financial", "work first", "crisis", "community action", "emergency assistance", "benefit diversion", "hardship"]],
+    ["marriage counseling", ["counseling", "therapy", "therapist", "mental health", "behavioral health"]],
+    ["violencia domestica", ["domestic violence", "shelter", "crisis", "nccadv"]],
+    ["childcare subsidy", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["child care subsidy", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["furniture voucher", ["furniture", "household goods", "bed", "beds", "mattress", "sleep in heavenly peace", "habitat"]],
+    ["rental assistance", ["eviction", "rent", "rental", "housing", "section 8", "housing authority", "legal aid", "deposit"]],
+    ["housing assistance", ["eviction", "rent", "rental", "housing", "section 8", "housing authority", "legal aid", "deposit"]],
+    ["benefit diversion", ["benefit diversion", "work first", "dss", "department of social services", "emergency assistance", "community action", "financial"]],
+    ["domestic violence", ["domestic violence", "shelter", "crisis", "nccadv"]],
+    ["servicios sociales", ["dss", "department of social services", "human services", "social services"]],
+    ["sin seguro social", ["food pantry", "pantry", "wic", "fqhc", "community health", "diaper", "clothing", "shelter"]],
+    ["day care voucher", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["cuidado infantil", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["daycare voucher", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["social services", ["dss", "department of social services", "human services", "social services"]],
+    ["rent assistance", ["eviction", "rent", "rental", "housing", "section 8", "housing authority", "legal aid", "deposit"]],
+    ["cash assistance", ["financial", "work first", "crisis", "community action", "emergency assistance", "benefit diversion", "tanf", "dss"]],
+    ["tax preparation", ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "tax & financial"]],
+    ["electric bill", ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "water"]],
+    ["heating bill", ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "gas", "heating"]],
+    ["utility bill", ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "water", "gas"]],
+    ["mental health", ["mental health", "behavioral health", "counseling", "therapy", "therapist", "crisis"]],
+    ["charity care", ["charity", "free clinic", "sliding", "fqhc", "community health", "medicaid", "healthcare"]],
+    ["food stamps", ["snap", "food and nutrition", "social services", "dss", "food & meals", "ebt", "fns", "epass"]],
+    ["food pantry", ["food pantry", "food pantries", "food bank", "food & meals", "groceries", "pantry"]],
+    ["dial-a-ride", ["dial-a-ride", "dial a ride", "medical transportation", "nemt", "transit", "transportation", "paratransit"]],
+    ["dial a ride", ["dial-a-ride", "dial a ride", "medical transportation", "nemt", "transit", "transportation", "paratransit"]],
+    ["free clinic", ["free clinic", "sliding", "fqhc", "community health", "charity", "medicaid", "healthcare", "clinic"]],
+    ["orange card", ["orange card", "free clinic", "sliding", "fqhc", "community health", "charity", "medicaid", "healthcare"]],
+    ["salud mental", ["mental health", "behavioral health", "counseling", "therapy", "therapist", "crisis"]],
+    ["food stamp", ["snap", "food and nutrition", "social services", "dss", "food & meals", "ebt", "fns", "epass"]],
+    ["power bill", ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "water"]],
+    ["light bill", ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention"]],
+    ["water bill", ["utilities", "water", "crisis intervention", "electric", "energy", "lieap", "cip"]],
+    ["senior tax", ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "aarp", "tax & financial"]],
+    ["work first", ["work first", "benefit diversion", "dss", "department of social services", "emergency assistance", "financial"]],
+    ["child care", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["section 8", ["section 8", "housing authority", "housing choice", "public housing", "subsidized housing", "rent / housing"]],
+    ["rent help", ["eviction", "rent", "rental", "housing", "section 8", "housing authority", "legal aid", "deposit"]],
+    ["food bank", ["food bank", "food pantry", "food pantries", "food & meals", "groceries", "pantry"]],
+    ["dss-8560", ["dss", "department of social services", "human services", "snap", "food and nutrition"]],
+    ["dss 8560", ["dss", "department of social services", "human services", "snap", "food and nutrition"]],
+    ["day care", ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"]],
+    ["gas bill", ["utilities", "gas", "energy", "lieap", "cip", "crisis intervention", "heating", "propane"]],
+    ["free tax", ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "tax & financial"]],
+    ["tax prep", ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "tax & financial"]],
+    ["no ssn", ["food pantry", "pantry", "wic", "fqhc", "community health", "diaper", "clothing", "shelter"]],
+  ];
+
+  const SEARCH_SYNONYMS = {
+    daycare: ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"],
+    childcare: ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"],
+    preschool: ["pre-k", "prek", "head start", "smart start", "childcare", "child care"],
+    guarderia: ["childcare", "child care", "smart start", "pre-k", "prek", "head start", "dss"],
+    couch: ["couch", "sofa", "furniture", "household goods", "bed", "beds", "mattress", "sleep in heavenly peace", "habitat"],
+    sofa: ["sofa", "couch", "furniture", "household goods", "bed", "beds", "mattress", "sleep in heavenly peace", "habitat"],
+    mattress: ["mattress", "bed", "beds", "sleep in heavenly peace", "furniture", "household goods", "habitat"],
+    bed: ["bed", "beds", "mattress", "sleep in heavenly peace", "furniture", "household goods", "habitat"],
+    beds: ["beds", "bed", "mattress", "sleep in heavenly peace", "furniture", "household goods", "habitat"],
+    furniture: ["furniture", "household goods", "bed", "beds", "mattress", "sleep in heavenly peace", "habitat"],
+    muebles: ["furniture", "household goods", "bed", "beds", "mattress", "sleep in heavenly peace", "habitat"],
+    cama: ["bed", "beds", "mattress", "sleep in heavenly peace", "furniture", "household goods"],
+    camas: ["bed", "beds", "mattress", "sleep in heavenly peace", "furniture", "household goods"],
+    colchon: ["mattress", "bed", "beds", "sleep in heavenly peace", "furniture", "household goods"],
+    uninsured: ["free clinic", "sliding", "fqhc", "community health", "charity", "medicaid", "healthcare", "medassist"],
+    doctor: ["free clinic", "sliding", "fqhc", "community health", "charity", "medicaid", "healthcare", "clinic", "medical"],
+    clinic: ["clinic", "free clinic", "sliding", "fqhc", "community health", "healthcare", "health department"],
+    clinica: ["clinic", "free clinic", "sliding", "fqhc", "community health", "charity", "medicaid", "healthcare", "health department"],
+    medico: ["medical", "free clinic", "sliding", "fqhc", "community health", "charity", "medicaid", "healthcare", "clinic"],
+    dentista: ["dental", "dentist", "tooth", "teeth"],
+    dental: ["dental", "dentist", "tooth", "teeth"],
+    salud: ["healthcare", "health", "free clinic", "sliding", "fqhc", "community health", "medicaid", "health department"],
+    medicinas: ["medassist", "prescription", "pharmacy", "medication", "medicine", "free clinic", "healthcare"],
+    medicina: ["medassist", "prescription", "pharmacy", "medication", "medicine", "free clinic", "healthcare"],
+    farmacia: ["pharmacy", "medassist", "prescription", "medication", "healthcare"],
+    prescriptions: ["prescription", "medassist", "pharmacy", "medication", "healthcare"],
+    prescription: ["prescription", "medassist", "pharmacy", "medication", "healthcare"],
+    ebt: ["ebt", "snap", "food and nutrition", "social services", "dss", "food & meals"],
+    snap: ["snap", "food and nutrition", "social services", "dss", "food & meals", "ebt", "fns"],
+    fns: ["fns", "snap", "food and nutrition", "social services", "dss", "food & meals"],
+    comida: ["food", "pantry", "pantries", "meal", "meals", "groceries", "grocery", "food & meals", "snap"],
+    despensa: ["pantry", "pantries", "food bank", "food & meals", "groceries", "food"],
+    despensas: ["pantry", "pantries", "food bank", "food & meals", "groceries", "food"],
+    alimentos: ["food", "pantry", "pantries", "groceries", "food & meals", "snap", "nutrition"],
+    groceries: ["groceries", "grocery", "food pantry", "food bank", "food & meals", "pantry"],
+    dss: ["dss", "department of social services", "human services", "social services"],
+    nemt: ["nemt", "medical transportation", "transit", "transportation", "paratransit"],
+    transporte: ["transportation", "transit", "medical transportation", "nemt", "paratransit"],
+    transportation: ["transportation", "transit", "medical transportation", "nemt", "paratransit"],
+    rides: ["transportation", "transit", "medical transportation", "nemt", "paratransit"],
+    eviction: ["eviction", "legal aid", "rent", "rental", "housing", "section 8", "housing authority"],
+    desalojo: ["eviction", "legal aid", "rent", "rental", "housing", "section 8", "housing authority"],
+    deposit: ["deposit", "rent", "rental", "housing", "eviction", "section 8", "housing authority"],
+    rent: ["rent", "rental", "housing", "eviction", "section 8", "housing authority", "deposit"],
+    renta: ["rent", "rental", "housing", "eviction", "section 8", "housing authority", "deposit"],
+    alquiler: ["rent", "rental", "housing", "eviction", "section 8", "housing authority", "deposit"],
+    vivienda: ["housing", "rent", "rental", "section 8", "housing authority", "eviction", "shelter"],
+    refugio: ["shelter", "shelters", "homeless", "transitional housing", "emergency shelter"],
+    albergue: ["shelter", "shelters", "homeless", "transitional housing", "emergency shelter"],
+    homeless: ["shelter", "homeless", "transitional housing", "coordinated entry", "rapid re-housing"],
+    shutoff: ["shutoff", "disconnect", "utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "water"],
+    disconnect: ["disconnect", "shutoff", "utilities", "electric", "energy", "lieap", "cip", "crisis intervention"],
+    lieap: ["lieap", "utilities", "electric", "energy", "cip", "crisis intervention", "heating", "dss"],
+    cip: ["cip", "crisis intervention", "utilities", "electric", "energy", "lieap", "dss"],
+    electric: ["electric", "utilities", "energy", "lieap", "cip", "crisis intervention"],
+    luz: ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention"],
+    agua: ["utilities", "water", "crisis intervention", "utility"],
+    gas: ["utilities", "gas", "energy", "lieap", "cip", "crisis intervention", "heating", "propane"],
+    energia: ["utilities", "energy", "electric", "lieap", "cip", "crisis intervention"],
+    factura: ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "water"],
+    facturas: ["utilities", "electric", "energy", "lieap", "cip", "crisis intervention", "water"],
+    laundry: ["laundry", "detergent", "hygiene", "personal care", "shower", "incontinence", "menstrual"],
+    detergent: ["detergent", "laundry", "hygiene", "personal care"],
+    depends: ["depends", "incontinence", "hygiene", "personal care", "diaper", "menstrual"],
+    incontinence: ["incontinence", "depends", "hygiene", "personal care", "diaper"],
+    pads: ["pads", "menstrual", "period", "hygiene", "personal care", "tampon"],
+    tampons: ["tampon", "menstrual", "period", "hygiene", "personal care", "pads"],
+    shower: ["shower", "showers", "hygiene", "personal care", "laundry", "day shelter"],
+    showers: ["shower", "showers", "hygiene", "personal care", "laundry", "day shelter"],
+    lavanderia: ["laundry", "detergent", "hygiene", "personal care", "shower"],
+    higiene: ["hygiene", "personal care", "toiletries", "incontinence", "menstrual", "shower", "laundry"],
+    duchas: ["shower", "showers", "hygiene", "personal care", "laundry"],
+    ducha: ["shower", "showers", "hygiene", "personal care", "laundry"],
+    vita: ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "tax & financial"],
+    taxes: ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "tax & financial"],
+    tax: ["tax", "vita", "tax-aide", "tax preparation", "myfreetaxes", "tax & financial"],
+    impuestos: ["vita", "tax-aide", "tax aide", "tax preparation", "myfreetaxes", "tax & financial"],
+    counseling: ["counseling", "therapy", "therapist", "mental health", "behavioral health"],
+    therapy: ["therapy", "therapist", "counseling", "mental health", "behavioral health"],
+    therapist: ["therapist", "therapy", "counseling", "mental health", "behavioral health"],
+    consejeria: ["counseling", "therapy", "therapist", "mental health", "behavioral health"],
+    terapia: ["therapy", "therapist", "counseling", "mental health", "behavioral health"],
+    formula: ["formula", "diaper", "diapers", "wic", "baby", "infant"],
+    diapers: ["diaper", "diapers", "formula", "wic", "baby", "infant"],
+    diaper: ["diaper", "diapers", "formula", "wic", "baby", "infant"],
+    baby: ["baby", "diaper", "diapers", "formula", "wic", "infant"],
+    panales: ["diaper", "diapers", "formula", "wic", "baby", "infant"],
+    bebe: ["baby", "diaper", "diapers", "formula", "wic", "infant"],
+    ropa: ["clothing", "clothes", "coat", "coats", "shoes", "attire", "closet"],
+    zapatos: ["shoes", "clothing", "clothes", "footwear", "closet"],
+    abrigos: ["coat", "coats", "clothing", "winter", "clothes", "closet"],
+    clothes: ["clothing", "clothes", "coat", "shoes", "closet"],
+    hardship: ["hardship", "financial", "work first", "crisis", "community action", "emergency assistance"],
+    dinero: ["financial", "work first", "crisis", "community action", "emergency assistance", "rent", "utilities"],
+    economica: ["financial", "work first", "crisis", "community action", "emergency assistance", "tax & financial"],
+    emergencia: ["emergency", "crisis", "emergency assistance", "financial", "work first", "community action", "shelter"],
+    veterano: ["veteran", "nc4vets", "ssvf", "va", "military"],
+    veteranos: ["veteran", "nc4vets", "ssvf", "va", "military"],
+  };
+
+  function buildGroupRegex(terms, isRawToken) {
+    const parts = [];
+    const seen = new Set();
+    for (const raw of terms) {
+      const term = normText(raw).trim();
+      if (!term || seen.has(term)) continue;
+      seen.add(term);
+      const esc = escapeRegex(term);
+      if (isRawToken) {
+        if (SHORT_EXACT_WORDS.has(term)) {
+          parts.push(`\\b${esc}\\b`);
+        } else if (term.length <= 3) {
+          parts.push(`\\b${esc}`);
+        } else {
+          parts.push(esc);
+        }
+      } else if (SHORT_EXACT_WORDS.has(term) || (term.indexOf(" ") === -1 && term.length <= 4)) {
+        parts.push(`\\b${esc}\\b`);
+      } else {
+        parts.push(`\\b${esc}`);
+      }
+    }
+    if (!parts.length) return null;
+    return new RegExp(parts.join("|"));
+  }
+
+  function compileSearchQuery(rawQuery) {
+    const rawNorm = normText(rawQuery).trim();
+    if (!rawNorm) return null;
+
+    let remaining = rawNorm
+      .replace(/(?:\+?1[-.\s]?)?\(?(\d{3})\)?[-.\s]?(\d{3})[-.\s]?(\d{4})/g, " $1$2$3 ")
+      .replace(/\b(\d{3})[-.\s](\d{4})\b/g, " $1$2 ");
+
+    const groups = [];
+    let phoneDigits = "";
+    let zip = "";
+
+    for (const [phrase, terms] of SEARCH_PHRASES) {
+      const phraseRe = new RegExp(`(?:^|[\\s,/()]+)${escapeRegex(phrase)}(?=$|[\\s,/()]+)`);
+      if (phraseRe.test(remaining)) {
+        const re = buildGroupRegex([phrase].concat(terms), false);
+        if (re) groups.push({ type: "phrase", phrase, re });
+        remaining = remaining.replace(phraseRe, " ");
+      }
+    }
+
+    const rawTokens = remaining.split(/[\s,/()]+/).filter(Boolean);
+    const meaningful = rawTokens.filter((tok) => !SEARCH_STOPWORDS.has(tok));
+    const finalTokens = meaningful.length > 0 || groups.length > 0 ? meaningful : rawTokens;
+
+    for (const tok of finalTokens) {
+      if (/^\d{7,11}$/.test(tok)) {
+        const digits = tok.length === 11 && tok[0] === "1" ? tok.slice(1) : tok;
+        phoneDigits = digits;
+        groups.push({ type: "phone", digits, re: new RegExp(escapeRegex(digits)) });
+      } else if (/^\d{5}$/.test(tok)) {
+        zip = tok;
+        groups.push({ type: "zip", zip: tok, re: new RegExp(`\\b${tok}\\b`) });
+      } else if (SEARCH_SYNONYMS[tok]) {
+        const re = buildGroupRegex([tok].concat(SEARCH_SYNONYMS[tok]), false);
+        if (re) groups.push({ type: "syn", raw: tok, re });
+      } else {
+        const re = buildGroupRegex([tok], true);
+        if (re) groups.push({ type: "raw", raw: tok, re });
+      }
+    }
+
+    return { rawNorm, groups, phoneDigits, zip };
+  }
+
+  function precomputeSearchIndex(rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      r._idx = i;
+      const digits = r.phone ? String(r.phone).replace(/\D/g, "") : "";
+      const digits10 = digits.length === 11 && digits[0] === "1" ? digits.slice(1) : digits;
+      r._phoneDigits = digits10 ? (digits !== digits10 ? `${digits} ${digits10}` : digits10) : "";
+      r._zipStr = r.zip ? String(r.zip).padStart(5, "0").slice(0, 5) : "";
+      r._nameNorm = normText([r.agency, r.program].filter(Boolean).join(" "));
+      r._bucketNorm = normText(r.bucket || "");
+      r._locNorm = normText([r.city, r.county, r._zipStr].filter(Boolean).join(" "));
+      r._search = normText([
+        r.agency,
+        r.program,
+        r.bucket,
+        r.address,
+        r.city,
+        r.county,
+        r._zipStr,
+        r.eligibility,
+        r.schedule,
+        r.apply,
+        r.documents,
+        r.notes,
+        r.phone,
+        r._phoneDigits,
+      ].filter(Boolean).join(" "));
+    }
+  }
+
+  function matchesSearch(r, compiled) {
+    if (!compiled || !compiled.groups.length) return true;
+    const hay = r._search || "";
+    for (let i = 0; i < compiled.groups.length; i++) {
+      const g = compiled.groups[i];
+      if (g.type === "phone") {
+        if ((!r._phoneDigits || r._phoneDigits.indexOf(g.digits) === -1) && !g.re.test(hay)) {
+          return false;
+        }
+      } else if (!g.re.test(hay)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function scoreSearch(r, compiled) {
+    if (!compiled) return 0;
+    let score = 0;
+    if (compiled.phoneDigits && r._phoneDigits && r._phoneDigits.indexOf(compiled.phoneDigits) !== -1) {
+      score += 100;
+    }
+    if (compiled.zip && r._zipStr === compiled.zip) {
+      score += 90;
+    }
+    if (compiled.rawNorm.length >= 2) {
+      const exactRe = SHORT_EXACT_WORDS.has(compiled.rawNorm)
+        ? new RegExp(`\\b${escapeRegex(compiled.rawNorm)}\\b`)
+        : null;
+      if (exactRe ? exactRe.test(r._nameNorm) : r._nameNorm.indexOf(compiled.rawNorm) !== -1) score += 60;
+      else if (exactRe ? exactRe.test(r._locNorm) : r._locNorm.indexOf(compiled.rawNorm) !== -1) score += 50;
+      else if (exactRe ? exactRe.test(r._search) : r._search.indexOf(compiled.rawNorm) !== -1) score += 35;
+    }
+    for (let i = 0; i < compiled.groups.length; i++) {
+      const g = compiled.groups[i];
+      if (g.re.test(r._nameNorm)) score += 20;
+      if (g.re.test(r._bucketNorm)) score += 12;
+      if (g.re.test(r._locNorm)) score += 10;
+    }
+    return score;
   }
 
   function requiresSSN(r) {
@@ -807,26 +1153,34 @@
     }
     if (!state.placeValue && !state.bucket && !state.search && !refine.noSsn && !refine.onlySsn) return null;
     const placeKey = state.placeType === "county" ? "county" : "city";
-    const q = (state.search || "").toLowerCase();
-    return dataset.rows.filter((r) => {
+    const compiled = compileSearchQuery(state.search);
+    const matched = dataset.rows.filter((r) => {
       if (state.placeValue && (r[placeKey] || "") !== state.placeValue) return false;
       if (state.bucket && (r.bucket || "") !== state.bucket) return false;
-      if (!matchesSearch(r, q)) return false;
+      if (!matchesSearch(r, compiled)) return false;
       if (!matchesRefine(r)) return false;
       return true;
     });
+    if (compiled && matched.length > 1) {
+      matched.sort((a, b) => (scoreSearch(b, compiled) - scoreSearch(a, compiled)) || (a._idx - b._idx));
+    }
+    return matched;
   }
 
   function filterStatewideSupplement(state) {
     if (viewingSaved || !state.placeValue || state.placeValue === "Statewide") return [];
-    const q = (state.search || "").toLowerCase();
-    return dataset.rows.filter((r) => {
+    const compiled = compileSearchQuery(state.search);
+    const matched = dataset.rows.filter((r) => {
       if (r.county !== "Statewide" && r.city !== "Statewide") return false;
       if (state.bucket && (r.bucket || "") !== state.bucket) return false;
-      if (!matchesSearch(r, q)) return false;
+      if (!matchesSearch(r, compiled)) return false;
       if (!matchesRefine(r)) return false;
       return true;
     });
+    if (compiled && matched.length > 1) {
+      matched.sort((a, b) => (scoreSearch(b, compiled) - scoreSearch(a, compiled)) || (a._idx - b._idx));
+    }
+    return matched;
   }
 
   function flagFor(notes, noContact) {
@@ -861,7 +1215,7 @@
     const parts = [addr, city, "NC", zip].filter(Boolean);
     if (!parts.length) return null;
     const q = encodeURIComponent(parts.join(", "));
-    return `https://maps.apple.com/?q=${q}`;
+    return `https://www.google.com/maps/search/?api=1&query=${q}`;
   }
 
   function ensureProtocol(url) {
@@ -982,6 +1336,7 @@
       : "";
 
     const dataAttrs = [
+      `data-listing-id="${r.id}"`,
       r.county ? `data-county="${escapeHtml(r.county)}"` : "",
       r.city ? `data-city="${escapeHtml(r.city)}"` : "",
       r.bucket ? `data-bucket="${escapeHtml(r.bucket)}"` : "",
@@ -1003,6 +1358,7 @@
       <div class="card-foot">
         <button class="expand-toggle" type="button" aria-expanded="false" data-row-id="${r.id}"><span>${escapeHtml(t("detailsOpen"))}</span>${ICONS.chevron}</button>
         ${verified}
+        <button type="button" class="report-outdated-btn seo-flag-btn" data-listing-id="${r.id}" data-agency="${agencyEsc}" aria-expanded="false">${escapeHtml(t("reportOutdated"))}</button>
       </div>
       <div class="detail">
         <p data-detail-for="${r.id}"><em>${escapeHtml(t("loadingShort"))}</em></p>
@@ -1227,6 +1583,64 @@
         return;
       }
 
+      const reportIssueBtn = e.target.closest(".report-issue-btn");
+      if (reportIssueBtn) {
+        const picker = reportIssueBtn.closest(".report-picker");
+        const card = reportIssueBtn.closest(".card");
+        const trigger = card && card.querySelector(".report-outdated-btn");
+        const issueType = reportIssueBtn.dataset.issueType || "other";
+        const listingId = (card && card.dataset.listingId) || (trigger && trigger.dataset.listingId) || "";
+        const agencyName = (trigger && trigger.dataset.agency) || "";
+        track("resource_issue_flag", {
+          issue_type: issueType,
+          listing_id: listingId || undefined,
+          agency_name: agencyName.slice(0, 100) || undefined,
+          county: (card && card.dataset.county) || undefined,
+          city: (card && card.dataset.city) || undefined,
+          help_category: (card && card.dataset.bucket) || undefined,
+        });
+        if (trigger) {
+          trigger.disabled = true;
+          trigger.textContent = t("reportFlagged");
+          trigger.setAttribute("aria-expanded", "false");
+        }
+        if (picker) {
+          picker.innerHTML = `<span class="report-thanks">${escapeHtml(t("reportThanks"))} <a href="/about#suggest">${escapeHtml(t("reportMoreHelp"))}</a></span>`;
+        }
+        showToast(t("reportToast"));
+        return;
+      }
+
+      const reportBtn = e.target.closest(".report-outdated-btn");
+      if (reportBtn && !reportBtn.disabled) {
+        const card = reportBtn.closest(".card");
+        if (!card) return;
+        const existing = card.querySelector(".report-picker");
+        if (existing) {
+          existing.remove();
+          reportBtn.setAttribute("aria-expanded", "false");
+          return;
+        }
+        const picker = document.createElement("div");
+        picker.className = "report-picker";
+        picker.setAttribute("role", "group");
+        picker.setAttribute("aria-label", t("reportOutdated"));
+        picker.innerHTML = [
+          `<button type="button" class="report-issue-btn" data-issue-type="phone_wrong">${escapeHtml(t("reportPhone"))}</button>`,
+          `<button type="button" class="report-issue-btn" data-issue-type="hours_changed">${escapeHtml(t("reportHours"))}</button>`,
+          `<button type="button" class="report-issue-btn" data-issue-type="closed_or_no_funds">${escapeHtml(t("reportClosed"))}</button>`,
+          `<button type="button" class="report-issue-btn" data-issue-type="wrong_address">${escapeHtml(t("reportAddress"))}</button>`,
+        ].join("");
+        const foot = card.querySelector(".card-foot");
+        if (foot && foot.parentNode) {
+          foot.insertAdjacentElement("afterend", picker);
+        } else {
+          card.appendChild(picker);
+        }
+        reportBtn.setAttribute("aria-expanded", "true");
+        return;
+      }
+
       const shareBtn = e.target.closest(".share-btn");
       if (shareBtn && dataset) {
         const id = Number(shareBtn.dataset.shareId);
@@ -1337,7 +1751,7 @@
 
   function openSavedView() {
     viewingSaved = true;
-    render(readState());
+    applyState(readState(), true);
     toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -1510,10 +1924,27 @@
     handleCardActions(resultsEl);
     handleCardActions(statewideListEl);
 
+    window.addEventListener("storage", (e) => {
+      if (e.key !== SAVED_STORAGE_KEY) return;
+      savedIds = loadSavedIds();
+      updateSavedBadges();
+      if (viewingSaved && dataset) {
+        render(readState());
+      } else {
+        document.querySelectorAll(".save-btn[data-save-id]").forEach((b) => {
+          const id = Number(b.dataset.saveId);
+          const isSaved = savedIds.has(id);
+          b.classList.toggle("is-saved", isSaved);
+          b.setAttribute("aria-pressed", isSaved ? "true" : "false");
+          b.setAttribute("aria-label", isSaved ? t("unsaveAria") : t("saveAria"));
+        });
+      }
+    });
+
     window.addEventListener("popstate", (e) => {
-      viewingSaved = false;
       const fromUrl = stateFromUrl();
       const s = e.state || fromUrl;
+      viewingSaved = Boolean(fromUrl.saved);
       currentLang = s.lang === "es" ? "es" : "en";
       applyTranslations();
       placeTypeEl.value = s.placeType || "city";
@@ -1570,6 +2001,9 @@
       const res = await fetch("/data.json", { mode: "cors", credentials: "omit" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       dataset = await res.json();
+      if (dataset && Array.isArray(dataset.rows)) {
+        precomputeSearchIndex(dataset.rows);
+      }
     } catch (err) {
       console.error("data.json fetch failed:", err);
       showFatalError(err.message || "Could not reach the directory file.");
@@ -1592,6 +2026,7 @@
 
     setLoading(false);
 
+    viewingSaved = Boolean(initial.saved);
     placeTypeEl.value = initial.placeType;
     if (searchEl && initial.search) searchEl.value = initial.search;
     bindControls();

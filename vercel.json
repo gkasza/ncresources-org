@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/(styles.css|app.js|analytics.js|seo-page.js)",
+      "source": "/(styles.css|app.js|analytics.js|seo-page.js|triage.js)",
       "headers": [
         { "key": "Cache-Control", "value": "public, no-cache, must-revalidate" }
       ]

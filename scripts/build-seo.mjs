@@ -2,13 +2,19 @@
 /**
  * NC Resources — Static SEO Landing Page, Homepage Pre-render, Sitemap & llms.txt Generator
  * Pure Node.js (zero dependencies). Reads data.json and generates:
- *   - index.html (with pre-rendered discovery grids, county/city/category links, FAQ, strict CSP GA4)
+ *   - index.html (with pre-rendered discovery grids, Start Here triage banner, county/city/category/special-hub links, FAQ, strict CSP GA4)
+ *   - start.html (/start 2-tap Crisis Triage & "What Do I Qualify For?" helper)
  *   - es.html (/es Spanish-language hub with hreflang)
  *   - counties.html (/counties A-Z index of all 100 NC counties)
- *   - statewide.html (/statewide all 112 statewide NC assistance programs)
- *   - help/<slug>.html (all 14 help category hubs)
+ *   - statewide.html (/statewide all statewide NC assistance programs)
+ *   - help/<slug>.html (14 category hubs + No-SSN hub + 4 specialized directory hubs)
+ *   - ayuda/<slug>.html (14 Spanish category hubs + Sin-SSN hub + 2 Spanish specialized hubs + 4 Spanish action guides)
  *   - county/<slug>-county-nc.html (all 100 North Carolina counties)
+ *   - flyer/<slug>-county-nc.html (100 printable 1-page Letter county quick-reference flyers with scannable SVG QR codes)
  *   - city/<slug>-nc.html (top NC cities)
+ *   - ciudad/<slug>-nc.html (top 25 Spanish NC cities)
+ *   - local/<place>-<cat>.html (high-density city x category and county x category landing pages)
+ *   - guides/index.html & guides/<slug>.html (all 10 English Action Guides)
  *   - sitemap.xml (every canonical URL with lastmod)
  *   - llms.txt (AI search discovery summary)
  *
@@ -18,15 +24,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ES_CAT_META, NC_GUIDES } from "./seo-content.mjs";
+import {
+  ES_CAT_META,
+  ES_NO_SSN_META,
+  SPECIAL_HUBS,
+  NC_GUIDES,
+  ES_GUIDES,
+} from "./seo-content.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://nc-resources.org";
-const CSS_VER = "10";
-const JS_VER = "11";
+const CSS_VER = "12";
+const JS_VER = "12";
 const ANALYTICS_VER = "2";
-const SEO_JS_VER = "2";
+const SEO_JS_VER = "3";
+const TRIAGE_JS_VER = "1";
 const GSC_VERIFY = "Ak2MZXGIXGXtaczBUWDLOtoFcAA9dsrB1IQz242LZCw";
 
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, "data.json"), "utf8"));
@@ -88,7 +101,12 @@ const CATEGORIES = [
     icon: "food",
     tone: "amber",
     title: "Free Food Pantries, Food Banks & Meals in North Carolina",
+    seoTitle: "Free Food Pantries, Food Banks & SNAP in NC (2,943 Sites)",
+    seoDesc: "Find 2,943 free food pantries, mobile food banks, hot meals & emergency SNAP/EBT offices in all 100 NC counties. Walk-in hours & phones — no SSN needed.",
+    seoH1: "Free Food Pantries, Food Banks, Hot Meals & SNAP Offices in NC",
     shortTitle: "Food & Meals",
+    localTitle: "Free Food Pantries",
+    guideSlug: "nc-snap-food-stamps-epass",
     esTitle: "Comida y Despensas",
     desc: "Food pantries, hot meals, mobile markets & groceries",
     esDesc: "Despensas de alimentos, comidas calientes y mercados móviles",
@@ -101,6 +119,10 @@ const CATEGORIES = [
       {
         q: "How do I apply for SNAP (food stamps) in North Carolina?",
         a: "Apply online anytime through NC ePASS (epass.nc.gov) or in person at your local county Department of Social Services (DSS) office. Families with children under 5 or pregnant mothers can also apply for WIC at their county health department."
+      },
+      {
+        q: "What is the 24-hour North Carolina EBT Customer Service phone number?",
+        a: "Call NC EBT Customer Service 24 hours a day at 1-888-622-7328 (English & Spanish) to check your SNAP balance, activate a card, change your PIN, or report a lost, stolen, or compromised EBT card immediately."
       }
     ]
   },
@@ -110,7 +132,12 @@ const CATEGORIES = [
     icon: "housing",
     tone: "blue",
     title: "Rent & Housing Assistance Programs in North Carolina",
+    seoTitle: "Emergency Rent & Housing Assistance in NC (881 Programs)",
+    seoDesc: "Find 881 verified NC rent help programs, eviction prevention grants, housing authorities (Section 8) & emergency deposit aid across all 100 counties.",
+    seoH1: "Rent & Housing Assistance Programs in North Carolina",
     shortTitle: "Rent / Housing Assistance",
+    localTitle: "Emergency Rent & Housing Help",
+    guideSlug: "nc-eviction-and-rent-help",
     esTitle: "Alquiler y Vivienda",
     desc: "Rent help, housing authorities, foreclosure & home repair",
     esDesc: "Ayuda con alquiler, autoridades de vivienda y reparación",
@@ -132,7 +159,12 @@ const CATEGORIES = [
     icon: "shelter",
     tone: "indigo",
     title: "Emergency Homeless Shelters in North Carolina",
+    seoTitle: "24-Hour Homeless & Emergency Shelters in NC (495 Programs)",
+    seoDesc: "Find 495 open homeless shelters, 24-hour intake numbers, family & men's shelters, and hotel/motel crisis programs across all 100 NC counties. Free, 24/7.",
+    seoH1: "24-Hour Homeless Shelters, Family & Men's Shelters in North Carolina",
     shortTitle: "Shelter",
+    localTitle: "Emergency Homeless Shelters",
+    guideSlug: "nc-emergency-shelter-and-housing",
     esTitle: "Refugio de Emergencia",
     desc: "Emergency family & adult shelters, transitional housing",
     esDesc: "Refugios familiares y de emergencia, vivienda transicional",
@@ -154,7 +186,12 @@ const CATEGORIES = [
     icon: "utilities",
     tone: "amber",
     title: "Electric, Gas & Water Utility Bill Help in North Carolina",
+    seoTitle: "Electric, Gas & Water Bill Help in NC (602 LIEAP/CIP Sites)",
+    seoDesc: "Find 602 NC electric, gas & water bill assistance programs: year-round CIP shutoff aid, winter LIEAP heating grants, Lifeline & local crisis ministries.",
+    seoH1: "Electric, Gas & Water Utility Bill Help in North Carolina",
     shortTitle: "Utilities",
+    localTitle: "Electric, Gas & Water Bill Help",
+    guideSlug: "nc-utility-bill-help-lieap-cip",
     esTitle: "Luz, Gas y Agua",
     desc: "Electric, gas, water bills, Lifeline & weatherization",
     esDesc: "Facturas de electricidad, gas, agua, Lifeline y climatización",
@@ -176,7 +213,12 @@ const CATEGORIES = [
     icon: "health",
     tone: "pine",
     title: "Free Medical Clinics, Dental Care & Medicaid in North Carolina",
+    seoTitle: "Free Medical Clinics, Dental & Medicaid in NC (1,303 Sites)",
+    seoDesc: "Find 1,303 free & sliding-scale medical clinics, county health depts, low-cost dental, NC MedAssist free prescriptions & Medicaid across 100 NC counties.",
+    seoH1: "Free Medical Clinics, Dental Care & Medicaid in North Carolina",
     shortTitle: "Healthcare / Medicaid",
+    localTitle: "Free Clinics & Medicaid",
+    guideSlug: "nc-free-medical-dental-medicaid",
     esTitle: "Salud, Dental y Medicaid",
     desc: "Free clinics, county health/WIC, dental & free pharmacy",
     esDesc: "Clínicas gratuitas, salud del condado, dental y farmacia",
@@ -198,7 +240,12 @@ const CATEGORIES = [
     icon: "crisis",
     tone: "crimson",
     title: "Free Mental Health, Crisis Support & Domestic Violence Help in NC",
+    seoTitle: "Free Counseling, 988 Crisis & DV Shelters in NC (777 Sites)",
+    seoDesc: "Find 777 free & low-cost NC counseling clinics, 988 crisis teams, 24/7 domestic violence shelters, peer warmlines & recovery programs in 100 counties.",
+    seoH1: "Free Mental Health, Crisis Support & Domestic Violence Help in NC",
     shortTitle: "Mental Health & Crisis",
+    localTitle: "Free Counseling & Crisis Help",
+    guideSlug: "nc-free-counseling-and-mental-health",
     esTitle: "Salud Mental y Crisis",
     desc: "988, 24/7 domestic violence shelters, peer & veteran lines",
     esDesc: "988, refugios de violencia doméstica 24/7 y líneas de apoyo",
@@ -220,7 +267,12 @@ const CATEGORIES = [
     icon: "family",
     tone: "pine",
     title: "Childcare, WIC, SNAP & Family Support in North Carolina",
+    seoTitle: "Daycare Vouchers, WIC, DSS & NC Pre-K Help (669 Programs)",
+    seoDesc: "Find 669 NC childcare subsidy & daycare voucher offices, county DSS, WIC, Smart Start, NC Pre-K, Head Start & free NCWorks job training in 100 counties.",
+    seoH1: "Childcare, WIC, SNAP & Family Support in North Carolina",
     shortTitle: "Childcare & Family Support",
+    localTitle: "Daycare Vouchers & Family Help",
+    guideSlug: "nc-daycare-vouchers-childcare-subsidy",
     esTitle: "Cuidado Infantil y Familia",
     desc: "County DSS, WIC, NC Pre-K, Smart Start, SUN Bucks & jobs",
     esDesc: "DSS del condado, WIC, NC Pre-K, Smart Start y empleo",
@@ -242,7 +294,11 @@ const CATEGORIES = [
     icon: "baby",
     tone: "plum",
     title: "Free Diaper Banks, Formula & Baby Supplies in North Carolina",
+    seoTitle: "Free Diaper Banks, Baby Formula & Supplies in NC (290 Aid)",
+    seoDesc: "Find 290 free diaper banks, emergency baby formula, wipes, cribs & car seats across all 100 NC counties. Diaper Bank of NC & local drives — no SSN needed.",
+    seoH1: "Free Diaper Banks, Emergency Baby Formula & Infant Supplies in NC",
     shortTitle: "Diapers & Baby Supplies",
+    localTitle: "Free Diapers & Baby Formula",
     esTitle: "Pañales y Artículos de Bebé",
     desc: "Diaper banks, wipes, formula & infant essentials",
     esDesc: "Bancos de pañales, toallitas, fórmula y artículos infantiles",
@@ -251,6 +307,14 @@ const CATEGORIES = [
       {
         q: "Where can I get free diapers and wipes in North Carolina?",
         a: "Diaper Bank of North Carolina hubs, local pregnancy resource centers, family resource centers, and community pantries distribute free diapers and wipes. Check your county page below and call before going to confirm sizes in stock."
+      },
+      {
+        q: "Where can I get emergency baby formula near me in North Carolina?",
+        a: "Contact your county WIC office for rapid infant formula issuance (pregnant mothers and infants qualify without an SSN), call local pregnancy resource centers and community food banks listed below, or ask your pediatrician's office for immediate emergency sample cans."
+      },
+      {
+        q: "How do free diaper drives and Diaper Bank of NC hubs work?",
+        a: "Diaper Bank of North Carolina distributes free diapers, pull-ups, wipes, and period supplies through local community partners across the Triangle, Triad, Greater Charlotte, Lower Cape Fear, and Western NC — browse your county directory below to find pickup sites and monthly diaper drives."
       }
     ]
   },
@@ -260,7 +324,11 @@ const CATEGORIES = [
     icon: "clothing",
     tone: "blue",
     title: "Free Clothing Closets, Winter Coats & School Clothes in NC",
+    seoTitle: "Free Clothes Near Me in NC — 368 Clothing Closets & Kids Aid",
+    seoDesc: "Find 368 free clothing closets across all 100 NC counties: free kids' clothes, winter coats, shoes, work attire & emergency thrift vouchers. No SSN needed.",
+    seoH1: "Free Clothes, Kids' Clothing Closets, Coats & Shoes in NC",
     shortTitle: "Clothing",
+    localTitle: "Free Clothes & Kids' Closets",
     esTitle: "Ropa y Calzado",
     desc: "Free family & school clothing closets, work attire",
     esDesc: "Ropa escolar y familiar gratuita, calzado y vestimenta",
@@ -269,6 +337,14 @@ const CATEGORIES = [
       {
         q: "Where can families get free clothes or work attire in North Carolina?",
         a: "Community ministries, church clothing closets, thrift voucher programs, and Dress for Success / career closets offer free clothing for children and adults. Most require no appointment — call to check distribution days."
+      },
+      {
+        q: "Where can I get free kids' clothes and school shoes today in NC?",
+        a: "Walk-in church clothing closets, regional kids' clothing banks (such as Note in the Pocket in the Triangle and Crisis Assistance Ministry's Free Store in Mecklenburg), and your public school's McKinney-Vento liaison provide free school outfits, coats, and shoes with no SSN required."
+      },
+      {
+        q: "Who gives out free clothing vouchers or thrift store vouchers in North Carolina?",
+        a: "Local Salvation Army social service offices, St. Vincent de Paul conferences, Goodwill career centers, and county crisis ministries issue emergency thrift vouchers for work clothes, winter coats, and family essentials after a brief intake."
       }
     ]
   },
@@ -278,7 +354,12 @@ const CATEGORIES = [
     icon: "transit",
     tone: "blue",
     title: "Free & Low-Cost Medical & Community Transportation in NC",
+    seoTitle: "Free Medical Transportation (NEMT), Dial-a-Ride & Transit NC",
+    seoDesc: "254 free & low-cost NC rides: Medicaid medical transportation (NEMT), county DSS rides, Dial-a-Ride, disabled & senior transit across all 100 NC counties.",
+    seoH1: "Free Medical Transportation (NEMT), DSS Rides & County Transit in NC",
     shortTitle: "Transportation",
+    localTitle: "Free Medical Rides & Transit",
+    guideSlug: "nc-medicaid-medical-transportation-nemt",
     esTitle: "Transporte",
     desc: "Medical rides, county transit & community paratransit",
     esDesc: "Transporte médico, tránsito público y viajes comunitarios",
@@ -287,6 +368,14 @@ const CATEGORIES = [
       {
         q: "How do I get a free ride to a doctor's appointment in North Carolina?",
         a: "NC Medicaid members can schedule free Non-Emergency Medical Transportation (NEMT) through their county DSS or Medicaid health plan (usually 2–3 business days in advance). Rural county transit agencies also offer low-cost demand-response rides."
+      },
+      {
+        q: "How do approved Medicaid and county DSS medical transportation (NEMT) rides work?",
+        a: "If you have an NC Medicaid managed care plan (Healthy Blue, WellCare, AmeriHealth Caritas, UnitedHealthcare, Carolina Complete, or a Tailored Plan), call the Member Services / Transportation number on your card at least 2–3 business days before your appointment. Medicaid Direct members book through their county DSS transportation desk."
+      },
+      {
+        q: "How do seniors and people with disabilities book Dial-a-Ride or county transit in NC?",
+        a: "Every NC county offers demand-response Dial-a-Ride, ADA paratransit, or Rural Operating Assistance Program (ROAP) rides for seniors 60+, riders with disabilities, and rural commuters. Browse your county directory below for your local transit dispatch phone number."
       }
     ]
   },
@@ -296,7 +385,11 @@ const CATEGORIES = [
     icon: "hygiene",
     tone: "plum",
     title: "Free Hygiene Supplies, Showers & Laundry in North Carolina",
+    seoTitle: "Free Laundry, Detergent, Hygiene & Incontinence Aid in NC",
+    seoDesc: "252 free NC programs for laundry vouchers, detergent (Laundry Love), senior incontinence supplies/Depends, period products & showers across 100 counties.",
+    seoH1: "Free Laundry Vouchers, Detergent, Hygiene & Senior Incontinence Supplies in NC",
     shortTitle: "Personal Care & Hygiene",
+    localTitle: "Free Laundry & Hygiene Help",
     esTitle: "Higiene Personal",
     desc: "Toiletries, period products, showers & laundry",
     esDesc: "Artículos de aseo, productos menstruales y lavandería",
@@ -305,6 +398,14 @@ const CATEGORIES = [
       {
         q: "Where can I find free hygiene items, showers, or laundry in NC?",
         a: "Local day shelters, Diaper Bank of NC period supply partners, food pantries, and community outreach ministries provide free personal hygiene kits, showers, and laundry vouchers. Browse your county below for hours."
+      },
+      {
+        q: "Where can I get free laundry vouchers or free laundry detergent in North Carolina?",
+        a: "Local Laundry Love chapters across NC host free monthly laundromat nights covering quarters, detergent, and dryer sheets with no ID or paperwork required. Day centers, Salvation Army offices, and church crisis ministries also distribute free detergent and laundry vouchers."
+      },
+      {
+        q: "Where can seniors get free incontinence supplies (Depends / adult briefs) in NC?",
+        a: "Diaper Bank of North Carolina distributes free adult incontinence briefs and pads through senior centers, Area Agencies on Aging, and community pantry partners statewide. Seniors enrolled in NC Medicaid can also receive monthly incontinence supplies at $0 with a doctor's prescription."
       }
     ]
   },
@@ -314,7 +415,12 @@ const CATEGORIES = [
     icon: "home",
     tone: "amber",
     title: "Free Furniture, Beds & Household Goods in North Carolina",
+    seoTitle: "Free Furniture, Beds & Couches in NC (320 Programs & Banks)",
+    seoDesc: "Get free furniture, mattresses, kids' beds & furniture vouchers in NC. 320 verified furniture banks, Sleep in Heavenly Peace & Habitat ReStores — no login.",
+    seoH1: "Free Furniture, Beds, Mattresses & Household Vouchers in NC",
     shortTitle: "Household Goods",
+    localTitle: "Free Furniture & Beds",
+    guideSlug: "nc-free-furniture-and-beds",
     esTitle: "Artículos del Hogar",
     desc: "Furniture, beds, kitchenware & home essentials",
     esDesc: "Muebles, camas, utensilios y artículos básicos del hogar",
@@ -323,6 +429,14 @@ const CATEGORIES = [
       {
         q: "How do I get free furniture or a bed for my child in North Carolina?",
         a: "Regional furniture banks, Habitat ReStores, Salvation Army voucher programs, and Sleep in Heavenly Peace chapters provide free beds and household furniture. Some furniture banks ask for a referral from a social worker, case manager, or school counselor."
+      },
+      {
+        q: "How do free furniture referral programs and furniture vouchers work in NC?",
+        a: "Major NC furniture banks (like The Green Chair Project, Crisis Assistance Ministry, and Habitat ReStore voucher programs) partner with DSS social workers, school counselors, domestic violence advocates, and St. Vincent de Paul to issue free furniture vouchers for couches, tables, beds, and kitchenware."
+      },
+      {
+        q: "Where can housing authority tenants or low-income families get free twin mattresses?",
+        a: "Sleep in Heavenly Peace NC chapters build and deliver completely free twin beds, mattresses, and bedding for children ages 3–17. Local housing authority resident service coordinators, Salvation Army, and county furniture ministries also assist families moving into subsidized housing with free mattresses."
       }
     ]
   },
@@ -332,7 +446,12 @@ const CATEGORIES = [
     icon: "tax",
     tone: "pine",
     title: "Free Tax Prep (VITA) & Emergency Financial Help in North Carolina",
+    seoTitle: "Free Tax Prep (VITA / Senior) & Emergency Cash Help in NC",
+    seoDesc: "236 free NC programs for 2027 VITA & AARP senior tax prep, emergency hardship grants, Work First cash aid & free financial counseling across 100 counties.",
+    seoH1: "Free Tax Prep (VITA) & Emergency Financial Help in North Carolina",
     shortTitle: "Tax & Financial Help",
+    localTitle: "Free Tax Prep & Cash Aid",
+    guideSlug: "nc-emergency-financial-assistance",
     esTitle: "Impuestos y Finanzas",
     desc: "Free IRS VITA tax prep, MyFreeTaxes & disaster aid",
     esDesc: "Declaración de impuestos gratis (VITA) y apoyo financiero",
@@ -350,7 +469,11 @@ const CATEGORIES = [
     icon: "other",
     tone: "blue",
     title: "Community Aid, Summer Meals & Disaster Relief in North Carolina",
+    seoTitle: "Community Aid, Summer Meals & Disaster Help in NC (886)",
+    seoDesc: "Find 886 verified NC community support centers, summer meals, senior services, veterans benefits & disaster recovery programs across all 100 counties.",
+    seoH1: "Community Aid, Summer Meals & Disaster Relief in North Carolina",
     shortTitle: "Other",
+    localTitle: "Community Aid & Support",
     esTitle: "Otros Recursos",
     desc: "Summer meals, disaster recovery & local community aid",
     esDesc: "Comidas de verano, alivio de desastres y ayuda local",
@@ -365,6 +488,11 @@ const CATEGORIES = [
 ];
 
 const CAT_BY_BUCKET = Object.fromEntries(CATEGORIES.map((c) => [c.bucket, c]));
+const CAT_BY_SLUG = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
+const GUIDE_BY_SLUG = new Map(NC_GUIDES.map((g) => [g.slug, g]));
+const ES_GUIDE_BY_EN_SLUG = new Map(ES_GUIDES.map((g) => [g.enSlug, g]));
+const ES_GUIDE_BY_CAT_SLUG = new Map(ES_GUIDES.map((g) => [g.esCatSlug, g]));
+const SPECIAL_HUB_BY_SLUG = new Map(SPECIAL_HUBS.map((h) => [h.slug, h]));
 
 const SCENARIOS = [
   { bucket: "Food & Meals", icon: "food", tone: "amber", titleEn: "Need groceries or a meal today", subEn: "Local food pantries, mobile markets & soup kitchens", titleEs: "Necesito comida o despensa hoy", subEs: "Despensas locales, mercados móviles y comedores" },
@@ -400,6 +528,15 @@ function escapeHtml(s) {
     .replace(/'/g, "&#39;");
 }
 
+function safeH1Html(s) {
+  if (s == null) return "";
+  return String(s).replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/g, "&amp;");
+}
+
+function nofollowAttr(href) {
+  return String(href || "").startsWith("/?") ? ' rel="nofollow"' : "";
+}
+
 function safeJsonLd(obj) {
   return JSON.stringify(obj, null, 2).replace(/<\/script/gi, "<\\/script");
 }
@@ -426,6 +563,13 @@ function formatAgencyName(name) {
     .join("");
 }
 
+function normAgencyKey(name) {
+  return String(formatAgencyName(name) || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 function telHref(phone) {
   if (!phone) return null;
   const digits = String(phone).replace(/\D/g, "");
@@ -438,7 +582,7 @@ function mapsHref(addr, city, zip) {
   if (!addr || city === "Statewide") return null;
   const parts = [addr, city, "NC", zip].filter(Boolean);
   if (!parts.length) return null;
-  return `https://maps.apple.com/?q=${encodeURIComponent(parts.join(", "))}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(", "))}`;
 }
 
 function ensureProtocol(url) {
@@ -492,6 +636,326 @@ function rankRow(r) {
   return score;
 }
 
+// ---------- Pure-JS ISO/IEC 18004 QR Code SVG Generator (Byte Mode, EC Level M, Versions 2..5) ----------
+const QR_GF_EXP = new Uint8Array(512);
+const QR_GF_LOG = new Uint8Array(256);
+{
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    QR_GF_EXP[i] = x;
+    QR_GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+}
+
+function qrGfMul(a, b) {
+  if (a === 0 || b === 0) return 0;
+  return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+}
+
+function qrRsGenPoly(ecLen) {
+  let poly = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(poly.length + 1).fill(0);
+    const factor = QR_GF_EXP[i];
+    for (let j = 0; j < poly.length; j++) {
+      next[j] ^= poly[j];
+      next[j + 1] ^= qrGfMul(poly[j], factor);
+    }
+    poly = next;
+  }
+  return poly;
+}
+
+function qrRsRemainder(dataBytes, ecLen) {
+  const gen = qrRsGenPoly(ecLen);
+  const rem = new Uint8Array(ecLen);
+  for (const byte of dataBytes) {
+    const factor = byte ^ rem[0];
+    for (let i = 0; i < ecLen - 1; i++) rem[i] = rem[i + 1];
+    rem[ecLen - 1] = 0;
+    if (factor !== 0) {
+      for (let i = 0; i < ecLen; i++) {
+        rem[i] ^= qrGfMul(gen[i + 1], factor);
+      }
+    }
+  }
+  return rem;
+}
+
+const QR_VERSIONS_M = [
+  { version: 2, size: 25, blocks: 1, dataPerBlock: 28, ecPerBlock: 16, align: 18, maxBytes: 26 },
+  { version: 3, size: 29, blocks: 1, dataPerBlock: 44, ecPerBlock: 26, align: 22, maxBytes: 42 },
+  { version: 4, size: 33, blocks: 2, dataPerBlock: 32, ecPerBlock: 18, align: 26, maxBytes: 62 },
+  { version: 5, size: 37, blocks: 2, dataPerBlock: 43, ecPerBlock: 24, align: 30, maxBytes: 84 },
+];
+
+function qrFormatBits(ecLevelBits, mask) {
+  const val = (ecLevelBits << 3) | mask;
+  let rem = val << 10;
+  for (let i = 14; i >= 10; i--) {
+    if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+  }
+  return ((val << 10) | rem) ^ 0x5412;
+}
+
+function qrMaskFn(mask, r, c) {
+  switch (mask) {
+    case 0: return (r + c) % 2 === 0;
+    case 1: return r % 2 === 0;
+    case 2: return c % 3 === 0;
+    case 3: return (r + c) % 3 === 0;
+    case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+    case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+    case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+    case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    default: return false;
+  }
+}
+
+function qrPenalty(grid, size) {
+  let score = 0;
+  for (let r = 0; r < size; r++) {
+    let runColor = grid[r][0];
+    let runLen = 1;
+    for (let c = 1; c < size; c++) {
+      if (grid[r][c] === runColor) {
+        runLen++;
+      } else {
+        if (runLen >= 5) score += 3 + (runLen - 5);
+        runColor = grid[r][c];
+        runLen = 1;
+      }
+    }
+    if (runLen >= 5) score += 3 + (runLen - 5);
+  }
+  for (let c = 0; c < size; c++) {
+    let runColor = grid[0][c];
+    let runLen = 1;
+    for (let r = 1; r < size; r++) {
+      if (grid[r][c] === runColor) {
+        runLen++;
+      } else {
+        if (runLen >= 5) score += 3 + (runLen - 5);
+        runColor = grid[r][c];
+        runLen = 1;
+      }
+    }
+    if (runLen >= 5) score += 3 + (runLen - 5);
+  }
+  for (let r = 0; r < size - 1; r++) {
+    for (let c = 0; c < size - 1; c++) {
+      const v = grid[r][c];
+      if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) score += 3;
+    }
+  }
+  const p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+  const p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c <= size - 11; c++) {
+      let m1 = true;
+      let m2 = true;
+      for (let k = 0; k < 11; k++) {
+        if (grid[r][c + k] !== p1[k]) m1 = false;
+        if (grid[r][c + k] !== p2[k]) m2 = false;
+      }
+      if (m1 || m2) score += 40;
+    }
+  }
+  for (let c = 0; c < size; c++) {
+    for (let r = 0; r <= size - 11; r++) {
+      let m1 = true;
+      let m2 = true;
+      for (let k = 0; k < 11; k++) {
+        if (grid[r + k][c] !== p1[k]) m1 = false;
+        if (grid[r + k][c] !== p2[k]) m2 = false;
+      }
+      if (m1 || m2) score += 40;
+    }
+  }
+  let dark = 0;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) if (grid[r][c]) dark++;
+  }
+  const pct = (dark * 100) / (size * size);
+  score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+  return score;
+}
+
+function generateQrMatrix(text) {
+  const bytes = Buffer.from(text, "utf8");
+  const spec = QR_VERSIONS_M.find((v) => bytes.length <= v.maxBytes);
+  if (!spec) throw new Error(`QR payload exceeds Version 5-M capacity (${bytes.length} bytes): ${text}`);
+
+  const totalData = spec.blocks * spec.dataPerBlock;
+  const bits = [];
+  const pushBits = (val, len) => {
+    for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+  };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  const maxBits = totalData * 8;
+  for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const dataCodewords = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let val = 0;
+    for (let b = 0; b < 8; b++) val = (val << 1) | bits[i + b];
+    dataCodewords.push(val);
+  }
+  const padBytes = [0xec, 0x11];
+  let pi = 0;
+  while (dataCodewords.length < totalData) {
+    dataCodewords.push(padBytes[pi & 1]);
+    pi++;
+  }
+
+  const dataBlocks = [];
+  const ecBlocks = [];
+  for (let b = 0; b < spec.blocks; b++) {
+    const slice = dataCodewords.slice(b * spec.dataPerBlock, (b + 1) * spec.dataPerBlock);
+    dataBlocks.push(slice);
+    ecBlocks.push(qrRsRemainder(slice, spec.ecPerBlock));
+  }
+
+  const finalBytes = [];
+  for (let i = 0; i < spec.dataPerBlock; i++) {
+    for (let b = 0; b < spec.blocks; b++) finalBytes.push(dataBlocks[b][i]);
+  }
+  for (let i = 0; i < spec.ecPerBlock; i++) {
+    for (let b = 0; b < spec.blocks; b++) finalBytes.push(ecBlocks[b][i]);
+  }
+
+  const finalBits = [];
+  for (const byte of finalBytes) {
+    for (let i = 7; i >= 0; i--) finalBits.push((byte >> i) & 1);
+  }
+  for (let i = 0; i < 7; i++) finalBits.push(0);
+
+  const size = spec.size;
+  const grid = Array.from({ length: size }, () => new Uint8Array(size));
+  const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+  const setFunc = (r, c, val) => {
+    if (r >= 0 && r < size && c >= 0 && c < size) {
+      grid[r][c] = val ? 1 : 0;
+      isFunc[r][c] = 1;
+    }
+  };
+
+  const drawFinder = (r0, c0) => {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr;
+        const c = c0 + dc;
+        if (r < 0 || r >= size || c < 0 || c >= size) continue;
+        const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        const dark = inOuter && (
+          dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+          (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+        );
+        setFunc(r, c, dark);
+      }
+    }
+  };
+  drawFinder(0, 0);
+  drawFinder(0, size - 7);
+  drawFinder(size - 7, 0);
+
+  const ac = spec.align;
+  for (let dr = -2; dr <= 2; dr++) {
+    for (let dc = -2; dc <= 2; dc++) {
+      setFunc(ac + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+    }
+  }
+
+  for (let i = 8; i < size - 8; i++) {
+    setFunc(6, i, i % 2 === 0);
+    setFunc(i, 6, i % 2 === 0);
+  }
+
+  for (let i = 0; i <= 8; i++) {
+    if (i !== 6) {
+      setFunc(8, i, 0);
+      setFunc(i, 8, 0);
+    }
+  }
+  for (let i = size - 8; i < size; i++) {
+    setFunc(8, i, 0);
+    setFunc(i, 8, 0);
+  }
+  setFunc(size - 8, 8, 1);
+
+  let bitIdx = 0;
+  let upward = true;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < size; step++) {
+      const r = upward ? size - 1 - step : step;
+      for (let dx = 0; dx < 2; dx++) {
+        const c = right - dx;
+        if (!isFunc[r][c]) {
+          grid[r][c] = bitIdx < finalBits.length ? finalBits[bitIdx++] : 0;
+        }
+      }
+    }
+    upward = !upward;
+  }
+
+  const applyFormat = (g, mask) => {
+    const fmt = qrFormatBits(0b00, mask);
+    const c1 = [0, 1, 2, 3, 4, 5, 7, 8];
+    for (let i = 0; i < 8; i++) g[8][c1[i]] = (fmt >> (14 - i)) & 1;
+    const r1 = [7, 5, 4, 3, 2, 1, 0];
+    for (let i = 0; i < 7; i++) g[r1[i]][8] = (fmt >> (6 - i)) & 1;
+    for (let i = 0; i < 7; i++) g[size - 1 - i][8] = (fmt >> (14 - i)) & 1;
+    for (let i = 0; i < 8; i++) g[8][size - 8 + i] = (fmt >> (7 - i)) & 1;
+  };
+
+  let bestScore = Infinity;
+  let bestGrid = null;
+  for (let m = 0; m < 8; m++) {
+    const cand = grid.map((row) => new Uint8Array(row));
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (!isFunc[r][c] && qrMaskFn(m, r, c)) cand[r][c] ^= 1;
+      }
+    }
+    applyFormat(cand, m);
+    const sc = qrPenalty(cand, size);
+    if (sc < bestScore) {
+      bestScore = sc;
+      bestGrid = cand;
+    }
+  }
+  return { grid: bestGrid, size };
+}
+
+function renderQrSvg(url, ariaLabel) {
+  const { grid, size } = generateQrMatrix(url);
+  const quiet = 4;
+  const vb = size + quiet * 2;
+  const segs = [];
+  for (let r = 0; r < size; r++) {
+    let c = 0;
+    while (c < size) {
+      if (!grid[r][c]) {
+        c++;
+        continue;
+      }
+      const start = c;
+      while (c < size && grid[r][c]) c++;
+      const run = c - start;
+      segs.push(`M${start + quiet} ${r + quiet}h${run}v1h-${run}z`);
+    }
+  }
+  return `<svg class="flyer-qr" viewBox="0 0 ${vb} ${vb}" role="img" aria-label="${escapeHtml(ariaLabel)}"><rect width="${vb}" height="${vb}" fill="#ffffff"/><path d="${segs.join("")}" fill="#002868"/></svg>`;
+}
+
 const CARD_SPRITE = `<svg class="visually-hidden" aria-hidden="true"><defs>` +
   `<symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>` +
   `<symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>` +
@@ -518,9 +982,29 @@ function renderCard(r, lang = "en") {
   const noContact = !tel && !web;
   const flag = flagFor(r.notes, noContact);
   const needsSsn = requiresSSN(r);
+  const isNoSsn = !needsSsn;
   const isStatewide = r.county === "Statewide" || r.city === "Statewide";
   const isFresh = r.last_verified === generatedAt && !flag;
   const cat = CAT_BY_BUCKET[r.bucket] || { tone: "blue", esTitle: r.bucket || "Otros" };
+
+  const phoneDigits = r.phone ? String(r.phone).replace(/\D/g, "") : "";
+  const searchBlob = [
+    displayName,
+    r.agency,
+    r.program,
+    r.bucket,
+    r.address,
+    r.city,
+    r.county,
+    r.zip ? String(r.zip) : "",
+    r.phone,
+    phoneDigits,
+    r.schedule,
+    r.eligibility,
+    r.apply,
+    r.documents,
+    r.notes,
+  ].filter(Boolean).join(" ").replace(/\s+/g, " ").trim().toLowerCase();
 
   const bucketLabel = isEs ? (cat.esTitle || r.bucket || "Otros") : (r.bucket || "Other");
   const badges = [`<span class="badge" data-tone="${cat.tone}">${escapeHtml(bucketLabel)}</span>`];
@@ -557,19 +1041,29 @@ function renderCard(r, lang = "en") {
   const verifiedText = r.last_verified
     ? `<div class="verified">${isEs ? "Verificado:" : "Checked:"} <time datetime="${escapeHtml(r.last_verified)}">${escapeHtml(formatVerifiedDate(r.last_verified, lang))}</time></div>`
     : `<div class="verified"></div>`;
-  const flagBtn = `<button type="button" class="seo-flag-btn" data-agency="${agencyEsc}">${isEs ? "¿Info desactualizada?" : "Report outdated info"}</button>`;
+  const saveBtn = `<button type="button" class="seo-save-btn" data-save-id="${escapeHtml(r.id)}" aria-pressed="false">${isEs ? "Guardar" : "Save"}</button>`;
+  const flagBtn = `<button type="button" class="report-outdated-btn seo-flag-btn" data-id="${escapeHtml(r.id)}" data-listing-id="${escapeHtml(r.id)}" data-county="${escapeHtml(r.county || "")}" data-agency="${agencyEsc}" aria-expanded="false">${isEs ? "¿Info desactualizada?" : "Report outdated info"}</button>`;
   const verified = `<div class="card-foot">${verifiedText}${flagBtn}</div>`;
   const notesHtml = r.notes ? `<div class="notes"><strong>${isEs ? "Nota:" : "Note:"}</strong> ${escapeHtml(r.notes)}</div>` : "";
 
-  return `<article class="card"${flag ? ` data-flag="${flag}"` : ""}${needsSsn ? ' data-ssn="true"' : ""} data-bucket="${escapeHtml(r.bucket || "Other")}"${r.county ? ` data-county="${escapeHtml(r.county)}"` : ""}${r.city ? ` data-city="${escapeHtml(r.city)}"` : ""}><header class="card-head"><div class="card-top-row"><div class="card-badges">${badges.join("")}</div></div><h3 class="card-name">${agencyEsc}</h3><div class="card-loc">${useIc("pin", 15)}<span class="card-loc-text"><span>${loc}</span>${countyTag}</span></div></header>${rowsHtml.length ? `<div class="card-rows">${rowsHtml.join("")}</div>` : ""}<div class="cta-row">${ctas.join("")}</div>${notesHtml}${verified}</article>`;
+  return `<article class="card" data-id="${escapeHtml(r.id)}" data-listing-id="${escapeHtml(r.id)}" data-nossn="${isNoSsn ? "1" : "0"}"${flag ? ` data-flag="${flag}"` : ""}${needsSsn ? ' data-ssn="true"' : ""} data-bucket="${escapeHtml(r.bucket || "Other")}" data-county="${escapeHtml(r.county || "")}"${r.city ? ` data-city="${escapeHtml(r.city)}"` : ""} data-search="${escapeHtml(searchBlob)}"><header class="card-head"><div class="card-top-row"><div class="card-badges">${badges.join("")}</div>${saveBtn}</div><h3 class="card-name">${agencyEsc}</h3><div class="card-loc">${useIc("pin", 15)}<span class="card-loc-text"><span>${loc}</span>${countyTag}</span></div></header>${rowsHtml.length ? `<div class="card-rows">${rowsHtml.join("")}</div>` : ""}<div class="cta-row">${ctas.join("")}</div>${notesHtml}${verified}</article>`;
 }
 
 function buildItemListSchema(name, totalCount, rows) {
+  const seen = new Set();
+  const uniqueRows = [];
+  for (const r of rows) {
+    const key = normAgencyKey(r.agency);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    uniqueRows.push(r);
+    if (uniqueRows.length >= 15) break;
+  }
   return {
     "@type": "ItemList",
     name,
     numberOfItems: totalCount,
-    itemListElement: rows.slice(0, 15).map((r, i) => {
+    itemListElement: uniqueRows.map((r, i) => {
       const org = {
         "@type": "Organization",
         name: formatAgencyName(r.agency),
@@ -661,6 +1155,68 @@ function breadcrumbSchema(crumbs) {
   };
 }
 
+function renderGuideCalloutCard(guide, lang = "en") {
+  if (!guide) return "";
+  if (lang === "es") {
+    return `<aside class="guide-callout-card" aria-label="Guía Paso a Paso">
+    <div class="guide-callout-copy">
+      <span class="guide-callout-kicker">Guía Paso a Paso en Español</span>
+      <strong>${escapeHtml(guide.title)}</strong>
+      <p>${escapeHtml(guide.description)}</p>
+    </div>
+    <a class="guide-callout-cta" href="/ayuda/${guide.slug}">Leer la guía →</a>
+  </aside>`;
+  }
+  return `<aside class="guide-callout-card" aria-label="Step-by-Step Action Guide">
+    <div class="guide-callout-copy">
+      <span class="guide-callout-kicker">Step-by-Step Action Guide</span>
+      <strong>${escapeHtml(guide.title)}</strong>
+      <p>${escapeHtml(guide.description)}</p>
+    </div>
+    <a class="guide-callout-cta" href="/guides/${guide.slug}">Read the guide →</a>
+  </aside>`;
+}
+
+function renderGuidesStripHtml({ includeSpecialHubs = false } = {}) {
+  const guideLinks = NC_GUIDES.map(
+    (g) => `<a href="/guides/${g.slug}">${escapeHtml(g.title)}</a>`
+  ).join("\n      ");
+
+  const specialRow = includeSpecialHubs
+    ? `<div class="guides-strip-sub">
+      <span class="guides-strip-sub-label">Specialized NC Directories:</span>
+      ${SPECIAL_HUBS.map((h) => `<a href="/help/${h.slug}">${escapeHtml(h.shortTitle)}</a>`).join("\n      ")}
+      <a href="/start">Start Here Crisis Helper</a>
+    </div>`
+    : "";
+
+  return `<section class="guides-strip" aria-label="Popular NC Step-by-Step Guides">
+    <div class="guides-strip-head">
+      <h2>Popular NC Step-by-Step Guides</h2>
+      <a href="/guides">View all ${NC_GUIDES.length} NC Action Guides →</a>
+    </div>
+    <div class="guides-strip-links">
+      ${guideLinks}
+    </div>
+    ${specialRow}
+  </section>`;
+}
+
+function renderQuickTableHtml(qt) {
+  if (!qt || !qt.headers || !qt.rows) return "";
+  return `<h2>${escapeHtml(qt.heading)}</h2>
+    <div class="quick-table-wrap">
+      <table class="quick-table">
+        <thead>
+          <tr>${qt.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${qt.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 function urgentBarHtml(lang = "en") {
   if (lang === "es") {
     return `<div class="urgent-bar" role="region" aria-label="Ayuda urgente 24/7">
@@ -698,7 +1254,7 @@ function footerHtml(lang = "en") {
     </div>
     <div class="foot-bottom">
       <p class="credit">Hecho con <span aria-hidden="true">❤️</span><span class="visually-hidden"> amor </span>por Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
-      <p class="meta">Actualizado ${escapeHtml(formatVerifiedDate(generatedAt, "es"))} · <a href="/">English Directory</a> · <a href="/es">Inicio Español</a> · <a href="/ayuda/sin-seguro-social">Sin Seguro Social</a> · <a href="/counties">100 Condados</a> · <a href="/statewide">Estatal NC</a> · <a href="/about">Acerca de</a></p>
+      <p class="meta">Actualizado ${escapeHtml(formatVerifiedDate(generatedAt, "es"))} · <a href="/">English Directory</a> · <a href="/start">Comenzar</a> · <a href="/es">Inicio Español</a> · <a href="/ayuda/servicios-sociales-dss">DSS NC</a> · <a href="/ayuda/oficinas-wic">WIC NC</a> · <a href="/ayuda/sin-seguro-social">Sin Seguro Social</a> · <a href="/counties">100 Condados</a> · <a href="/about">Acerca de</a></p>
     </div>
   </div>
 </footer>`;
@@ -713,7 +1269,7 @@ function footerHtml(lang = "en") {
     </div>
     <div class="foot-bottom">
       <p class="credit">Built with <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span>by Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
-      <p class="meta">Updated ${escapeHtml(formatVerifiedDate(generatedAt))} · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/guides">Action Guides</a> · <a href="/help/no-ssn-required">No-SSN Help</a> · <a href="/es">Español</a> · <a href="/about">About &amp; Hotlines</a></p>
+      <p class="meta">Updated ${escapeHtml(formatVerifiedDate(generatedAt))} · <a href="/start">Start Here</a> · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/guides">Action Guides</a> · <a href="/help/nc-dss-social-services">NC DSS</a> · <a href="/help/no-ssn-required">No-SSN Help</a> · <a href="/es">Español</a> · <a href="/about">About &amp; Hotlines</a></p>
     </div>
   </div>
 </footer>`;
@@ -736,6 +1292,8 @@ function pageShell({
   heroSub,
   navLinksHtml,
   bodyHtml,
+  extraScriptsHtml = "",
+  includeSeoScript = true,
 }) {
   const dsAttrs = [
     `data-page-type="${escapeHtml(pageType)}"`,
@@ -752,6 +1310,13 @@ function pageShell({
   const ogImgAlt = lang === "es"
     ? "NC Resources — Ayuda comunitaria gratuita en los 100 condados de Carolina del Norte"
     : "NC Resources — Free help across all 100 North Carolina counties";
+
+  const defaultNav = `<a class="nav-link" href="/start">Start Here</a>
+      <a class="nav-link" href="/guides">Guides</a>
+      <a class="nav-link" href="/counties">Counties</a>
+      <a class="nav-link" href="/statewide">Statewide</a>
+      <a class="nav-link" href="/es">Español</a>
+      <a class="nav-link" href="/">Search Directory</a>`;
 
   return `<!DOCTYPE html>
 <html lang="${lang}" ${dsAttrs}>
@@ -803,10 +1368,7 @@ ${urgentBarHtml(lang)}
       </span>
     </a>
     <nav class="hero-nav" aria-label="Primary">
-      ${navLinksHtml || `<a class="nav-link" href="/counties">All 100 Counties</a>
-      <a class="nav-link" href="/statewide">Statewide NC</a>
-      <a class="nav-link" href="/about">About</a>
-      <a class="nav-link" href="/">Interactive Search</a>`}
+      ${navLinksHtml || defaultNav}
     </nav>
   </div>
   <div class="hero-copy">
@@ -823,9 +1385,13 @@ ${urgentBarHtml(lang)}
 <main id="main-content">
 ${bodyHtml}
 </main>
+<button type="button" id="backToTop" class="back-to-top is-hidden" aria-label="${lang === "es" ? "Volver arriba" : "Back to top"}">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 ${footerHtml(lang)}
-<script src="/seo-page.js?v=${SEO_JS_VER}" defer></script>
+${includeSeoScript ? `<script src="/seo-page.js?v=${SEO_JS_VER}" defer></script>` : ""}
+${extraScriptsHtml}
 </body>
 </html>
 `;
@@ -862,6 +1428,24 @@ statewideRows.sort((a, b) => {
   return rankRow(b) - rankRow(a);
 });
 
+function groupByCategoryOrder(rows) {
+  const map = new Map();
+  for (const r of rows) {
+    const b = r.bucket || "Other";
+    if (!map.has(b)) map.set(b, []);
+    map.get(b).push(r);
+  }
+  const ordered = [];
+  for (const c of CATEGORIES) {
+    const arr = map.get(c.bucket);
+    if (arr && arr.length) {
+      arr.sort((a, b) => rankRow(b) - rankRow(a));
+      ordered.push({ cat: c, rows: arr });
+    }
+  }
+  return ordered;
+}
+
 // Select top NC cities (every city with >= 40 listings + guaranteed key NC cities with >= 25 listings)
 const GUARANTEED_CITIES = [
   "Raleigh", "Charlotte", "Durham", "Greensboro", "Winston-Salem", "Fayetteville",
@@ -882,7 +1466,15 @@ for (const c of GUARANTEED_CITIES) {
 }
 const topCities = [...citySet].sort((a, b) => (rowsByCity.get(b).length) - (rowsByCity.get(a).length));
 const topCitiesSet = new Set(topCities);
-const topSpanishCities = topCities.slice(0, 20);
+
+// Expand Spanish cities from 20 to 25 (add High Point, Chapel Hill, Wilson, Jacksonville, Concord)
+const EXTRA_SPANISH_CITIES = ["High Point", "Chapel Hill", "Wilson", "Jacksonville", "Concord"];
+const topSpanishCities = [
+  ...new Set([
+    ...topCities.slice(0, 20),
+    ...EXTRA_SPANISH_CITIES.filter((c) => topCitiesSet.has(c)),
+  ]),
+];
 const topSpanishCitiesSet = new Set(topSpanishCities);
 
 // Precompute high-density intersection keys (zero thin pages)
@@ -913,22 +1505,204 @@ function primaryCountyForCity(city) {
   return top ? top[0] : "";
 }
 
-function groupByCategoryOrder(rows) {
-  const map = new Map();
+function dedupeByAgency(rows, limit = Infinity) {
+  const seen = new Set();
+  const out = [];
   for (const r of rows) {
-    const b = r.bucket || "Other";
-    if (!map.has(b)) map.set(b, []);
-    map.get(b).push(r);
+    const k = normAgencyKey(r.agency) + "|" + (r.county || "");
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(r);
+    if (out.length >= limit) break;
   }
-  const ordered = [];
-  for (const c of CATEGORIES) {
-    const arr = map.get(c.bucket);
-    if (arr && arr.length) {
-      arr.sort((a, b) => rankRow(b) - rankRow(a));
-      ordered.push({ cat: c, rows: arr });
+  return out;
+}
+
+function pickDiverseLocal(rows, limit = 36) {
+  const byCounty = new Map();
+  for (const r of rows) {
+    if (!r.county || r.county === "Statewide") continue;
+    if (!byCounty.has(r.county)) byCounty.set(r.county, []);
+    byCounty.get(r.county).push(r);
+  }
+  for (const arr of byCounty.values()) arr.sort((a, b) => rankRow(b) - rankRow(a));
+  const entries = [...byCounty.entries()].sort((a, b) => b[1].length - a[1].length);
+  const picked = [];
+  const seenAgency = new Set();
+  let round = 0;
+  while (picked.length < limit) {
+    let added = false;
+    for (const [, arr] of entries) {
+      if (arr[round]) {
+        const key = normAgencyKey(arr[round].agency);
+        if (!seenAgency.has(key)) {
+          seenAgency.add(key);
+          picked.push(arr[round]);
+          added = true;
+          if (picked.length >= limit) break;
+        } else {
+          added = true;
+        }
+      }
     }
+    if (!added) break;
+    round++;
+    if (round > 30) break;
   }
-  return ordered;
+  return picked;
+}
+
+// Primary DSS office per county (100/100 counties) + NC ePASS statewide
+const DSS_RE_PROG = /^County (DSS|Social Services)\b/i;
+const DSS_RE_NAME = /\b(Department of Social Services|Health and Human Services|Human Services Agency)\b/i;
+const primaryDssByCounty = new Map();
+for (const r of data.rows) {
+  if (!r.county || r.county === "Statewide") continue;
+  const p = r.program || "";
+  const a = r.agency || "";
+  const m1 = DSS_RE_PROG.test(p);
+  const m2 = DSS_RE_NAME.test(a) || DSS_RE_NAME.test(p);
+  if (m1 || m2) {
+    const score =
+      (m1 ? 100 : 0) +
+      (/\bDepartment of Social Services\b/i.test(a) ? 30 : 0) +
+      (/\bSocial Services\b/i.test(a) ? 20 : 0) +
+      (r.phone ? 5 : 0) +
+      (r.address ? 5 : 0) +
+      rankRow(r);
+    const prev = primaryDssByCounty.get(r.county);
+    if (!prev || score > prev.score) primaryDssByCounty.set(r.county, { r, score });
+  }
+}
+const epassStatewideRows = statewideRows.filter((r) =>
+  /epass/i.test((r.agency || "") + " " + (r.program || "") + " " + (r.website || ""))
+);
+
+// Primary WIC / County Health Dept matcher
+const WIC_RE = /\bWIC\b/i;
+const HEALTH_DEPT_PROG_RE = /^(County Health Department|Public Health)/i;
+const primaryWicByCounty = new Map();
+for (const r of data.rows) {
+  if (!r.county || r.county === "Statewide") continue;
+  const blob = `${r.program || ""} ${r.agency || ""} ${r.notes || ""}`;
+  const isWic = WIC_RE.test(blob);
+  const isHd = HEALTH_DEPT_PROG_RE.test(r.program || "");
+  if (isWic || isHd) {
+    const score = (isWic ? 100 : 0) + (isHd ? 50 : 0) + rankRow(r);
+    const prev = primaryWicByCounty.get(r.county);
+    if (!prev || score > prev.score) primaryWicByCounty.set(r.county, { r, score });
+  }
+}
+const wicStatewideRows = statewideRows.filter((r) =>
+  WIC_RE.test(`${r.program || ""} ${r.agency || ""} ${r.notes || ""}`)
+);
+
+function getSpecialHubData(filterKey) {
+  if (filterKey === "dss") {
+    const localRows = allCounties
+      .map((c) => primaryDssByCounty.get(c)?.r)
+      .filter(Boolean);
+    const swRows = epassStatewideRows;
+    return {
+      swRows,
+      localRows,
+      totalCount: swRows.length + localRows.length,
+      countyCount: localRows.length,
+      interactiveUrl: "/?q=Department+of+Social+Services",
+      interactiveUrlEs: "/?lang=es&q=Social+Services",
+    };
+  }
+  if (filterKey === "wic") {
+    const allLocal = allCounties
+      .map((c) => primaryWicByCounty.get(c)?.r)
+      .filter(Boolean);
+    const swRows = wicStatewideRows;
+    return {
+      swRows,
+      localRows: allLocal,
+      totalCount: swRows.length + allLocal.length,
+      countyCount: allLocal.length,
+      interactiveUrl: "/?q=WIC",
+      interactiveUrlEs: "/?lang=es&q=WIC",
+    };
+  }
+  if (filterKey === "vita") {
+    const vitaRe = /\bVITA\b|Tax-Aide|Tax Preparation|Tax Prep|Tax Filing|MyFreeTaxes|Free Tax|GetYourRefund/i;
+    const matched = data.rows.filter(
+      (r) => r.bucket === "Tax & Financial Help" && vitaRe.test(`${r.program || ""} ${r.agency || ""}`)
+    );
+    const swRows = matched.filter((r) => r.county === "Statewide" || r.city === "Statewide").sort((a, b) => rankRow(b) - rankRow(a));
+    const localAll = matched.filter((r) => r.county && r.county !== "Statewide").sort((a, b) => (a.county || "").localeCompare(b.county || "") || rankRow(b) - rankRow(a));
+    const counties = new Set(localAll.map((r) => r.county));
+    return {
+      swRows,
+      localRows: localAll,
+      totalCount: matched.length,
+      countyCount: counties.size,
+      interactiveUrl: `/?need=${encodeURIComponent("Tax & Financial Help")}&q=tax`,
+      interactiveUrlEs: `/?lang=es&need=${encodeURIComponent("Tax & Financial Help")}&q=tax`,
+    };
+  }
+  if (filterKey === "dental") {
+    const dentalRe = /\bdental\b|\bdentist\b/i;
+    const matched = data.rows.filter((r) => dentalRe.test(`${r.program || ""} ${r.agency || ""}`));
+    const swRows = matched.filter((r) => r.county === "Statewide" || r.city === "Statewide").sort((a, b) => rankRow(b) - rankRow(a));
+    const localAll = matched.filter((r) => r.county && r.county !== "Statewide");
+    const counties = new Set(localAll.map((r) => r.county));
+    const localRows = pickDiverseLocal(localAll, 60);
+    return {
+      swRows,
+      localRows,
+      allLocalRows: localAll,
+      totalCount: matched.length,
+      countyCount: counties.size,
+      interactiveUrl: `/?need=${encodeURIComponent("Healthcare / Medicaid")}&q=dental`,
+      interactiveUrlEs: `/?lang=es&need=${encodeURIComponent("Healthcare / Medicaid")}&q=dental`,
+    };
+  }
+  return { swRows: [], localRows: [], totalCount: 0, countyCount: 0, interactiveUrl: "/", interactiveUrlEs: "/?lang=es" };
+}
+
+function getGuideListings(guide) {
+  const fk = guide.filterKey || "bucket";
+  let pool = [];
+  if (fk === "financial") {
+    const re = /emergency.*financial|cash|work first|hardship|grant|emergency assistance|epass/i;
+    pool = data.rows.filter(
+      (r) => r.bucket === "Tax & Financial Help" || re.test(`${r.program || ""} ${r.agency || ""}`)
+    );
+  } else if (fk === "furniture") {
+    const re = /furniture|bed|mattress|restore|sleep in heavenly/i;
+    pool = data.rows.filter(
+      (r) => r.bucket === "Household Goods" || re.test(`${r.program || ""} ${r.agency || ""}`)
+    );
+  } else if (fk === "nemt") {
+    pool = rowsByBucket.get("Transportation") || [];
+  } else if (fk === "daycare") {
+    const re = /child\s*care|daycare|smart start|pre-k|head start|subsid|voucher/i;
+    pool = (rowsByBucket.get("Childcare & Family Support") || []).filter((r) =>
+      re.test(`${r.program || ""} ${r.agency || ""} ${r.notes || ""}`)
+    );
+  } else if (fk === "counseling") {
+    pool = rowsByBucket.get("Mental Health & Crisis") || [];
+  } else if (fk === "dental") {
+    const re = /\bdental\b|\bdentist\b/i;
+    pool = data.rows.filter((r) => re.test(`${r.program || ""} ${r.agency || ""}`));
+  } else {
+    pool = rowsByBucket.get(guide.bucket) || [];
+  }
+
+  const sw = dedupeByAgency(
+    pool.filter((r) => r.county === "Statewide" || r.city === "Statewide").sort((a, b) => rankRow(b) - rankRow(a)),
+    8
+  );
+  if (sw.length >= 6) return { rows: sw, labelType: "statewide" };
+  const localNeeded = Math.max(8 - sw.length, 6);
+  const local = pickDiverseLocal(pool, localNeeded);
+  return {
+    rows: dedupeByAgency([...sw, ...local], 10),
+    labelType: sw.length ? "mixed" : "local",
+  };
 }
 
 function ensureDir(dir) {
@@ -936,6 +1710,7 @@ function ensureDir(dir) {
 }
 
 ensureDir(path.join(ROOT, "county"));
+ensureDir(path.join(ROOT, "flyer"));
 ensureDir(path.join(ROOT, "city"));
 ensureDir(path.join(ROOT, "help"));
 ensureDir(path.join(ROOT, "local"));
@@ -944,11 +1719,15 @@ ensureDir(path.join(ROOT, "ciudad"));
 ensureDir(path.join(ROOT, "guides"));
 
 const sitemapUrls = [];
+const sitemapSeen = new Set();
 function registerUrl(loc, priority, changefreq) {
+  if (sitemapSeen.has(loc)) return;
+  sitemapSeen.add(loc);
   sitemapUrls.push({ loc, priority, changefreq, lastmod: generatedAt });
 }
 
 registerUrl(`${SITE}/`, "1.0", "weekly");
+registerUrl(`${SITE}/start`, "0.95", "weekly");
 registerUrl(`${SITE}/es`, "0.9", "weekly");
 registerUrl(`${SITE}/counties`, "0.9", "weekly");
 registerUrl(`${SITE}/statewide`, "0.9", "weekly");
@@ -957,9 +1736,10 @@ registerUrl(`${SITE}/about`, "0.7", "monthly");
 // ---------- 1. Generate 14 Help Category Hub Pages (/help/<slug>) ----------
 for (const cat of CATEGORIES) {
   const allCatRows = rowsByBucket.get(cat.bucket) || [];
-  const swCatRows = allCatRows.filter((r) => r.county === "Statewide" || r.city === "Statewide").sort((a, b) => rankRow(b) - rankRow(a));
+  const swCatRows = allCatRows
+    .filter((r) => r.county === "Statewide" || r.city === "Statewide")
+    .sort((a, b) => rankRow(b) - rankRow(a));
 
-  // Pick up to 60 diverse high-quality local listings across NC counties (round-robin from largest counties)
   const localByCounty = new Map();
   for (const r of allCatRows) {
     if (!r.county || r.county === "Statewide") continue;
@@ -969,7 +1749,6 @@ for (const cat of CATEGORIES) {
   for (const arr of localByCounty.values()) arr.sort((a, b) => rankRow(b) - rankRow(a));
   const sortedCountyEntries = [...localByCounty.entries()].sort((a, b) => b[1].length - a[1].length);
 
-  // Ensure a.load-more-btn looks identical to button.load-more-btn
   const featuredLocal = [];
   let round = 0;
   while (featuredLocal.length < 36) {
@@ -990,8 +1769,10 @@ for (const cat of CATEGORIES) {
 
   const countyCount = localByCounty.size;
   const esMeta = ES_CAT_META[cat.slug];
-  const pageTitle = `${cat.shortTitle} in NC (${allCatRows.length.toLocaleString()} Free Programs) | NC Resources`;
-  const pageDesc = `Find ${allCatRows.length.toLocaleString()} verified ${cat.shortTitle.toLowerCase()} programs across ${countyCount} North Carolina counties. Real phone numbers, addresses, hours & statewide portals — free, no login.`;
+  const pageTitle = cat.seoTitle || `${cat.shortTitle} in NC (${allCatRows.length.toLocaleString()} Free Programs)`;
+  const pageDesc = cat.seoDesc || `Find ${allCatRows.length.toLocaleString()} verified ${cat.shortTitle.toLowerCase()} programs across ${countyCount} NC counties. Direct phones, addresses & hours — free, no login.`;
+  const pageH1 = cat.seoH1 || cat.title;
+  const guideObj = cat.guideSlug ? GUIDE_BY_SLUG.get(cat.guideSlug) : null;
 
   const crumbs = [
     { name: "NC Resources", url: `${SITE}/` },
@@ -1034,9 +1815,9 @@ for (const cat of CATEGORIES) {
     })
     .join("\n    ");
 
+  // Uncapped: link ALL top cities that have a /local/<city>-nc-<cat> page (up to 71 cities)
   const cityCatLinksHtml = topCities
     .filter((city) => cityCatKeys.has(`${city}|${cat.slug}`))
-    .slice(0, 24)
     .map((city) => {
       const n = (rowsByCity.get(city) || []).filter((r) => (r.bucket || "Other") === cat.bucket).length;
       return `<a class="seo-pill-link" href="/local/${slugify(city)}-nc-${cat.slug}">${escapeHtml(city)}, NC <span>${n}</span></a>`;
@@ -1055,18 +1836,21 @@ for (const cat of CATEGORIES) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Filter featured ${escapeHtml(cat.shortTitle.toLowerCase())} listings by city, county, or name…" aria-label="Filter listings on this page" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${allCatRows.length}" placeholder="Filter featured ${escapeHtml(cat.shortTitle.toLowerCase())} listings by city, county, ZIP, or name…" aria-label="Filter listings on this page" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}">Search all ${allCatRows.length.toLocaleString()} in interactive directory →</a>
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}" rel="nofollow">Search all ${allCatRows.length.toLocaleString()} in directory →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
     </div>
     <p class="seo-count-line">Showing <strong id="seoVisibleCount">${featuredAll.length}</strong> featured statewide &amp; regional programs out of <strong>${allCatRows.length.toLocaleString()}</strong> total verified NC listings across <strong>${countyCount}</strong> counties.</p>
   </div>
 
+  ${renderGuideCalloutCard(guideObj, "en")}
+
   <div class="print-header" aria-hidden="true">
-    <h2>NC Resources — ${escapeHtml(cat.title)}</h2>
+    <h2>NC Resources — ${escapeHtml(pageH1)}</h2>
     <p>nc-resources.org/help/${cat.slug} · Please call before going · 24/7 referrals: 2-1-1 · Crisis: 988</p>
   </div>
 
@@ -1076,26 +1860,26 @@ for (const cat of CATEGORIES) {
         <h2>Statewide North Carolina ${escapeHtml(cat.shortTitle)} Programs (${swCatRows.length})</h2>
         <a href="/statewide">View all ${statewideRows.length} statewide programs →</a>
       </div>
-      <div class="results">${swCatRows.map(renderCard).join("\n")}</div>
+      <div class="results">${swCatRows.map((r) => renderCard(r)).join("\n")}</div>
     </section>` : ""}
 
     <section class="seo-cat-section" id="featured-local">
       <div class="seo-cat-head">
         <h2>Featured Local ${escapeHtml(cat.shortTitle)} Agencies Across NC (${featuredLocal.length})</h2>
-        <a href="${escapeHtml(interactiveUrl)}">Browse all ${allCatRows.length.toLocaleString()} →</a>
+        <a href="${escapeHtml(interactiveUrl)}" rel="nofollow">Browse all ${allCatRows.length.toLocaleString()} →</a>
       </div>
-      <div class="results">${featuredLocal.map(renderCard).join("\n")}</div>
+      <div class="results">${featuredLocal.map((r) => renderCard(r)).join("\n")}</div>
     </section>
   </div>
 
   <div id="seoEmptyState" class="empty is-hidden">
     <p><strong>No featured listings match that search on this page.</strong></p>
-    <p>Try <a href="${escapeHtml(interactiveUrl)}">searching all ${allCatRows.length.toLocaleString()} ${escapeHtml(cat.shortTitle)} listings</a> across every NC city and county.</p>
+    <p>Try <a href="${escapeHtml(interactiveUrl)}" rel="nofollow">searching all ${allCatRows.length.toLocaleString()} ${escapeHtml(cat.shortTitle)} listings</a> across every NC city and county.</p>
   </div>
 
   ${cityCatLinksHtml ? `<section class="seo-directory-block" id="by-city">
-    <h2>Top North Carolina Cities for ${escapeHtml(cat.shortTitle)}</h2>
-    <p>Jump directly to verified ${escapeHtml(cat.shortTitle.toLowerCase())} programs in NC's largest cities:</p>
+    <h2>North Carolina Cities for ${escapeHtml(cat.shortTitle)}</h2>
+    <p>Jump directly to verified ${escapeHtml(cat.shortTitle.toLowerCase())} programs in North Carolina cities:</p>
     <div class="seo-link-grid">
     ${cityCatLinksHtml}
     </div>
@@ -1134,19 +1918,303 @@ for (const cat of CATEGORIES) {
       : [],
     jsonLd,
     heroEyebrow: `North Carolina Help Directory · ${allCatRows.length.toLocaleString()} Verified Listings`,
-    heroH1Html: `${escapeHtml(cat.title)}`,
+    heroH1Html: escapeHtml(pageH1),
     heroSub: cat.seoIntro,
-    navLinksHtml: `<a class="nav-link" href="/counties">All 100 Counties</a>
+    navLinksHtml: `<a class="nav-link" href="/start">Start Here</a>
       <a class="nav-link" href="/guides">Guides</a>
+      <a class="nav-link" href="/counties">Counties</a>
       ${esMeta ? `<a class="nav-link" href="/ayuda/${esMeta.esSlug}">Español</a>` : `<a class="nav-link" href="/es">Español</a>`}
-      <a class="nav-link" href="/">Interactive Search</a>`,
+      <a class="nav-link" href="/">Search Directory</a>`,
     bodyHtml,
   });
 
   fs.writeFileSync(path.join(ROOT, "help", `${cat.slug}.html`), html, "utf8");
 }
 
-// ---------- 2. Generate All 100 County Pages (/county/<slug>-county-nc) ----------
+// ---------- 1B. Generate 4 Specialized Directory Hubs (/help/*) & 2 Spanish Pairs (/ayuda/*) ----------
+let specialHubEsCount = 0;
+for (const hub of SPECIAL_HUBS) {
+  const hubData = getSpecialHubData(hub.filterKey);
+  const canonical = `${SITE}/help/${hub.slug}`;
+  const esCanonical = hub.es ? `${SITE}/ayuda/${hub.es.slug}` : null;
+  registerUrl(canonical, "0.9", "weekly");
+
+  const featuredAll = [...hubData.swRows, ...hubData.localRows];
+  const relGuide = hub.relatedGuideSlug ? GUIDE_BY_SLUG.get(hub.relatedGuideSlug) : null;
+  const otherSpecialHtml = SPECIAL_HUBS.filter((h) => h.slug !== hub.slug)
+    .map((h) => `<a class="seo-pill-link" href="/help/${h.slug}">${escapeHtml(h.shortTitle)}</a>`)
+    .join("\n      ");
+
+  const countyIndexSource = hubData.allLocalRows || hubData.localRows;
+  const hubCountiesMap = new Map();
+  for (const r of countyIndexSource) {
+    if (r.county && r.county !== "Statewide") {
+      hubCountiesMap.set(r.county, (hubCountiesMap.get(r.county) || 0) + 1);
+    }
+  }
+  const hubCountyLinksHtml = [...hubCountiesMap.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([c, n]) => `<a class="seo-pill-link" href="/county/${slugify(c)}-county-nc">${escapeHtml(c)} County <span>${n}</span></a>`)
+    .join("\n      ");
+
+  const enJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...orgGraphBase(),
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: hub.seoTitle,
+        description: hub.seoDesc,
+        dateModified: generatedAt,
+        inLanguage: "en-US",
+        isAccessibleForFree: true,
+        isPartOf: { "@id": `${SITE}/#website` },
+        about: { "@id": `${SITE}/#organization` },
+      },
+      breadcrumbSchema([
+        { name: "NC Resources", url: `${SITE}/` },
+        { name: "Action Guides & Directories", url: `${SITE}/guides` },
+        { name: hub.shortTitle, url: canonical },
+      ]),
+      buildItemListSchema(hub.shortTitle, hubData.totalCount, featuredAll),
+      ...(hub.faqs ? [faqSchema(hub.faqs)] : []),
+    ],
+  };
+
+  const enBodyHtml = `
+  <div class="seo-filter-bar">
+    <nav class="seo-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span>
+      <a href="/guides">Directories &amp; Guides</a><span aria-hidden="true">/</span>
+      <span>${escapeHtml(hub.shortTitle)}</span>
+    </nav>
+    <div class="seo-filter-top">
+      <div class="seo-search-wrap">
+        ${ICONS.search}
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${hubData.totalCount}" placeholder="Filter ${escapeHtml(hub.shortTitle.toLowerCase())} by county, city, ZIP, or office name…" aria-label="Filter ${escapeHtml(hub.shortTitle)}" />
+      </div>
+      <div class="seo-bar-actions">
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(hubData.interactiveUrl)}" rel="nofollow">Interactive search →</a>
+        <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
+      </div>
+    </div>
+    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${featuredAll.length}</strong> verified listings${hubData.totalCount > featuredAll.length ? ` (out of <strong>${hubData.totalCount.toLocaleString()}</strong> total)` : ""} covering <strong>${hubData.countyCount}</strong> North Carolina counties.</p>
+  </div>
+
+  ${hub.callout ? `<div class="guide-callout"><strong>Quick Action:</strong> ${escapeHtml(hub.callout)}</div>` : ""}
+  ${renderGuideCalloutCard(relGuide, "en")}
+
+  <div class="print-header" aria-hidden="true">
+    <h2>NC Resources — ${escapeHtml(hub.shortTitle)}</h2>
+    <p>nc-resources.org/help/${hub.slug} · Please call before going · 24/7 referrals: 2-1-1 · Crisis: 988</p>
+  </div>
+
+  <div class="seo-listings">
+    ${hubData.swRows.length ? `<section class="seo-cat-section" id="statewide">
+      <div class="seo-cat-head">
+        <h2>Statewide NC Portals &amp; Programs (${hubData.swRows.length})</h2>
+        <a href="/statewide">All ${statewideRows.length} statewide programs →</a>
+      </div>
+      <div class="results">${hubData.swRows.map((r) => renderCard(r)).join("\n")}</div>
+    </section>` : ""}
+
+    <section class="seo-cat-section" id="local-offices">
+      <div class="seo-cat-head">
+        <h2>Verified Local North Carolina Offices (${hubData.localRows.length})</h2>
+        <a href="${escapeHtml(hubData.interactiveUrl)}" rel="nofollow">Filter in full directory →</a>
+      </div>
+      <div class="results">${hubData.localRows.map((r) => renderCard(r)).join("\n")}</div>
+    </section>
+  </div>
+
+  <div id="seoEmptyState" class="empty is-hidden">
+    <p><strong>No matching offices on this page for that filter.</strong></p>
+    <p>Try clearing your filter, <a href="${escapeHtml(hubData.interactiveUrl)}" rel="nofollow">searching the interactive directory</a>, or dialing <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+  </div>
+
+  ${hubCountyLinksHtml ? `<section class="seo-directory-block">
+    <h2>Browse Full County Directories (${hubCountiesMap.size} Counties)</h2>
+    <div class="seo-link-grid">
+      ${hubCountyLinksHtml}
+    </div>
+  </section>` : ""}
+
+  ${renderFaqSection(hub.faqs, `${hub.shortTitle} — FAQ`)}
+
+  <section class="seo-directory-block">
+    <h2>More Specialized NC Directories &amp; Guides</h2>
+    <div class="seo-link-grid">
+      ${otherSpecialHtml}
+      <a class="seo-pill-link" href="/guides">All ${NC_GUIDES.length} Action Guides</a>
+      <a class="seo-pill-link" href="/start">Start Here Crisis Helper</a>
+      <a class="seo-pill-link" href="/counties">All 100 NC Counties <span>100</span></a>
+    </div>
+  </section>
+`;
+
+  const enHtml = pageShell({
+    pageType: "special_hub",
+    title: hub.seoTitle,
+    description: hub.seoDesc,
+    canonical,
+    hreflangs: esCanonical
+      ? [
+          { lang: "en-US", href: canonical },
+          { lang: "es-US", href: esCanonical },
+          { lang: "x-default", href: canonical },
+        ]
+      : [],
+    jsonLd: enJsonLd,
+    heroEyebrow: `North Carolina Specialized Directory · ${hubData.countyCount} Counties Covered`,
+    heroH1Html: safeH1Html(hub.h1),
+    heroSub: hub.intro,
+    navLinksHtml: `<a class="nav-link" href="/start">Start Here</a>
+      <a class="nav-link" href="/guides">Guides</a>
+      <a class="nav-link" href="/counties">Counties</a>
+      ${esCanonical ? `<a class="nav-link" href="/ayuda/${hub.es.slug}">Español</a>` : `<a class="nav-link" href="/es">Español</a>`}
+      <a class="nav-link" href="/">Search Directory</a>`,
+    bodyHtml: enBodyHtml,
+  });
+
+  fs.writeFileSync(path.join(ROOT, "help", `${hub.slug}.html`), enHtml, "utf8");
+
+  // Paired Spanish Specialized Hub (/ayuda/<hub.es.slug>)
+  if (hub.es && esCanonical) {
+    specialHubEsCount++;
+    registerUrl(esCanonical, "0.88", "weekly");
+    const relEsGuide = hub.relatedGuideSlug ? ES_GUIDE_BY_EN_SLUG.get(hub.relatedGuideSlug) : null;
+
+    const esJsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        ...orgGraphBase(),
+        {
+          "@type": "CollectionPage",
+          "@id": `${esCanonical}#webpage`,
+          url: esCanonical,
+          name: hub.es.seoTitle,
+          description: hub.es.seoDesc,
+          dateModified: generatedAt,
+          inLanguage: "es-US",
+          isAccessibleForFree: true,
+          isPartOf: { "@id": `${SITE}/#website` },
+          about: { "@id": `${SITE}/#organization` },
+        },
+        breadcrumbSchema([
+          { name: "NC Resources", url: `${SITE}/` },
+          { name: "Español", url: `${SITE}/es` },
+          { name: hub.es.shortTitle, url: esCanonical },
+        ]),
+        buildItemListSchema(hub.es.shortTitle, hubData.totalCount, featuredAll),
+        ...(hub.es.faqs ? [faqSchema(hub.es.faqs)] : []),
+      ],
+    };
+
+    const esBodyHtml = `
+  <div class="seo-filter-bar">
+    <nav class="seo-crumbs" aria-label="Breadcrumb">
+      <a href="/es">Español</a><span aria-hidden="true">/</span><span>${escapeHtml(hub.es.shortTitle)}</span>
+    </nav>
+    <div class="seo-filter-top">
+      <div class="seo-search-wrap">
+        ${ICONS.search}
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${hubData.totalCount}" placeholder="Filtrar por condado, ciudad, código postal o nombre…" aria-label="Filtrar ${escapeHtml(hub.es.shortTitle)}" />
+      </div>
+      <div class="seo-bar-actions">
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">Sin Seguro Social</button>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(hubData.interactiveUrlEs)}" rel="nofollow">Buscador interactivo →</a>
+        <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Imprimir lista</span></button>
+      </div>
+    </div>
+    <p class="seo-count-line">Mostrando <strong id="seoVisibleCount">${featuredAll.length}</strong> oficinas verificadas en <strong>${hubData.countyCount}</strong> condados de Carolina del Norte.</p>
+  </div>
+
+  ${hub.es.callout ? `<div class="guide-callout"><strong>Acción Rápida:</strong> ${escapeHtml(hub.es.callout)}</div>` : ""}
+  ${renderGuideCalloutCard(relEsGuide, "es")}
+
+  <div class="print-header" aria-hidden="true">
+    <h2>NC Resources — ${escapeHtml(hub.es.shortTitle)}</h2>
+    <p>nc-resources.org/ayuda/${hub.es.slug} · Llama antes de ir · Referencias 24/7: 2-1-1</p>
+  </div>
+
+  <div class="seo-listings">
+    ${hubData.swRows.length ? `<section class="seo-cat-section" id="estatal">
+      <div class="seo-cat-head">
+        <h2>Portales Estatales de NC (${hubData.swRows.length})</h2>
+        <a href="/es">Inicio en Español →</a>
+      </div>
+      <div class="results">${hubData.swRows.map((r) => renderCard(r, "es")).join("\n")}</div>
+    </section>` : ""}
+
+    <section class="seo-cat-section" id="oficinas-locales">
+      <div class="seo-cat-head">
+        <h2>Oficinas Locales en Carolina del Norte (${hubData.localRows.length})</h2>
+        <a href="${escapeHtml(hubData.interactiveUrlEs)}" rel="nofollow">Buscar en el directorio →</a>
+      </div>
+      <div class="results">${hubData.localRows.map((r) => renderCard(r, "es")).join("\n")}</div>
+    </section>
+  </div>
+
+  <div id="seoEmptyState" class="empty is-hidden">
+    <p><strong>No se encontraron oficinas con ese filtro en esta página.</strong></p>
+    <p>Prueba el <a href="${escapeHtml(hubData.interactiveUrlEs)}" rel="nofollow">buscador interactivo en español</a> o llama gratis al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+  </div>
+
+  ${renderFaqSection(hub.es.faqs, `${hub.es.shortTitle} — Preguntas Frecuentes`)}
+
+  <section class="seo-directory-block">
+    <h2>Más Recursos en Español en Carolina del Norte</h2>
+    <div class="seo-link-grid">
+      <a class="seo-pill-link" href="/es">Directorio Principal en Español</a>
+      <a class="seo-pill-link" href="/ayuda/sin-seguro-social">Ayuda Sin Seguro Social</a>
+      ${SPECIAL_HUBS.filter((h) => h.es && h.slug !== hub.slug).map((h) => `<a class="seo-pill-link" href="/ayuda/${h.es.slug}">${escapeHtml(h.es.shortTitle)}</a>`).join("\n      ")}
+      ${ES_GUIDES.map((eg) => `<a class="seo-pill-link" href="/ayuda/${eg.slug}">${escapeHtml(eg.title)}</a>`).join("\n      ")}
+    </div>
+  </section>
+`;
+
+    const esHtml = pageShell({
+      lang: "es",
+      pageType: "spanish_special_hub",
+      title: hub.es.seoTitle,
+      description: hub.es.seoDesc,
+      canonical: esCanonical,
+      hreflangs: [
+        { lang: "en-US", href: canonical },
+        { lang: "es-US", href: esCanonical },
+        { lang: "x-default", href: canonical },
+      ],
+      jsonLd: esJsonLd,
+      heroEyebrow: `Directorio en Español · ${hubData.countyCount} Condados de NC`,
+      heroH1Html: safeH1Html(hub.es.h1),
+      heroSub: hub.es.intro,
+      navLinksHtml: `<a class="nav-link" href="/start">Comenzar</a>
+      <a class="nav-link" href="/es">Inicio Español</a>
+      <a class="nav-link" href="/ayuda/sin-seguro-social">Sin Seguro Social</a>
+      <a class="nav-link" href="/help/${hub.slug}">English</a>`,
+      bodyHtml: esBodyHtml,
+    });
+
+    fs.writeFileSync(path.join(ROOT, "ayuda", `${hub.es.slug}.html`), esHtml, "utf8");
+  }
+}
+
+// ---------- 2. Generate All 100 County Pages (/county/<slug>-county-nc) & 100 Printable Flyers (/flyer/<slug>-county-nc) ----------
+function formatFlyerItemHtml(r) {
+  const name = escapeHtml(formatAgencyName(r.agency));
+  const tel = telHref(r.phone);
+  const phonePart = tel
+    ? `<a class="flyer-item-phone" href="${tel}">${escapeHtml(r.phone)}</a>`
+    : (r.phone ? `<strong>${escapeHtml(r.phone)}</strong>` : "Call 2-1-1");
+  const addrParts = [r.address, r.city && r.city !== "Statewide" ? r.city : null].filter(Boolean);
+  const addrStr = addrParts.length ? ` · ${escapeHtml(addrParts.join(", "))}` : "";
+  const progStr = r.program && r.program !== r.bucket ? ` (${escapeHtml(r.program.slice(0, 48))})` : "";
+  return `<div class="flyer-item"><span class="flyer-item-name">${name}</span><span class="flyer-item-meta">${phonePart}${addrStr}${progStr}</span></div>`;
+}
+
 for (const county of allCounties) {
   const cSlug = `${slugify(county)}-county-nc`;
   const canonical = `${SITE}/county/${cSlug}`;
@@ -1160,7 +2228,6 @@ for (const county of allCounties) {
   const healthCount = countyRows.filter((r) => r.bucket === "Healthcare / Medicaid").length;
   const utilCount = countyRows.filter((r) => r.bucket === "Utilities").length;
 
-  // Cities inside this county
   const localCitiesMap = {};
   for (const r of countyRows) {
     if (r.city && r.city !== "Statewide") localCitiesMap[r.city] = (localCitiesMap[r.city] || 0) + 1;
@@ -1183,7 +2250,7 @@ for (const county of allCounties) {
     },
     {
       q: `Are ${county} County assistance programs free and available without an SSN?`,
-      a: `All community programs listed in our ${county} County directory are free or sliding-scale public services. Many local food pantries, clothing closets, and clinics do not require a Social Security number — use our interactive directory filter to view "No SSN required" programs in ${county} County.`
+      a: `All community programs listed in our ${county} County directory are free or sliding-scale public services. Many local food pantries, clothing closets, and clinics do not require a Social Security number — tap the "No SSN required" filter above to view programs open without an SSN in ${county} County.`
     }
   ];
 
@@ -1235,14 +2302,15 @@ for (const county of allCounties) {
     const catTarget = hasLocalPage
       ? `/local/${cSlug}-${cat.slug}`
       : `/?place=county&county=${encodeURIComponent(county)}&need=${encodeURIComponent(cat.bucket)}`;
+    const nf = nofollowAttr(catTarget);
     return `
     <section class="seo-cat-section" id="${cat.slug}">
       <div class="seo-cat-head">
         <h2>${escapeHtml(cat.shortTitle)} in ${escapeHtml(county)} County (${rows.length})</h2>
-        <a href="${escapeHtml(catTarget)}">${hasLocalPage ? `Dedicated ${escapeHtml(cat.shortTitle)} page (${rows.length}) →` : (more > 0 ? `View all ${rows.length} →` : `All NC ${escapeHtml(cat.shortTitle)} →`)}</a>
+        <a href="${escapeHtml(catTarget)}"${nf}>${hasLocalPage ? `Dedicated ${escapeHtml(cat.shortTitle)} page (${rows.length}) →` : (more > 0 ? `View all ${rows.length} →` : `All NC ${escapeHtml(cat.shortTitle)} →`)}</a>
       </div>
       <div class="results">${shown.map((r) => renderCard(r)).join("\n")}</div>
-      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(catTarget)}">View all ${rows.length} ${escapeHtml(cat.shortTitle)} agencies in ${escapeHtml(county)} County (+${more} more) →</a></div>` : ""}
+      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(catTarget)}"${nf}>View all ${rows.length} ${escapeHtml(cat.shortTitle)} agencies in ${escapeHtml(county)} County (+${more} more) →</a></div>` : ""}
     </section>`;
   }).join("\n");
 
@@ -1255,7 +2323,7 @@ for (const county of allCounties) {
         const href = topCitiesSet.has(city)
           ? `/city/${slugify(city)}-nc`
           : `/?city=${encodeURIComponent(city)}`;
-        return `<a class="seo-pill-link" href="${escapeHtml(href)}">${escapeHtml(city)}, NC <span>${n}</span></a>`;
+        return `<a class="seo-pill-link" href="${escapeHtml(href)}"${nofollowAttr(href)}>${escapeHtml(city)}, NC <span>${n}</span></a>`;
       }).join("\n      ")}
     </div>
   </section>`
@@ -1282,17 +2350,19 @@ for (const county of allCounties) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Search ${countyRows.length} programs in ${escapeHtml(county)} County (e.g. food, rent, WIC, dental)…" aria-label="Filter ${escapeHtml(county)} County resources" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-place-type="county" data-place-name="${escapeHtml(county)}" data-total-count="${countyRows.length}" placeholder="Search ${countyRows.length} programs in ${escapeHtml(county)} County (e.g. food, rent, WIC, dental, ZIP)…" aria-label="Filter ${escapeHtml(county)} County resources" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}">Open interactive filters &amp; shortlist →</a>
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
+        <a class="tool-btn" href="/flyer/${cSlug}">${ICONS.print}<span>1-Page Printable Flyer (QR)</span></a>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}" rel="nofollow">Open interactive filters →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
     </div>
     <div class="seo-cat-pills" role="group" aria-label="Filter by help category">
       ${catFilterButtons}
     </div>
-    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${shownCount}</strong> featured verified programs (${countyRows.length} total in ${escapeHtml(county)} County, NC) · Plus <a href="/statewide">${statewideRows.length} statewide NC programs</a>.</p>
+    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${shownCount}</strong> featured verified programs (${countyRows.length} total in ${escapeHtml(county)} County, NC) · Plus <a href="/statewide">${statewideRows.length} statewide NC programs</a> · <a href="/flyer/${cSlug}">Print 1-page QR handout →</a></p>
   </div>
 
   <div class="print-header" aria-hidden="true">
@@ -1337,6 +2407,7 @@ for (const county of allCounties) {
     </div>
   </div>
 
+  ${renderGuidesStripHtml({ includeSpecialHubs: false })}
   ${localCitiesHtml}
   ${renderFaqSection(faqs, `Getting Help in ${county} County, NC — FAQ`)}
 
@@ -1363,6 +2434,215 @@ for (const county of allCounties) {
   });
 
   fs.writeFileSync(path.join(ROOT, "county", `${cSlug}.html`), html, "utf8");
+
+  // ---------- 2B. Generate Printable 1-Page County Quick-Reference Flyer (/flyer/<slug>-county-nc) ----------
+  const flyerCanonical = `${SITE}/flyer/${cSlug}`;
+  registerUrl(flyerCanonical, "0.75", "monthly");
+
+  const usedInFlyer = new Set();
+  const claimFlyerRows = (candidates, limit) => {
+    const out = [];
+    for (const r of candidates) {
+      const k = normAgencyKey(r.agency);
+      if (!k || usedInFlyer.has(k)) continue;
+      usedInFlyer.add(k);
+      out.push(r);
+      if (out.length >= limit) break;
+    }
+    return out;
+  };
+
+  const sortedCounty = countyRows.slice().sort((a, b) => rankRow(b) - rankRow(a));
+  const dssEntry = primaryDssByCounty.get(county)?.r;
+  const flyerDss = dssEntry ? claimFlyerRows([dssEntry], 1) : [];
+
+  const wicEntry = primaryWicByCounty.get(county)?.r;
+  const flyerWic = wicEntry
+    ? claimFlyerRows([wicEntry], 1)
+    : claimFlyerRows(sortedCounty.filter((r) => r.bucket === "Healthcare / Medicaid"), 1);
+
+  const flyerFood = claimFlyerRows(sortedCounty.filter((r) => r.bucket === "Food & Meals"), 3);
+
+  const rentCands = sortedCounty.filter((r) => r.bucket === "Rent / Housing Assistance");
+  const utilCands = sortedCounty.filter((r) => r.bucket === "Utilities");
+  const flyerRentUtil = [];
+  if (rentCands.length) flyerRentUtil.push(...claimFlyerRows(rentCands, 1));
+  if (utilCands.length) flyerRentUtil.push(...claimFlyerRows(utilCands, 1));
+  if (flyerRentUtil.length < 2) {
+    flyerRentUtil.push(...claimFlyerRows([...rentCands, ...utilCands], 2 - flyerRentUtil.length));
+  }
+
+  const shelterCands = sortedCounty.filter((r) => r.bucket === "Shelter");
+  const crisisCands = sortedCounty.filter((r) => r.bucket === "Mental Health & Crisis");
+  const flyerShelterCrisis = [];
+  if (shelterCands.length) flyerShelterCrisis.push(...claimFlyerRows(shelterCands, 1));
+  if (crisisCands.length) flyerShelterCrisis.push(...claimFlyerRows(crisisCands, 1));
+  if (flyerShelterCrisis.length < 2) {
+    flyerShelterCrisis.push(...claimFlyerRows([...shelterCands, ...crisisCands], 2 - flyerShelterCrisis.length));
+  }
+
+  const flyerClinics = claimFlyerRows(sortedCounty.filter((r) => r.bucket === "Healthcare / Medicaid"), 2);
+  const flyerTransit = claimFlyerRows(sortedCounty.filter((r) => r.bucket === "Transportation"), 1);
+
+  const flyerSections = [
+    {
+      title: "County DSS / Social Services (SNAP, Medicaid, LIEAP/CIP)",
+      items: flyerDss,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">NC ePASS Online Benefits</span><span class="flyer-item-meta">epass.nc.gov · Dial <a class="flyer-item-phone" href="tel:211">2-1-1</a> for local DSS</span></div>',
+    },
+    {
+      title: "County Health Dept & WIC Nutrition",
+      items: flyerWic,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">NC WIC Statewide Referral</span><span class="flyer-item-meta"><a class="flyer-item-phone" href="tel:+18003672229">1-800-367-2229</a> · Free food &amp; formula</span></div>',
+    },
+    {
+      title: "Local Food Pantries & Meals",
+      items: flyerFood,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">NC 2-1-1 Same-Day Food Referrals</span><span class="flyer-item-meta">Dial <a class="flyer-item-phone" href="tel:211">2-1-1</a> (24/7, English &amp; Español)</span></div>',
+    },
+    {
+      title: "Emergency Rent & Utility Bill Help",
+      items: flyerRentUtil,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">NC Crisis Intervention (CIP) &amp; LIEAP</span><span class="flyer-item-meta">Apply at epass.nc.gov or county DSS · Dial <a class="flyer-item-phone" href="tel:211">2-1-1</a></span></div>',
+    },
+    {
+      title: "Emergency Shelter & Crisis Support",
+      items: flyerShelterCrisis,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">24/7 Shelter Intake &amp; Crisis Lines</span><span class="flyer-item-meta">Shelter: <a class="flyer-item-phone" href="tel:211">2-1-1</a> · Crisis: <a class="flyer-item-phone" href="tel:988">988</a> · DV: <a class="flyer-item-phone" href="tel:+18007997233">1-800-799-7233</a></span></div>',
+    },
+    {
+      title: "Free & Sliding-Scale Medical / Dental Clinics",
+      items: flyerClinics,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">NC MedAssist Free Prescriptions</span><span class="flyer-item-meta"><a class="flyer-item-phone" href="tel:+18663311348">1-866-331-1348</a> · Free Rx statewide</span></div>',
+    },
+    {
+      title: "County Transit & Medical Rides (NEMT)",
+      items: flyerTransit,
+      fallback: '<div class="flyer-item"><span class="flyer-item-name">NC Medicaid Medical Rides (NEMT)</span><span class="flyer-item-meta">Call your Medicaid plan or county DSS 2–3 days ahead</span></div>',
+    },
+  ];
+
+  const flyerTitle = `${county} County NC Free Help Flyer (1-Page Printable Sheet)`;
+  const flyerDesc = `Print a 1-page quick-reference sheet for ${county} County, NC with verified local DSS, WIC, food pantries, rent/utility aid, shelters, clinics, 24/7 hotlines & QR code.`;
+  const qrSvg = renderQrSvg(canonical, `QR code to ${county} County NC Resources directory`);
+
+  const flyerJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...orgGraphBase(),
+      {
+        "@type": "WebPage",
+        "@id": `${flyerCanonical}#webpage`,
+        url: flyerCanonical,
+        name: flyerTitle,
+        description: flyerDesc,
+        dateModified: generatedAt,
+        inLanguage: ["en-US", "es-US"],
+        isAccessibleForFree: true,
+        isPartOf: { "@id": `${SITE}/#website` },
+        about: { "@type": "AdministrativeArea", name: `${county} County, North Carolina` },
+      },
+      breadcrumbSchema([
+        { name: "NC Resources", url: `${SITE}/` },
+        { name: "All 100 NC Counties", url: `${SITE}/counties` },
+        { name: `${county} County`, url: canonical },
+        { name: "1-Page Printable Flyer", url: flyerCanonical },
+      ]),
+    ],
+  };
+
+  const flyerHtml = `<!DOCTYPE html>
+<html lang="en" data-page-type="flyer" data-county="${escapeHtml(county)}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#081C36" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="${escapeHtml(flyerDesc)}" />
+<meta name="robots" content="index, follow" />
+<meta property="og:title" content="${escapeHtml(flyerTitle)}" />
+<meta property="og:description" content="${escapeHtml(flyerDesc)}" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="${escapeHtml(flyerCanonical)}" />
+<meta property="og:site_name" content="NC Resources" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:image" content="${SITE}/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${escapeHtml(flyerTitle)}" />
+<meta name="twitter:description" content="${escapeHtml(flyerDesc)}" />
+<link rel="canonical" href="${escapeHtml(flyerCanonical)}" />
+<title>${escapeHtml(flyerTitle)}</title>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="stylesheet" href="/styles.css?v=${CSS_VER}" />
+<script src="/analytics.js?v=${ANALYTICS_VER}" defer></script>
+<script type="application/ld+json">
+${safeJsonLd(flyerJsonLd)}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#flyer-sheet">Skip to printable flyer</a>
+
+<div class="flyer-toolbar" role="region" aria-label="Flyer print controls">
+  <div class="flyer-toolbar-actions">
+    <button type="button" id="seoPrintBtn" class="btn-primary seo-print-btn" data-print-page="1">${ICONS.print}<span>Print 1-Page Flyer</span></button>
+    <a class="tool-btn" href="/county/${cSlug}">← Back to Full ${escapeHtml(county)} County Directory (${countyRows.length})</a>
+    <a class="tool-btn" href="/counties">All 100 Counties</a>
+  </div>
+  <p class="flyer-toolbar-note">Formatted for 1 US Letter page · Bilingual EN/ES · Free to copy &amp; post</p>
+</div>
+
+<main id="flyer-sheet">
+  <article class="flyer-sheet">
+    <header class="flyer-header">
+      <div>
+        <h1>${escapeHtml(county)} County, NC — Free Community Help</h1>
+        <p class="flyer-header-sub">Ayuda Comunitaria Gratis · Condado de ${escapeHtml(county)}, NC · Please call before going / Llama antes de ir</p>
+      </div>
+      <div class="flyer-header-meta">
+        <strong>nc-resources.org/county/${cSlug}</strong>
+        <span>${countyRows.length} local listings · Updated ${escapeHtml(formatVerifiedDate(generatedAt))}</span>
+      </div>
+    </header>
+
+    <section class="flyer-hotlines" aria-label="24/7 Emergency and Statewide Hotlines">
+      <span class="flyer-hl-urgent"><strong>911</strong> Emergency</span>
+      <span><strong><a href="tel:211">2-1-1</a></strong> 24/7 Referrals (EN/ES)</span>
+      <span><strong><a href="tel:988">988</a></strong> Crisis Lifeline (ES: 2)</span>
+      <span><strong><a href="tel:+18007997233">1-800-799-7233</a></strong> Domestic Violence</span>
+      <span><strong>epass.nc.gov</strong> SNAP/Medicaid/LIEAP</span>
+      <span><strong><a href="tel:+18662195262">1-866-219-5262</a></strong> Legal Aid NC</span>
+      <span><strong><a href="tel:+18663311348">1-866-331-1348</a></strong> NC MedAssist Free Rx</span>
+    </section>
+
+    <div class="flyer-grid">
+      ${flyerSections.map((sec) => `<section class="flyer-section">
+        <h2>${escapeHtml(sec.title)}</h2>
+        ${sec.items.length ? sec.items.map(formatFlyerItemHtml).join("\n        ") : sec.fallback}
+      </section>`).join("\n      ")}
+    </div>
+
+    <footer class="flyer-footer">
+      <div class="flyer-footer-copy">
+        <p><strong>Free Public Service · No Login · No Ads · Many local pantries &amp; clinics require NO SSN.</strong></p>
+        <p><strong>Servicio Público Gratuito · Sin Cuenta · Muchas despensas y clínicas NO piden Seguro Social.</strong></p>
+        <p>Scan the QR code for all <strong>${countyRows.length}</strong> ${escapeHtml(county)} County listings, live hours, directions &amp; Spanish guides — or visit <strong>nc-resources.org/start</strong> for a 2-tap personalized plan.</p>
+      </div>
+      <div class="flyer-qr-wrap">
+        ${qrSvg}
+        <span class="flyer-qr-cap">Scan for all ${countyRows.length} listings</span>
+      </div>
+    </footer>
+  </article>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="/seo-page.js?v=${SEO_JS_VER}" defer></script>
+</body>
+</html>
+`;
+
+  fs.writeFileSync(path.join(ROOT, "flyer", `${cSlug}.html`), flyerHtml, "utf8");
 }
 
 // ---------- 3. Generate Top NC City Pages (/city/<slug>-nc) ----------
@@ -1442,14 +2722,15 @@ for (const city of topCities) {
     const catTarget = hasLocalPage
       ? `/local/${slug}-${cat.slug}`
       : `/?city=${encodeURIComponent(city)}&need=${encodeURIComponent(cat.bucket)}`;
+    const nf = nofollowAttr(catTarget);
     return `
     <section class="seo-cat-section" id="${cat.slug}">
       <div class="seo-cat-head">
         <h2>${escapeHtml(cat.shortTitle)} in ${escapeHtml(city)}, NC (${rows.length})</h2>
-        <a href="${escapeHtml(catTarget)}">${hasLocalPage ? `Dedicated ${escapeHtml(cat.shortTitle)} page (${rows.length}) →` : (more > 0 ? `View all ${rows.length} →` : `All NC ${escapeHtml(cat.shortTitle)} →`)}</a>
+        <a href="${escapeHtml(catTarget)}"${nf}>${hasLocalPage ? `Dedicated ${escapeHtml(cat.shortTitle)} page (${rows.length}) →` : (more > 0 ? `View all ${rows.length} →` : `All NC ${escapeHtml(cat.shortTitle)} →`)}</a>
       </div>
       <div class="results">${shown.map((r) => renderCard(r)).join("\n")}</div>
-      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(catTarget)}">View all ${rows.length} ${escapeHtml(cat.shortTitle)} agencies in ${escapeHtml(city)}, NC (+${more} more) →</a></div>` : ""}
+      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(catTarget)}"${nf}>View all ${rows.length} ${escapeHtml(cat.shortTitle)} agencies in ${escapeHtml(city)}, NC (+${more} more) →</a></div>` : ""}
     </section>`;
   }).join("\n");
 
@@ -1463,11 +2744,12 @@ for (const city of topCities) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Search ${cityRows.length} programs in ${escapeHtml(city)}, NC…" aria-label="Filter ${escapeHtml(city)} resources" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-place-type="city" data-place-name="${escapeHtml(city)}" data-total-count="${cityRows.length}" placeholder="Search ${cityRows.length} programs in ${escapeHtml(city)}, NC (name, ZIP, keyword)…" aria-label="Filter ${escapeHtml(city)} resources" />
       </div>
       <div class="seo-bar-actions">
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
         ${parentCounty ? `<a class="tool-btn" href="/county/${slugify(parentCounty)}-county-nc">All ${countyRowsCount} in ${escapeHtml(parentCounty)} County</a>` : ""}
-        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}">Interactive search →</a>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}" rel="nofollow">Interactive search →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
     </div>
@@ -1491,6 +2773,7 @@ for (const city of topCities) {
     <p>${parentCounty ? `Try browsing <a href="/county/${slugify(parentCounty)}-county-nc">all of ${escapeHtml(parentCounty)} County</a>, ` : ""}check <a href="/statewide">Statewide NC programs</a>, or dial <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
 
+  ${renderGuidesStripHtml({ includeSpecialHubs: false })}
   ${renderFaqSection(faqs, `Finding Free Help in ${city}, NC — FAQ`)}
 
   <section class="seo-directory-block">
@@ -1520,10 +2803,11 @@ for (const city of topCities) {
     heroEyebrow: `${city}, North Carolina${parentCounty ? ` · ${parentCounty} County` : ""} · ${cityRows.length} Verified Listings`,
     heroH1Html: `Free community help in <span class="lede-accent">${escapeHtml(city)}, NC.</span>`,
     heroSub: `Verified local phone numbers, addresses, and hours for food pantries (${foodCount}), rent & shelter (${housingCount}), utilities (${utilCount}), healthcare (${healthCount}), and family support in ${city}.`,
-    navLinksHtml: `<a class="nav-link" href="/counties">All 100 Counties</a>
+    navLinksHtml: `<a class="nav-link" href="/start">Start Here</a>
       <a class="nav-link" href="/guides">Guides</a>
+      <a class="nav-link" href="/counties">Counties</a>
       ${hasEsCity ? `<a class="nav-link" href="/ciudad/${slug}">Español</a>` : `<a class="nav-link" href="/es">Español</a>`}
-      <a class="nav-link" href="/">Interactive Search</a>`,
+      <a class="nav-link" href="/">Search Directory</a>`,
     bodyHtml,
   });
 
@@ -1534,8 +2818,8 @@ for (const city of topCities) {
 {
   const canonical = `${SITE}/statewide`;
   const grouped = groupByCategoryOrder(statewideRows);
-  const pageTitle = `Statewide NC Assistance Programs (${statewideRows.length} Free) | NC Resources`;
-  const pageDesc = `${statewideRows.length} statewide North Carolina assistance programs available in all 100 counties: NC ePASS (SNAP, Medicaid, LIEAP, CIP), emergency financial help, housing, NCWorks, NC MedAssist free prescriptions, 2-1-1 & 988.`;
+  const pageTitle = `NC Government & Emergency Financial Assistance (${statewideRows.length} Free)`;
+  const pageDesc = `${statewideRows.length} statewide NC government & emergency cash/hardship aid programs: NC ePASS, NC MedAssist, NCCARE360, 2-1-1 & 988 across all 100 counties.`;
 
   const faqs = [
     {
@@ -1548,7 +2832,7 @@ for (const city of topCities) {
     },
     {
       q: "How do I find local county social services (DSS) in North Carolina?",
-      a: "Every one of North Carolina's 100 counties has its own county DSS office and local food/housing agencies. Visit our All 100 Counties directory to find your county's direct phone numbers and addresses."
+      a: "Every one of North Carolina's 100 counties has its own county DSS office and local food/housing agencies. Visit our NC County DSS Directory or All 100 Counties index to find your county's direct phone numbers and addresses."
     }
   ];
 
@@ -1590,7 +2874,7 @@ for (const city of topCities) {
         <h2>Statewide ${escapeHtml(cat.shortTitle)} (${rows.length})</h2>
         <a href="/help/${cat.slug}">All local &amp; statewide ${escapeHtml(cat.shortTitle)} →</a>
       </div>
-      <div class="results">${rows.map(renderCard).join("\n")}</div>
+      <div class="results">${rows.map((r) => renderCard(r)).join("\n")}</div>
     </section>`).join("\n");
 
   const bodyHtml = `
@@ -1601,9 +2885,10 @@ for (const city of topCities) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Search ${statewideRows.length} statewide NC programs (e.g. ePASS, SNAP, LIEAP, MedAssist, veterans)…" aria-label="Filter statewide programs" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${statewideRows.length}" placeholder="Search ${statewideRows.length} statewide NC programs (e.g. ePASS, SNAP, LIEAP, MedAssist, NCCARE360, veterans)…" aria-label="Filter statewide programs" />
       </div>
       <div class="seo-bar-actions">
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
         <a class="tool-btn tool-btn-primary" href="/counties">Find local county help →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
@@ -1628,6 +2913,7 @@ for (const city of topCities) {
     <p>Try searching <a href="/">the full ${totalListings.toLocaleString()}-listing NC directory</a> or dial <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
 
+  ${renderGuidesStripHtml({ includeSpecialHubs: true })}
   ${renderFaqSection(faqs, "Statewide North Carolina Assistance — FAQ")}
 `;
 
@@ -1639,8 +2925,8 @@ for (const city of topCities) {
     canonical,
     jsonLd,
     heroEyebrow: `All 100 North Carolina Counties · ${statewideRows.length} Statewide Programs`,
-    heroH1Html: `Statewide <span class="lede-accent">North Carolina</span> assistance programs.`,
-    heroSub: "Emergency financial help, food benefits, Medicaid, heating & utility assistance, free prescriptions, job training, and 24/7 crisis lines available anywhere in NC.",
+    heroH1Html: `Statewide <span class="lede-accent">North Carolina</span> government &amp; emergency assistance.`,
+    heroSub: "Emergency cash & hardship help, NC ePASS (SNAP, Medicaid, LIEAP, CIP), NC MedAssist free prescriptions, NCCARE360, NCWorks job training, 2-1-1 & 988 available anywhere in NC.",
     bodyHtml,
   });
 
@@ -1651,7 +2937,7 @@ for (const city of topCities) {
 {
   const canonical = `${SITE}/counties`;
   const pageTitle = `All 100 NC Counties — Free Community Help | NC Resources`;
-  const pageDesc = `Browse ${totalListings.toLocaleString()} verified free food pantries, rent & utility help, shelters, DSS offices, and medical clinics across every one of North Carolina's 100 counties.`;
+  const pageDesc = `Browse ${totalListings.toLocaleString()} verified free food pantries, rent & utility help, shelters, DSS offices, printable flyers & clinics across all 100 NC counties.`;
 
   const crumbs = [
     { name: "NC Resources", url: `${SITE}/` },
@@ -1700,6 +2986,7 @@ for (const city of topCities) {
       </div>
       <div class="seo-bar-actions">
         <a class="tool-btn tool-btn-primary" href="/statewide">Statewide NC programs (${statewideRows.length})</a>
+        <a class="tool-btn" href="/help/nc-dss-social-services">All 100 DSS Offices</a>
         <a class="tool-btn" href="/">Interactive search</a>
       </div>
     </div>
@@ -1707,7 +2994,7 @@ for (const city of topCities) {
 
   <section class="seo-directory-block">
     <h2>All 100 North Carolina Counties (A–Z)</h2>
-    <p>Every county page lists verified local food banks, rent &amp; utility assistance, shelters, DSS offices, free clinics, childcare, and crisis support — plus statewide NC programs.</p>
+    <p>Every county page lists verified local food banks, rent &amp; utility assistance, shelters, DSS offices, free clinics, childcare, and a <strong>1-page printable QR flyer</strong> for waiting rooms and handouts.</p>
     <div class="seo-link-grid">
       ${countyGridHtml}
     </div>
@@ -1720,6 +3007,8 @@ for (const city of topCities) {
       ${cityGridHtml}
     </div>
   </section>
+
+  ${renderGuidesStripHtml({ includeSpecialHubs: true })}
 `;
 
   const html = pageShell({
@@ -1730,7 +3019,7 @@ for (const city of topCities) {
     jsonLd,
     heroEyebrow: `100 / 100 North Carolina Counties · ${totalListings.toLocaleString()} Verified Listings`,
     heroH1Html: `Find free help in <span class="lede-accent">your NC county.</span>`,
-    heroSub: "From the mountains to the coast, every North Carolina county has verified local food pantries, DSS offices, rent and utility aid, shelters, and clinics.",
+    heroSub: "From the mountains to the coast, every North Carolina county has verified local food pantries, DSS offices, rent and utility aid, shelters, clinics, and a printable 1-page QR flyer.",
     bodyHtml,
   });
 
@@ -1741,16 +3030,16 @@ for (const city of topCities) {
 {
   const canonical = `${SITE}/es`;
   const pageTitle = `Recursos Gratis en Carolina del Norte — 100 Condados | NC Resources`;
-  const pageDesc = `Directorio gratuito de ${totalListings.toLocaleString()} recursos verificados en Carolina del Norte: despensas de comida, ayuda de renta y facturas de luz/gas, clínicas gratis, WIC, cuidado infantil y refugios. Sin cuenta ni anuncios.`;
+  const pageDesc = `Directorio gratuito de ${totalListings.toLocaleString()} recursos verificados en NC: comida, renta, luz/gas, clínicas gratis, DSS, WIC, cuidado infantil y refugios. Sin cuenta.`;
 
   const faqsEs = [
     {
       q: "¿Dónde puedo conseguir comida gratis hoy en Carolina del Norte?",
-      a: "Usa nuestro directorio interactivo en español para buscar despensas de alimentos y comedores comunitarios en tu ciudad o condado, o llama gratis al 2-1-1 las 24 horas (atención en español disponible). Muchas despensas locales no piden número de Seguro Social."
+      a: "Usa nuestro directorio en español para buscar despensas de alimentos y comedores comunitarios en tu ciudad o condado, o llama gratis al 2-1-1 las 24 horas (atención en español disponible). Muchas despensas locales no piden número de Seguro Social."
     },
     {
       q: "¿Hay programas en Carolina del Norte que no piden Seguro Social (SSN)?",
-      a: "Sí. Muchas despensas de comida, clínicas comunitarias, bancos de pañales, ropa escolar y refugios de emergencia no piden número de Seguro Social. En nuestro directorio interactivo puedes activar el filtro 'Sin Seguro Social' para verlos fácilmente."
+      a: "Sí. Muchas despensas de comida, clínicas comunitarias, bancos de pañales, oficinas de WIC, ropa escolar y refugios de emergencia no piden número de Seguro Social. Explora nuestra página de Ayuda Sin Seguro Social para verlos."
     },
     {
       q: "¿Cómo puedo solicitar ayuda para pagar la renta, luz o gas en Carolina del Norte?",
@@ -1782,21 +3071,27 @@ for (const city of topCities) {
     ],
   };
 
-  const scenariosEsHtml = SCENARIOS.map((sc) => `
-    <a class="scenario-card" href="/?lang=es&amp;need=${encodeURIComponent(sc.bucket)}" data-tone="${sc.tone}">
+  // Link all 6 Spanish scenario cards directly to canonical Spanish /ayuda/* hubs (no query-string URLs!)
+  const scenariosEsHtml = SCENARIOS.map((sc) => {
+    const cat = CAT_BY_BUCKET[sc.bucket];
+    const esMeta = cat && ES_CAT_META[cat.slug];
+    const href = esMeta ? `/ayuda/${esMeta.esSlug}` : `/?lang=es&need=${encodeURIComponent(sc.bucket)}`;
+    return `
+    <a class="scenario-card" href="${escapeHtml(href)}"${nofollowAttr(href)} data-tone="${sc.tone}">
       <span class="scenario-icon">${ICONS[sc.icon] || ICONS.other}</span>
       <span class="scenario-copy">
         <strong>${escapeHtml(sc.titleEs)}</strong>
         <span>${escapeHtml(sc.subEs)}</span>
       </span>
       <span class="scenario-arrow">${ICONS.arrow}</span>
-    </a>`).join("\n");
+    </a>`;
+  }).join("\n");
 
   const catsEsHtml = CATEGORIES.map((c) => {
     const count = (rowsByBucket.get(c.bucket) || []).length;
     const esMeta = ES_CAT_META[c.slug];
-    const href = esMeta ? `/ayuda/${esMeta.esSlug}` : `/?lang=es&amp;need=${encodeURIComponent(c.bucket)}`;
-    return `<a class="cat-card" href="${href}" data-tone="${c.tone}">
+    const href = esMeta ? `/ayuda/${esMeta.esSlug}` : `/?lang=es&need=${encodeURIComponent(c.bucket)}`;
+    return `<a class="cat-card" href="${escapeHtml(href)}"${nofollowAttr(href)} data-tone="${c.tone}">
       <span class="cat-icon">${ICONS[c.icon] || ICONS.other}</span>
       <span class="cat-body">
         <span class="cat-top">
@@ -1813,11 +3108,28 @@ for (const city of topCities) {
     .join("\n      ");
 
   const topCountiesEsHtml = POPULAR_COUNTIES.slice(0, 18)
-    .map((county) => `<a class="seo-pill-link" href="/?lang=es&amp;place=county&amp;county=${encodeURIComponent(county)}">Condado de ${escapeHtml(county)} <span>${(rowsByCounty.get(county) || []).length}</span></a>`)
+    .map((county) => `<a class="seo-pill-link" href="/?lang=es&amp;place=county&amp;county=${encodeURIComponent(county)}" rel="nofollow">Condado de ${escapeHtml(county)} <span>${(rowsByCounty.get(county) || []).length}</span></a>`)
+    .join("\n      ");
+
+  const esSpecialHubsHtml = SPECIAL_HUBS.filter((h) => h.es)
+    .map((h) => `<a class="seo-pill-link" href="/ayuda/${h.es.slug}">${escapeHtml(h.es.shortTitle)}</a>`)
+    .join("\n      ");
+
+  const esGuidesLinksHtml = ES_GUIDES
+    .map((eg) => `<a class="seo-pill-link" href="/ayuda/${eg.slug}">${escapeHtml(eg.title)}</a>`)
     .join("\n      ");
 
   const bodyHtml = `
   <section class="home-discovery">
+    <aside class="start-banner" aria-label="Asistente rápido de ayuda">
+      <div class="start-banner-copy">
+        <span class="start-banner-kicker">Plan Rápido en 2 Pasos</span>
+        <strong>¿No sabes por dónde empezar o a qué programas calificas?</strong>
+        <p>Ingresa tu código postal o condado y tu necesidad urgente para obtener un plan gratuito en español o inglés — incluye opción Sin Seguro Social.</p>
+      </div>
+      <a class="start-banner-cta" href="/start">Comenzar ahora →</a>
+    </aside>
+
     <div class="scenarios-block">
       <div class="section-head">
         <span class="section-kicker">Comienza aquí</span>
@@ -1836,6 +3148,16 @@ for (const city of topCities) {
       <div class="category-grid">${catsEsHtml}</div>
     </div>
 
+    <section class="seo-directory-block">
+      <h2>Directorios Especializados y Guías Paso a Paso en Español</h2>
+      <p>Oficinas oficiales de DSS y WIC en todo NC, ayuda sin Seguro Social y guías prácticas paso a paso:</p>
+      <div class="seo-link-grid">
+        <a class="seo-pill-link" href="/ayuda/sin-seguro-social">Ayuda Sin Seguro Social <span>${noSsnRows.length.toLocaleString()}</span></a>
+        ${esSpecialHubsHtml}
+        ${esGuidesLinksHtml}
+      </div>
+    </section>
+
     <div class="statewide-spotlight">
       <div class="spotlight-top">
         <div class="spotlight-copy">
@@ -1843,7 +3165,7 @@ for (const city of topCities) {
           <h3>Programas estatales que puedes solicitar hoy</h3>
           <p>Sin importar en qué condado vivas, estos programas estatales atienden a residentes elegibles de Carolina del Norte.</p>
         </div>
-        <a class="spotlight-btn" href="/?lang=es&amp;city=Statewide">Ver todos los programas estatales →</a>
+        <a class="spotlight-btn" href="/?lang=es&amp;city=Statewide" rel="nofollow">Ver todos los programas estatales →</a>
       </div>
       <div class="spotlight-cards">
         <a href="https://epass.nc.gov/" target="_blank" rel="noopener" class="mini-spot">
@@ -1865,7 +3187,7 @@ for (const city of topCities) {
     </div>
 
     <section class="seo-directory-block">
-      <h2>Buscar ayuda por ciudad en Carolina del Norte</h2>
+      <h2>Buscar ayuda por ciudad en Carolina del Norte (${topSpanishCities.length} Ciudades)</h2>
       <div class="seo-link-grid">
       ${topCitiesEsHtml}
       </div>
@@ -1897,10 +3219,11 @@ for (const city of topCities) {
     jsonLd,
     heroEyebrow: "Independiente · Gratis · Sin Cuenta · Sin Anuncios",
     heroH1Html: `Ayuda comunitaria gratuita en <span class="lede-accent">Carolina del Norte.</span>`,
-    heroSub: `Teléfonos, direcciones y horarios reales para comida, vivienda, facturas de luz y gas, salud, WIC y apoyo familiar en los 100 condados de NC.`,
-    navLinksHtml: `<a class="nav-link" href="/?lang=es">Buscador interactivo</a>
-      <a class="nav-link" href="/">English</a>
-      <a class="nav-link" href="/about">Acerca de</a>`,
+    heroSub: `Teléfonos, direcciones y horarios reales para comida, vivienda, facturas de luz y gas, salud, DSS, WIC y apoyo familiar en los 100 condados de NC.`,
+    navLinksHtml: `<a class="nav-link" href="/start">Comenzar</a>
+      <a class="nav-link" href="/ayuda/sin-seguro-social">Sin Seguro Social</a>
+      <a class="nav-link" href="/?lang=es" rel="nofollow">Buscador interactivo</a>
+      <a class="nav-link" href="/">English</a>`,
     bodyHtml,
   });
 
@@ -1927,18 +3250,21 @@ for (const city of topCities) {
     const swCatRows = statewideRows.filter((r) => (r.bucket || "Other") === cat.bucket).slice(0, 6);
     const noSsnLocal = rows.filter((r) => !requiresSSN(r)).length;
     const interactiveUrl = `/?city=${encodeURIComponent(city)}&need=${encodeURIComponent(cat.bucket)}`;
+    const localLabel = cat.localTitle || cat.shortTitle;
+    const guideObj = cat.guideSlug ? GUIDE_BY_SLUG.get(cat.guideSlug) : null;
 
-    const pageTitle = `${cat.shortTitle} in ${city}, NC (${rows.length} Free Programs)`;
-    const pageDesc = `Find ${rows.length} verified free ${cat.shortTitle.toLowerCase()} programs in ${city}, NC${parentCounty ? ` (${parentCounty} County)` : ""}. Direct phone numbers, addresses, hours & ${noSsnLocal} no-SSN options. Free, no login.`;
+    const fullTitle = `${localLabel} in ${city}, NC (${rows.length} Free)`;
+    const pageTitle = fullTitle.length <= 70 ? fullTitle : `${localLabel} in ${city}, NC (${rows.length})`;
+    const pageDesc = `Find ${rows.length} verified ${localLabel.toLowerCase()} programs in ${city}, NC${parentCounty ? ` (${parentCounty} County)` : ""}. Real phones, addresses, hours & ${noSsnLocal} no-SSN options. Free, no login.`;
 
     const faqs = [
       {
-        q: `Where can I find free ${cat.shortTitle.toLowerCase()} in ${city}, NC?`,
-        a: `NC Resources lists ${rows.length} verified ${cat.shortTitle.toLowerCase()} agencies directly in ${city}, NC${parentCounty ? ` (plus additional options across ${parentCounty} County)` : ""}. Call before visiting to confirm hours and eligibility, or dial 2-1-1 for 24/7 referrals.`
+        q: `Where can I find ${localLabel.toLowerCase()} in ${city}, NC?`,
+        a: `NC Resources lists ${rows.length} verified ${localLabel.toLowerCase()} agencies directly in ${city}, NC${parentCounty ? ` (plus additional options across ${parentCounty} County)` : ""}. Call before visiting to confirm hours and eligibility, or dial 2-1-1 for 24/7 referrals.`
       },
       {
-        q: `Do ${cat.shortTitle.toLowerCase()} programs in ${city}, NC require a Social Security number?`,
-        a: `${noSsnLocal} of the ${rows.length} ${cat.shortTitle.toLowerCase()} listings in ${city}, NC do not list a Social Security number requirement. Any agency that asks for an SSN is clearly marked on its card.`
+        q: `Do ${localLabel.toLowerCase()} programs in ${city}, NC require a Social Security number?`,
+        a: `${noSsnLocal} of the ${rows.length} ${localLabel.toLowerCase()} listings in ${city}, NC do not list a Social Security number requirement. Any agency that asks for an SSN is clearly marked on its card.`
       }
     ];
 
@@ -1946,7 +3272,7 @@ for (const city of topCities) {
       { name: "NC Resources", url: `${SITE}/` },
       ...(parentCounty ? [{ name: `${parentCounty} County`, url: `${SITE}/county/${slugify(parentCounty)}-county-nc` }] : []),
       { name: `${city}, NC`, url: `${SITE}/city/${cSlug}` },
-      { name: cat.shortTitle, url: canonical },
+      { name: localLabel, url: canonical },
     ];
 
     const jsonLd = {
@@ -1966,7 +3292,7 @@ for (const city of topCities) {
           about: { "@type": "City", name: `${city}, North Carolina` },
         },
         breadcrumbSchema(crumbs),
-        buildItemListSchema(`${cat.shortTitle} in ${city}, NC`, rows.length, shown),
+        buildItemListSchema(`${localLabel} in ${city}, NC`, rows.length, shown),
         faqSchema(faqs),
       ],
     };
@@ -1977,7 +3303,7 @@ for (const city of topCities) {
         const href = cityCatKeys.has(`${city}|${g.cat.slug}`)
           ? `/local/${cSlug}-${g.cat.slug}`
           : `/city/${cSlug}#${g.cat.slug}`;
-        return `<a class="seo-pill-link" href="${href}">${escapeHtml(g.cat.shortTitle)} in ${escapeHtml(city)} <span>${g.rows.length}</span></a>`;
+        return `<a class="seo-pill-link" href="${href}">${escapeHtml(g.cat.localTitle || g.cat.shortTitle)} in ${escapeHtml(city)} <span>${g.rows.length}</span></a>`;
       })
       .join("\n      ");
 
@@ -1988,34 +3314,37 @@ for (const city of topCities) {
       <a href="/">Home</a><span aria-hidden="true">/</span>
       ${parentCounty ? `<a href="/county/${slugify(parentCounty)}-county-nc">${escapeHtml(parentCounty)} County</a><span aria-hidden="true">/</span>` : ""}
       <a href="/city/${cSlug}">${escapeHtml(city)}, NC</a><span aria-hidden="true">/</span>
-      <span>${escapeHtml(cat.shortTitle)}</span>
+      <span>${escapeHtml(localLabel)}</span>
     </nav>
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Search ${rows.length} ${escapeHtml(cat.shortTitle.toLowerCase())} listings in ${escapeHtml(city)}…" aria-label="Filter ${escapeHtml(city)} ${escapeHtml(cat.shortTitle)} resources" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-place-type="city" data-place-name="${escapeHtml(city)}" data-total-count="${rows.length}" placeholder="Search ${rows.length} ${escapeHtml(localLabel.toLowerCase())} listings in ${escapeHtml(city)}…" aria-label="Filter ${escapeHtml(city)} ${escapeHtml(localLabel)} resources" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}">Filter &amp; save in directory →</a>
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}" rel="nofollow">Filter &amp; save in directory →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
     </div>
-    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${shown.length}</strong> of <strong>${rows.length}</strong> verified ${escapeHtml(cat.shortTitle.toLowerCase())} programs in ${escapeHtml(city)}, NC (${noSsnLocal} no-SSN)${hasCountyCat ? ` · See all <a href="/local/${slugify(parentCounty)}-county-nc-${cat.slug}">${escapeHtml(parentCounty)} County ${escapeHtml(cat.shortTitle)}</a>` : ""}.</p>
+    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${shown.length}</strong> of <strong>${rows.length}</strong> verified ${escapeHtml(localLabel.toLowerCase())} programs in ${escapeHtml(city)}, NC (${noSsnLocal} no-SSN)${hasCountyCat ? ` · See all <a href="/local/${slugify(parentCounty)}-county-nc-${cat.slug}">${escapeHtml(parentCounty)} County ${escapeHtml(localLabel)}</a>` : ""}.</p>
   </div>
 
+  ${renderGuideCalloutCard(guideObj, "en")}
+
   <div class="print-header" aria-hidden="true">
-    <h2>NC Resources — ${escapeHtml(cat.shortTitle)} in ${escapeHtml(city)}, NC (${rows.length})</h2>
+    <h2>NC Resources — ${escapeHtml(localLabel)} in ${escapeHtml(city)}, NC (${rows.length})</h2>
     <p>nc-resources.org/local/${pageSlug} · Please call before visiting · 24/7 referrals: 2-1-1 · Crisis: 988</p>
   </div>
 
   <div class="seo-listings">
     <section class="seo-cat-section">
       <div class="seo-cat-head">
-        <h2>Verified ${escapeHtml(cat.shortTitle)} Agencies in ${escapeHtml(city)}, NC (${rows.length})</h2>
+        <h2>Verified ${escapeHtml(localLabel)} in ${escapeHtml(city)}, NC (${rows.length})</h2>
         <a href="/help/${cat.slug}">All NC ${escapeHtml(cat.shortTitle)} →</a>
       </div>
       <div class="results">${shown.map((r) => renderCard(r)).join("\n")}</div>
-      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(interactiveUrl)}">View all ${rows.length} ${escapeHtml(cat.shortTitle)} agencies in ${escapeHtml(city)}, NC (+${more} more) →</a></div>` : ""}
+      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(interactiveUrl)}" rel="nofollow">View all ${rows.length} ${escapeHtml(localLabel)} agencies in ${escapeHtml(city)}, NC (+${more} more) →</a></div>` : ""}
     </section>
 
     ${swCatRows.length ? `<section class="seo-cat-section">
@@ -2032,7 +3361,7 @@ for (const city of topCities) {
     <p>Browse <a href="/city/${cSlug}">all ${cityRows.length} ${escapeHtml(city)} programs</a> or dial <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
 
-  ${renderFaqSection(faqs, `${cat.shortTitle} in ${city}, NC — FAQ`)}
+  ${renderFaqSection(faqs, `${localLabel} in ${city}, NC — FAQ`)}
 
   <section class="seo-directory-block">
     <h2>More Free Help in ${escapeHtml(city)}, NC</h2>
@@ -2053,8 +3382,8 @@ for (const city of topCities) {
       canonical,
       jsonLd,
       heroEyebrow: `${city}, NC${parentCounty ? ` · ${parentCounty} County` : ""} · ${rows.length} Verified Listings`,
-      heroH1Html: `${escapeHtml(cat.shortTitle)} in <span class="lede-accent">${escapeHtml(city)}, NC.</span>`,
-      heroSub: `Verified local phone numbers, addresses, hours, and eligibility for ${rows.length} ${cat.shortTitle.toLowerCase()} programs in ${city}, NC — free, private, no login.`,
+      heroH1Html: `${escapeHtml(localLabel)} in <span class="lede-accent">${escapeHtml(city)}, NC.</span>`,
+      heroSub: `Verified local phone numbers, addresses, hours, and eligibility for ${rows.length} ${localLabel.toLowerCase()} programs in ${city}, NC — free, private, no login.`,
       bodyHtml,
     });
 
@@ -2081,17 +3410,20 @@ for (const county of allCounties) {
     const swCatRows = statewideRows.filter((r) => (r.bucket || "Other") === cat.bucket).slice(0, 6);
     const noSsnLocal = rows.filter((r) => !requiresSSN(r)).length;
     const interactiveUrl = `/?place=county&county=${encodeURIComponent(county)}&need=${encodeURIComponent(cat.bucket)}`;
+    const localLabel = cat.localTitle || cat.shortTitle;
+    const guideObj = cat.guideSlug ? GUIDE_BY_SLUG.get(cat.guideSlug) : null;
 
-    const pageTitle = `${cat.shortTitle} in ${county} County, NC (${rows.length} Free)`;
-    const pageDesc = `${rows.length} verified free ${cat.shortTitle.toLowerCase()} programs in ${county} County, NC. Real phone numbers, addresses, hours & ${noSsnLocal} no-SSN options. Free, no login.`;
+    const fullTitle = `${localLabel} in ${county} County, NC (${rows.length} Free)`;
+    const pageTitle = fullTitle.length <= 70 ? fullTitle : `${localLabel} in ${county} County, NC (${rows.length})`;
+    const pageDesc = `${rows.length} verified ${localLabel.toLowerCase()} programs in ${county} County, NC. Real phone numbers, addresses, hours & ${noSsnLocal} no-SSN options. Free, no login.`;
 
     const faqs = [
       {
-        q: `How do I find free ${cat.shortTitle.toLowerCase()} in ${county} County, NC?`,
-        a: `We list ${rows.length} verified ${cat.shortTitle.toLowerCase()} agencies serving ${county} County, NC, plus statewide North Carolina programs. Call ahead to confirm hours or dial 2-1-1 for 24/7 referrals.`
+        q: `How do I find ${localLabel.toLowerCase()} in ${county} County, NC?`,
+        a: `We list ${rows.length} verified ${localLabel.toLowerCase()} agencies serving ${county} County, NC, plus statewide North Carolina programs. Call ahead to confirm hours or dial 2-1-1 for 24/7 referrals.`
       },
       {
-        q: `Are there ${cat.shortTitle.toLowerCase()} programs in ${county} County without an SSN?`,
+        q: `Are there ${localLabel.toLowerCase()} programs in ${county} County without an SSN?`,
         a: `Yes — ${noSsnLocal} of the ${rows.length} listings in ${county} County do not list a Social Security number requirement.`
       }
     ];
@@ -2100,7 +3432,7 @@ for (const county of allCounties) {
       { name: "NC Resources", url: `${SITE}/` },
       { name: "All 100 NC Counties", url: `${SITE}/counties` },
       { name: `${county} County`, url: `${SITE}/county/${cSlug}` },
-      { name: cat.shortTitle, url: canonical },
+      { name: localLabel, url: canonical },
     ];
 
     const jsonLd = {
@@ -2120,7 +3452,7 @@ for (const county of allCounties) {
           about: { "@type": "AdministrativeArea", name: `${county} County, North Carolina` },
         },
         breadcrumbSchema(crumbs),
-        buildItemListSchema(`${cat.shortTitle} in ${county} County, NC`, rows.length, shown),
+        buildItemListSchema(`${localLabel} in ${county} County, NC`, rows.length, shown),
         faqSchema(faqs),
       ],
     };
@@ -2131,7 +3463,7 @@ for (const county of allCounties) {
         const href = countyCatKeys.has(`${county}|${g.cat.slug}`)
           ? `/local/${cSlug}-${g.cat.slug}`
           : `/county/${cSlug}#${g.cat.slug}`;
-        return `<a class="seo-pill-link" href="${href}">${escapeHtml(g.cat.shortTitle)} <span>${g.rows.length}</span></a>`;
+        return `<a class="seo-pill-link" href="${href}">${escapeHtml(g.cat.localTitle || g.cat.shortTitle)} <span>${g.rows.length}</span></a>`;
       })
       .join("\n      ");
 
@@ -2141,34 +3473,37 @@ for (const county of allCounties) {
       <a href="/">Home</a><span aria-hidden="true">/</span>
       <a href="/counties">Counties</a><span aria-hidden="true">/</span>
       <a href="/county/${cSlug}">${escapeHtml(county)} County</a><span aria-hidden="true">/</span>
-      <span>${escapeHtml(cat.shortTitle)}</span>
+      <span>${escapeHtml(localLabel)}</span>
     </nav>
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Search ${rows.length} ${escapeHtml(cat.shortTitle.toLowerCase())} listings in ${escapeHtml(county)} County…" aria-label="Filter ${escapeHtml(county)} County ${escapeHtml(cat.shortTitle)} resources" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-place-type="county" data-place-name="${escapeHtml(county)}" data-total-count="${rows.length}" placeholder="Search ${rows.length} ${escapeHtml(localLabel.toLowerCase())} listings in ${escapeHtml(county)} County…" aria-label="Filter ${escapeHtml(county)} County ${escapeHtml(localLabel)} resources" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}">Filter &amp; save in directory →</a>
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">No SSN required</button>
+        <a class="tool-btn tool-btn-primary" href="${escapeHtml(interactiveUrl)}" rel="nofollow">Filter &amp; save in directory →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
     </div>
-    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${shown.length}</strong> of <strong>${rows.length}</strong> verified ${escapeHtml(cat.shortTitle.toLowerCase())} programs in ${escapeHtml(county)} County, NC (${noSsnLocal} no-SSN).</p>
+    <p class="seo-count-line">Showing <strong id="seoVisibleCount">${shown.length}</strong> of <strong>${rows.length}</strong> verified ${escapeHtml(localLabel.toLowerCase())} programs in ${escapeHtml(county)} County, NC (${noSsnLocal} no-SSN).</p>
   </div>
 
+  ${renderGuideCalloutCard(guideObj, "en")}
+
   <div class="print-header" aria-hidden="true">
-    <h2>NC Resources — ${escapeHtml(cat.shortTitle)} in ${escapeHtml(county)} County, NC (${rows.length})</h2>
+    <h2>NC Resources — ${escapeHtml(localLabel)} in ${escapeHtml(county)} County, NC (${rows.length})</h2>
     <p>nc-resources.org/local/${pageSlug} · Please call before visiting · 24/7 referrals: 2-1-1 · Crisis: 988</p>
   </div>
 
   <div class="seo-listings">
     <section class="seo-cat-section">
       <div class="seo-cat-head">
-        <h2>Verified ${escapeHtml(cat.shortTitle)} Agencies in ${escapeHtml(county)} County (${rows.length})</h2>
+        <h2>Verified ${escapeHtml(localLabel)} in ${escapeHtml(county)} County (${rows.length})</h2>
         <a href="/help/${cat.slug}">All NC ${escapeHtml(cat.shortTitle)} →</a>
       </div>
       <div class="results">${shown.map((r) => renderCard(r)).join("\n")}</div>
-      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(interactiveUrl)}">View all ${rows.length} ${escapeHtml(cat.shortTitle)} agencies in ${escapeHtml(county)} County (+${more} more) →</a></div>` : ""}
+      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(interactiveUrl)}" rel="nofollow">View all ${rows.length} ${escapeHtml(localLabel)} agencies in ${escapeHtml(county)} County (+${more} more) →</a></div>` : ""}
     </section>
 
     ${swCatRows.length ? `<section class="seo-cat-section">
@@ -2185,7 +3520,7 @@ for (const county of allCounties) {
     <p>Browse <a href="/county/${cSlug}">all ${countyRows.length} ${escapeHtml(county)} County programs</a> or dial <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
 
-  ${renderFaqSection(faqs, `${cat.shortTitle} in ${county} County, NC — FAQ`)}
+  ${renderFaqSection(faqs, `${localLabel} in ${county} County, NC — FAQ`)}
 
   <section class="seo-directory-block">
     <h2>More Free Help in ${escapeHtml(county)} County, NC</h2>
@@ -2205,8 +3540,8 @@ for (const county of allCounties) {
       canonical,
       jsonLd,
       heroEyebrow: `${county} County, North Carolina · ${rows.length} Verified Listings`,
-      heroH1Html: `${escapeHtml(cat.shortTitle)} in <span class="lede-accent">${escapeHtml(county)} County, NC.</span>`,
-      heroSub: `Verified local phone numbers, addresses, and hours for ${rows.length} ${cat.shortTitle.toLowerCase()} programs in ${county} County, NC — free, private, no login.`,
+      heroH1Html: `${escapeHtml(localLabel)} in <span class="lede-accent">${escapeHtml(county)} County, NC.</span>`,
+      heroSub: `Verified local phone numbers, addresses, and hours for ${rows.length} ${localLabel.toLowerCase()} programs in ${county} County, NC — free, private, no login.`,
       bodyHtml,
     });
 
@@ -2218,7 +3553,8 @@ for (const county of allCounties) {
 {
   const featuredNoSsn = noSsnRows.slice(0, 36);
   const enCanonical = `${SITE}/help/no-ssn-required`;
-  const esCanonical = `${SITE}/ayuda/sin-seguro-social`;
+  const esSlugNoSsn = (ES_NO_SSN_META && ES_NO_SSN_META.slug) || "sin-seguro-social";
+  const esCanonical = `${SITE}/ayuda/${esSlugNoSsn}`;
   registerUrl(enCanonical, "0.9", "weekly");
   registerUrl(esCanonical, "0.9", "weekly");
 
@@ -2234,7 +3570,7 @@ for (const county of allCounties) {
   ];
 
   const enTitle = `No-SSN Assistance in NC (${noSsnRows.length.toLocaleString()} Free Programs)`;
-  const enDesc = `Find ${noSsnRows.length.toLocaleString()} verified North Carolina food pantries, free clinics, diaper banks, shelters, clothing closets & WIC programs that do not require a Social Security number (SSN).`;
+  const enDesc = `Find ${noSsnRows.length.toLocaleString()} verified NC food pantries, free clinics, diaper banks, shelters, clothing closets & WIC programs that do not require a Social Security number.`;
 
   const enHtml = pageShell({
     pageType: "no_ssn",
@@ -2273,10 +3609,11 @@ for (const county of allCounties) {
     heroEyebrow: `North Carolina · ${noSsnRows.length.toLocaleString()} No-SSN Programs`,
     heroH1Html: `Free NC help with <span class="lede-accent">no SSN required.</span>`,
     heroSub: "Local food pantries, free and sliding-scale clinics, WIC, diaper banks, clothing closets, and emergency shelters across all 100 NC counties that do not list a Social Security number requirement.",
-    navLinksHtml: `<a class="nav-link" href="/counties">All 100 Counties</a>
+    navLinksHtml: `<a class="nav-link" href="/start">Start Here</a>
       <a class="nav-link" href="/guides">Guides</a>
-      <a class="nav-link" href="/ayuda/sin-seguro-social">Español</a>
-      <a class="nav-link" href="/">Interactive Search</a>`,
+      <a class="nav-link" href="/counties">Counties</a>
+      <a class="nav-link" href="/ayuda/${esSlugNoSsn}">Español</a>
+      <a class="nav-link" href="/">Search Directory</a>`,
     bodyHtml: `
   <div class="seo-filter-bar">
     <nav class="seo-crumbs" aria-label="Breadcrumb">
@@ -2285,10 +3622,10 @@ for (const county of allCounties) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Filter featured no-SSN listings by city, county, or need…" aria-label="Filter no-SSN listings" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${noSsnRows.length}" placeholder="Filter featured no-SSN listings by city, county, ZIP, or need…" aria-label="Filter no-SSN listings" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="/?nossn=1">Search all ${noSsnRows.length.toLocaleString()} no-SSN listings →</a>
+        <a class="tool-btn tool-btn-primary" href="/?nossn=1" rel="nofollow">Search all ${noSsnRows.length.toLocaleString()} no-SSN listings →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print list</span></button>
       </div>
     </div>
@@ -2316,24 +3653,17 @@ for (const county of allCounties) {
   });
   fs.writeFileSync(path.join(ROOT, "help", "no-ssn-required.html"), enHtml, "utf8");
 
-  const esFaqs = [
-    {
-      q: "¿Qué programas de ayuda en Carolina del Norte NO piden número de Seguro Social?",
-      a: `Más de ${noSsnRows.length.toLocaleString()} programas en nuestro directorio no piden Seguro Social, incluyendo la mayoría de las despensas de comida, iglesias, bancos de pañales, ropa gratis, refugios de emergencia, oficinas de WIC y clínicas comunitarias con tarifa según ingresos (FQHC).`
-    },
-    {
-      q: "¿Pueden padres sin Seguro Social solicitar ayuda para sus hijos ciudadanos en NC?",
-      a: "Sí. Los padres sin SSN pueden solicitar SNAP, Medicaid o WIC únicamente para sus hijos elegibles como padres no solicitantes. Además, WIC y las despensas comunitarias atienden directamente a las familias."
-    }
-  ];
-  const esTitle = `Ayuda Sin Seguro Social en NC (${noSsnRows.length.toLocaleString()} Programas Gratis)`;
-  const esDesc = `Encuentra ${noSsnRows.length.toLocaleString()} despensas de comida, clínicas gratis, bancos de pañales, WIC, ropa y refugios en Carolina del Norte que no piden número de Seguro Social (SSN).`;
+  const esNoSsnTitle = (ES_NO_SSN_META && ES_NO_SSN_META.seoTitle) || `Ayuda Sin Seguro Social en NC (${noSsnRows.length.toLocaleString()} Programas Gratis)`;
+  const esNoSsnDesc = (ES_NO_SSN_META && ES_NO_SSN_META.seoDesc) || `Encuentra ${noSsnRows.length.toLocaleString()} despensas de comida, clínicas gratis, bancos de pañales, WIC, ropa y refugios en Carolina del Norte sin Seguro Social.`;
+  const esNoSsnH1 = (ES_NO_SSN_META && ES_NO_SSN_META.h1) || `Ayuda gratuita en NC <span class="lede-accent">sin Seguro Social.</span>`;
+  const esNoSsnIntro = (ES_NO_SSN_META && ES_NO_SSN_META.intro) || "Despensas de comida, clínicas comunitarias, WIC, bancos de pañales, ropa gratis y refugios en los 100 condados de Carolina del Norte que no piden número de Seguro Social.";
+  const esNoSsnFaqs = (ES_NO_SSN_META && ES_NO_SSN_META.faqs) || [];
 
   const esHtml = pageShell({
     lang: "es",
     pageType: "spanish_no_ssn",
-    title: esTitle,
-    description: esDesc,
+    title: esNoSsnTitle,
+    description: esNoSsnDesc,
     canonical: esCanonical,
     hreflangs: [
       { lang: "en-US", href: enCanonical },
@@ -2348,8 +3678,8 @@ for (const county of allCounties) {
           "@type": "CollectionPage",
           "@id": `${esCanonical}#webpage`,
           url: esCanonical,
-          name: esTitle,
-          description: esDesc,
+          name: esNoSsnTitle,
+          description: esNoSsnDesc,
           dateModified: generatedAt,
           inLanguage: "es-US",
           isAccessibleForFree: true,
@@ -2362,14 +3692,15 @@ for (const county of allCounties) {
           { name: "Sin Seguro Social", url: esCanonical },
         ]),
         buildItemListSchema("Programas Sin Seguro Social en Carolina del Norte", noSsnRows.length, featuredNoSsn),
-        faqSchema(esFaqs),
+        ...(esNoSsnFaqs.length ? [faqSchema(esNoSsnFaqs)] : []),
       ],
     },
     heroEyebrow: `Carolina del Norte · ${noSsnRows.length.toLocaleString()} Programas Sin SSN`,
-    heroH1Html: `Ayuda gratuita en NC <span class="lede-accent">sin Seguro Social.</span>`,
-    heroSub: "Despensas de comida, clínicas comunitarias, WIC, bancos de pañales, ropa gratis y refugios en los 100 condados de Carolina del Norte que no piden número de Seguro Social.",
-    navLinksHtml: `<a class="nav-link" href="/es">Inicio Español</a>
-      <a class="nav-link" href="/?lang=es">Buscador interactivo</a>
+    heroH1Html: safeH1Html(esNoSsnH1),
+    heroSub: esNoSsnIntro,
+    navLinksHtml: `<a class="nav-link" href="/start">Comenzar</a>
+      <a class="nav-link" href="/es">Inicio Español</a>
+      <a class="nav-link" href="/?lang=es" rel="nofollow">Buscador interactivo</a>
       <a class="nav-link" href="/help/no-ssn-required">English</a>`,
     bodyHtml: `
   <div class="seo-filter-bar">
@@ -2379,10 +3710,10 @@ for (const county of allCounties) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Filtrar por ciudad, condado o tipo de ayuda…" aria-label="Filtrar programas sin Seguro Social" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${noSsnRows.length}" placeholder="Filtrar por ciudad, condado, código postal o tipo de ayuda…" aria-label="Filtrar programas sin Seguro Social" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="/?lang=es&amp;nossn=1">Buscar los ${noSsnRows.length.toLocaleString()} sin SSN →</a>
+        <a class="tool-btn tool-btn-primary" href="/?lang=es&amp;nossn=1" rel="nofollow">Buscar los ${noSsnRows.length.toLocaleString()} sin SSN →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Imprimir lista</span></button>
       </div>
     </div>
@@ -2390,7 +3721,7 @@ for (const county of allCounties) {
   </div>
   <div class="print-header" aria-hidden="true">
     <h2>NC Resources — Ayuda Sin Seguro Social en Carolina del Norte</h2>
-    <p>nc-resources.org/ayuda/sin-seguro-social · Referencias 24/7: 2-1-1 · Crisis: 988 (opción 2)</p>
+    <p>nc-resources.org/ayuda/${esSlugNoSsn} · Referencias 24/7: 2-1-1 · Crisis: 988 (opción 2)</p>
   </div>
   <div class="seo-listings">
     <section class="seo-cat-section">
@@ -2403,12 +3734,12 @@ for (const county of allCounties) {
   </div>
   <div id="seoEmptyState" class="empty is-hidden">
     <p><strong>No hay programas destacados que coincidan con esa búsqueda.</strong></p>
-    <p>Prueba el <a href="/?lang=es">buscador interactivo en español</a> o llama al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+    <p>Prueba el <a href="/?lang=es" rel="nofollow">buscador interactivo en español</a> o llama al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
-  ${renderFaqSection(esFaqs, "Preguntas Frecuentes — Ayuda Sin Seguro Social en NC")}
+  ${renderFaqSection(esNoSsnFaqs, "Preguntas Frecuentes — Ayuda Sin Seguro Social en NC")}
 `,
   });
-  fs.writeFileSync(path.join(ROOT, "ayuda", "sin-seguro-social.html"), esHtml, "utf8");
+  fs.writeFileSync(path.join(ROOT, "ayuda", `${esSlugNoSsn}.html`), esHtml, "utf8");
 }
 
 // ---------- 6E. Generate 14 Spanish Category Pages (/ayuda/<esSlug>) ----------
@@ -2416,16 +3747,22 @@ for (const cat of CATEGORIES) {
   const esMeta = ES_CAT_META[cat.slug];
   if (!esMeta) continue;
   const allCatRows = rowsByBucket.get(cat.bucket) || [];
-  const swCatRows = allCatRows.filter((r) => r.county === "Statewide" || r.city === "Statewide").sort((a, b) => rankRow(b) - rankRow(a));
-  const localRows = allCatRows.filter((r) => r.county && r.county !== "Statewide").sort((a, b) => rankRow(b) - rankRow(a)).slice(0, 30);
+  const swCatRows = allCatRows
+    .filter((r) => r.county === "Statewide" || r.city === "Statewide")
+    .sort((a, b) => rankRow(b) - rankRow(a));
+  const localRows = allCatRows
+    .filter((r) => r.county && r.county !== "Statewide")
+    .sort((a, b) => rankRow(b) - rankRow(a))
+    .slice(0, 30);
   const featuredAll = [...swCatRows, ...localRows];
 
   const canonical = `${SITE}/ayuda/${esMeta.esSlug}`;
   const enCanonical = `${SITE}/help/${cat.slug}`;
   registerUrl(canonical, "0.85", "weekly");
 
-  const pageTitle = `${esMeta.esShort} en Carolina del Norte (${allCatRows.length.toLocaleString()} Gratis)`;
-  const pageDesc = `Encuentra ${allCatRows.length.toLocaleString()} programas gratuitos de ${esMeta.esShort.toLowerCase()} en Carolina del Norte. Teléfonos reales, direcciones y horarios — gratis, sin cuenta.`;
+  const pageTitle = esMeta.esSeoTitle || `${esMeta.esShort} en Carolina del Norte (${allCatRows.length.toLocaleString()} Gratis)`;
+  const pageDesc = esMeta.esSeoDesc || `Encuentra ${allCatRows.length.toLocaleString()} programas gratuitos de ${esMeta.esShort.toLowerCase()} en Carolina del Norte. Teléfonos reales, direcciones y horarios — gratis, sin cuenta.`;
+  const matchingEsGuide = ES_GUIDE_BY_CAT_SLUG.get(esMeta.esSlug) || ES_GUIDES.find((g) => g.bucket === cat.bucket);
 
   const otherEsCats = CATEGORIES.filter((c) => c.slug !== cat.slug && ES_CAT_META[c.slug])
     .map((c) => `<a class="seo-pill-link" href="/ayuda/${ES_CAT_META[c.slug].esSlug}">${escapeHtml(ES_CAT_META[c.slug].esShort)} <span>${(rowsByBucket.get(c.bucket) || []).length.toLocaleString()}</span></a>`)
@@ -2469,9 +3806,10 @@ for (const cat of CATEGORIES) {
       ],
     },
     heroEyebrow: `Directorio en Español · ${allCatRows.length.toLocaleString()} Programas Verificados`,
-    heroH1Html: escapeHtml(esMeta.esH1),
+    heroH1Html: safeH1Html(esMeta.esH1),
     heroSub: esMeta.esIntro,
-    navLinksHtml: `<a class="nav-link" href="/es">Inicio Español</a>
+    navLinksHtml: `<a class="nav-link" href="/start">Comenzar</a>
+      <a class="nav-link" href="/es">Inicio Español</a>
       <a class="nav-link" href="/ayuda/sin-seguro-social">Sin Seguro Social</a>
       <a class="nav-link" href="/help/${cat.slug}">English</a>`,
     bodyHtml: `
@@ -2482,15 +3820,19 @@ for (const cat of CATEGORIES) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Filtrar por ciudad, condado o nombre…" aria-label="Filtrar programas en esta página" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-total-count="${allCatRows.length}" placeholder="Filtrar por ciudad, condado, código postal o nombre…" aria-label="Filtrar programas en esta página" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="/?lang=es&amp;need=${encodeURIComponent(cat.bucket)}">Buscar los ${allCatRows.length.toLocaleString()} en el directorio →</a>
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">Sin Seguro Social</button>
+        <a class="tool-btn tool-btn-primary" href="/?lang=es&amp;need=${encodeURIComponent(cat.bucket)}" rel="nofollow">Buscar los ${allCatRows.length.toLocaleString()} en el directorio →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Imprimir lista</span></button>
       </div>
     </div>
     <p class="seo-count-line">Mostrando <strong id="seoVisibleCount">${featuredAll.length}</strong> programas destacados de <strong>${allCatRows.length.toLocaleString()}</strong> recursos verificados en Carolina del Norte.</p>
   </div>
+
+  ${renderGuideCalloutCard(matchingEsGuide, "es")}
+
   <div class="print-header" aria-hidden="true">
     <h2>NC Resources — ${escapeHtml(esMeta.esH1)}</h2>
     <p>nc-resources.org/ayuda/${esMeta.esSlug} · Llama antes de ir · Referencias 24/7: 2-1-1</p>
@@ -2499,21 +3841,21 @@ for (const cat of CATEGORIES) {
     ${swCatRows.length ? `<section class="seo-cat-section">
       <div class="seo-cat-head">
         <h2>Programas Estatales en Todo NC (${swCatRows.length})</h2>
-        <a href="/?lang=es&amp;city=Statewide">Ver todos los estatales →</a>
+        <a href="/?lang=es&amp;city=Statewide" rel="nofollow">Ver todos los estatales →</a>
       </div>
       <div class="results">${swCatRows.map((r) => renderCard(r, "es")).join("\n")}</div>
     </section>` : ""}
     <section class="seo-cat-section">
       <div class="seo-cat-head">
         <h2>Agencias Locales Destacadas en Carolina del Norte (${localRows.length})</h2>
-        <a href="/?lang=es&amp;need=${encodeURIComponent(cat.bucket)}">Explorar los ${allCatRows.length.toLocaleString()} →</a>
+        <a href="/?lang=es&amp;need=${encodeURIComponent(cat.bucket)}" rel="nofollow">Explorar los ${allCatRows.length.toLocaleString()} →</a>
       </div>
       <div class="results">${localRows.map((r) => renderCard(r, "es")).join("\n")}</div>
     </section>
   </div>
   <div id="seoEmptyState" class="empty is-hidden">
     <p><strong>No hay programas destacados que coincidan con esa búsqueda.</strong></p>
-    <p>Busca en <a href="/?lang=es&amp;need=${encodeURIComponent(cat.bucket)}">los ${allCatRows.length.toLocaleString()} programas</a> o llama al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+    <p>Busca en <a href="/?lang=es&amp;need=${encodeURIComponent(cat.bucket)}" rel="nofollow">los ${allCatRows.length.toLocaleString()} programas</a> o llama al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
   ${renderFaqSection(esMeta.esFaqs, `${esMeta.esShort} en Carolina del Norte — Preguntas Frecuentes`)}
   <section class="seo-directory-block">
@@ -2528,7 +3870,7 @@ for (const cat of CATEGORIES) {
   fs.writeFileSync(path.join(ROOT, "ayuda", `${esMeta.esSlug}.html`), html, "utf8");
 }
 
-// ---------- 6F. Generate Top 20 Spanish City Pages (/ciudad/<city>-nc) ----------
+// ---------- 6F. Generate Top 25 Spanish City Pages (/ciudad/<city>-nc) ----------
 for (const city of topSpanishCities) {
   const slug = `${slugify(city)}-nc`;
   const canonical = `${SITE}/ciudad/${slug}`;
@@ -2567,10 +3909,10 @@ for (const city of topSpanishCities) {
     return `<section class="seo-cat-section" id="${cat.slug}">
       <div class="seo-cat-head">
         <h2>${escapeHtml(catName)} en ${escapeHtml(city)}, NC (${rows.length})</h2>
-        <a href="${escapeHtml(interactive)}">Ver todos (${rows.length}) →</a>
+        <a href="${escapeHtml(interactive)}" rel="nofollow">Ver todos (${rows.length}) →</a>
       </div>
       <div class="results">${shown.map((r) => renderCard(r, "es")).join("\n")}</div>
-      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(interactive)}">Ver los ${rows.length} recursos de ${escapeHtml(catName)} en ${escapeHtml(city)} (+${more} más) →</a></div>` : ""}
+      ${more > 0 ? `<div class="load-more-wrap"><a class="load-more-btn" href="${escapeHtml(interactive)}" rel="nofollow">Ver los ${rows.length} recursos de ${escapeHtml(catName)} en ${escapeHtml(city)} (+${more} más) →</a></div>` : ""}
     </section>`;
   }).join("\n");
 
@@ -2615,7 +3957,8 @@ for (const city of topSpanishCities) {
     heroEyebrow: `${city}, Carolina del Norte · ${cityRows.length} Recursos Verificados`,
     heroH1Html: `Ayuda gratuita en <span class="lede-accent">${escapeHtml(city)}, NC.</span>`,
     heroSub: `Teléfonos, direcciones y horarios verificados para despensas de comida (${foodCount}), renta y refugio (${housingCount}), clínicas (${healthCount}) y apoyo familiar en ${city}.`,
-    navLinksHtml: `<a class="nav-link" href="/es">Inicio Español</a>
+    navLinksHtml: `<a class="nav-link" href="/start">Comenzar</a>
+      <a class="nav-link" href="/es">Inicio Español</a>
       <a class="nav-link" href="/ayuda/sin-seguro-social">Sin Seguro Social</a>
       <a class="nav-link" href="/city/${slug}">English</a>`,
     bodyHtml: `
@@ -2626,10 +3969,11 @@ for (const city of topSpanishCities) {
     <div class="seo-filter-top">
       <div class="seo-search-wrap">
         ${ICONS.search}
-        <input id="seoSearch" type="search" autocomplete="off" placeholder="Buscar en ${cityRows.length} recursos de ${escapeHtml(city)}, NC…" aria-label="Filtrar recursos en ${escapeHtml(city)}" />
+        <input id="seoSearchInput" type="search" autocomplete="off" data-place-type="city" data-place-name="${escapeHtml(city)}" data-total-count="${cityRows.length}" placeholder="Buscar en ${cityRows.length} recursos de ${escapeHtml(city)}, NC…" aria-label="Filtrar recursos en ${escapeHtml(city)}" />
       </div>
       <div class="seo-bar-actions">
-        <a class="tool-btn tool-btn-primary" href="/?lang=es&amp;city=${encodeURIComponent(city)}">Buscador interactivo →</a>
+        <button type="button" id="seoNoSsnToggle" class="seo-nossn-toggle" aria-pressed="false">Sin Seguro Social</button>
+        <a class="tool-btn tool-btn-primary" href="/?lang=es&amp;city=${encodeURIComponent(city)}" rel="nofollow">Buscador interactivo →</a>
         <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Imprimir lista</span></button>
       </div>
     </div>
@@ -2642,7 +3986,7 @@ for (const city of topSpanishCities) {
   <div class="seo-listings">${sectionsHtml}</div>
   <div id="seoEmptyState" class="empty is-hidden">
     <p><strong>No hay programas que coincidan con esa búsqueda en ${escapeHtml(city)}.</strong></p>
-    <p>Prueba el <a href="/?lang=es&amp;city=${encodeURIComponent(city)}">directorio interactivo</a> o llama al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+    <p>Prueba el <a href="/?lang=es&amp;city=${encodeURIComponent(city)}" rel="nofollow">directorio interactivo</a> o llama al <a href="tel:211"><strong>2-1-1</strong></a>.</p>
   </div>
   ${renderFaqSection(faqs, `Ayuda Comunitaria en ${city}, NC — Preguntas Frecuentes`)}
   <section class="seo-directory-block">
@@ -2657,7 +4001,7 @@ for (const city of topSpanishCities) {
   fs.writeFileSync(path.join(ROOT, "ciudad", `${slug}.html`), html, "utf8");
 }
 
-// ---------- 6G. Generate NC Action Guides Hub (/guides) & 5 Guide Pages (/guides/<slug>) ----------
+// ---------- 6G. Generate NC Action Guides Hub (/guides), 10 EN Guide Pages (/guides/<slug>) & 4 ES Guide Pages (/ayuda/<slug>) ----------
 {
   const hubCanonical = `${SITE}/guides`;
   registerUrl(hubCanonical, "0.9", "weekly");
@@ -2674,10 +4018,19 @@ for (const city of topSpanishCities) {
     </a>`;
   }).join("\n      ");
 
+  const specialHubCardsHtml = SPECIAL_HUBS.map((h) => `<a class="scenario-card" href="/help/${h.slug}" data-tone="${escapeHtml(h.tone || "blue")}">
+      <span class="scenario-icon">${ICONS[h.icon] || ICONS.other}</span>
+      <span class="scenario-copy">
+        <strong>${escapeHtml(h.shortTitle)}</strong>
+        <span>${escapeHtml(h.seoDesc)}</span>
+      </span>
+      <span class="scenario-arrow">${ICONS.arrow}</span>
+    </a>`).join("\n      ");
+
   const hubHtml = pageShell({
     pageType: "guides_hub",
-    title: "North Carolina Help Guides — SNAP, LIEAP, Rent & Clinics",
-    description: "Plain-language step-by-step guides to applying for NC SNAP food stamps, LIEAP & CIP utility bill help, emergency rent & eviction defense, free medical/dental care, and homeless shelters.",
+    title: "North Carolina Help Guides & Directories — SNAP, DSS, WIC & Rent",
+    description: "10 plain-language North Carolina step-by-step guides (SNAP, LIEAP/CIP, eviction, furniture, NEMT rides, daycare, counseling) plus DSS, WIC, VITA & dental hubs.",
     canonical: hubCanonical,
     jsonLd: {
       "@context": "https://schema.org",
@@ -2687,8 +4040,8 @@ for (const city of topSpanishCities) {
           "@type": "CollectionPage",
           "@id": `${hubCanonical}#webpage`,
           url: hubCanonical,
-          name: "North Carolina Help Guides — SNAP, LIEAP, Rent & Clinics",
-          description: "Plain-language step-by-step guides to applying for NC SNAP food stamps, LIEAP & CIP utility bill help, emergency rent & eviction defense, free medical/dental care, and homeless shelters.",
+          name: "North Carolina Help Guides & Directories — SNAP, DSS, WIC & Rent",
+          description: "10 plain-language North Carolina step-by-step guides plus dedicated statewide directories for DSS, WIC, VITA tax prep, and free dental clinics.",
           dateModified: generatedAt,
           inLanguage: "en-US",
           isAccessibleForFree: true,
@@ -2701,38 +4054,59 @@ for (const city of topSpanishCities) {
         ]),
       ],
     },
-    heroEyebrow: "Step-by-Step North Carolina Action Guides",
+    heroEyebrow: `Step-by-Step North Carolina Action Guides · ${NC_GUIDES.length} Guides + ${SPECIAL_HUBS.length} Specialized Hubs`,
     heroH1Html: `How to apply for <span class="lede-accent">NC emergency help.</span>`,
     heroSub: "Plain-language checklists, official portals, documents to bring, and direct local links for North Carolina's biggest assistance programs.",
     bodyHtml: `
   <div class="seo-filter-bar">
     <nav class="seo-crumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a><span aria-hidden="true">/</span><span>Action Guides</span>
+      <a href="/">Home</a><span aria-hidden="true">/</span><span>Action Guides &amp; Directories</span>
     </nav>
-    <p class="seo-count-line">Every guide pairs official North Carolina programs with verified local agencies across all 100 counties.</p>
+    <p class="seo-count-line">Every guide pairs official North Carolina programs with verified local agencies across all 100 counties — or try our <a href="/start"><strong>2-tap Start Here Crisis Helper →</strong></a></p>
   </div>
+
   <section class="home-discovery">
-    <div class="scenarios-grid">${guideCardsHtml}</div>
+    <div class="scenarios-block">
+      <div class="section-head">
+        <span class="section-kicker">Step-by-Step Action Guides</span>
+        <h2>All ${NC_GUIDES.length} North Carolina Help Guides</h2>
+        <p>Checklists, phone numbers, eligibility rules, and what to bring before you call or apply.</p>
+      </div>
+      <div class="scenarios-grid">${guideCardsHtml}</div>
+    </div>
+
+    <div class="scenarios-block">
+      <div class="section-head">
+        <span class="section-kicker">Specialized NC Directories</span>
+        <h2>Direct Statewide Office &amp; Clinic Finders</h2>
+        <p>Dedicated directories for NC County DSS offices, WIC clinics, free IRS VITA tax sites, and low-cost dental care.</p>
+      </div>
+      <div class="scenarios-grid">${specialHubCardsHtml}</div>
+    </div>
   </section>
+
   <section class="seo-directory-block">
-    <h2>More Quick Hubs</h2>
+    <h2>Guías Paso a Paso en Español &amp; Quick Hubs</h2>
     <div class="seo-link-grid">
+      <a class="seo-pill-link" href="/start">Start Here Crisis Triage <span>2-Tap</span></a>
       <a class="seo-pill-link" href="/help/no-ssn-required">No-SSN Assistance in NC <span>${noSsnRows.length.toLocaleString()}</span></a>
       <a class="seo-pill-link" href="/statewide">Statewide NC Programs <span>${statewideRows.length}</span></a>
       <a class="seo-pill-link" href="/counties">All 100 NC Counties <span>100</span></a>
       <a class="seo-pill-link" href="/es">Guía en Español <span>ES</span></a>
+      ${ES_GUIDES.map((eg) => `<a class="seo-pill-link" href="/ayuda/${eg.slug}">${escapeHtml(eg.title)} <span>ES</span></a>`).join("\n      ")}
     </div>
   </section>
 `,
   });
   fs.writeFileSync(path.join(ROOT, "guides", "index.html"), hubHtml, "utf8");
 
+  // 10 English Guides (/guides/<slug>.html)
   for (const g of NC_GUIDES) {
     const canonical = `${SITE}/guides/${g.slug}`;
     registerUrl(canonical, "0.88", "weekly");
     const cat = CAT_BY_BUCKET[g.bucket];
-    const trueSw = statewideRows.filter((r) => r.county === "Statewide" && (r.bucket || "Other") === g.bucket);
-    const swCatRows = (trueSw.length ? trueSw : statewideRows.filter((r) => (r.bucket || "Other") === g.bucket)).slice(0, 8);
+    const pairedEsGuide = ES_GUIDE_BY_EN_SLUG.get(g.slug) || (g.esSlug ? ES_GUIDES.find((e) => e.slug === g.esSlug) : null);
+    const { rows: guideRows, labelType } = getGuideListings(g);
 
     const stepsHtml = g.steps
       .map((s, idx) => `<div class="guide-step"><span class="guide-step-num">${idx + 1}</span><div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.body)}</p></div></div>`)
@@ -2749,6 +4123,15 @@ for (const city of topSpanishCities) {
       .map((o) => `<a class="seo-pill-link" href="/guides/${o.slug}">${escapeHtml(o.title)}</a>`)
       .join("\n      ");
 
+    const relatedSpecialHub = g.relatedHubSlug && SPECIAL_HUB_BY_SLUG.get(g.relatedHubSlug);
+    const relatedCatHub = g.relatedHubSlug && !relatedSpecialHub ? CAT_BY_SLUG[g.relatedHubSlug] : null;
+    const listingsHeading =
+      labelType === "statewide"
+        ? `Verified Statewide NC Programs (${guideRows.length})`
+        : labelType === "mixed"
+        ? `Verified Statewide & Featured NC Programs (${guideRows.length})`
+        : `Verified NC Agencies & Programs (${guideRows.length})`;
+
     const guideHtml = pageShell({
       ogType: "article",
       pageType: "guide",
@@ -2756,6 +4139,13 @@ for (const city of topSpanishCities) {
       title: g.title.length <= 57 ? `${g.title} | NC Resources` : g.title,
       description: g.description,
       canonical,
+      hreflangs: pairedEsGuide
+        ? [
+            { lang: "en-US", href: canonical },
+            { lang: "es-US", href: `${SITE}/ayuda/${pairedEsGuide.slug}` },
+            { lang: "x-default", href: canonical },
+          ]
+        : [],
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
@@ -2777,16 +4167,18 @@ for (const city of topSpanishCities) {
             { name: "Action Guides", url: hubCanonical },
             { name: g.title, url: canonical },
           ]),
+          ...(guideRows.length ? [buildItemListSchema(g.title, guideRows.length, guideRows)] : []),
           faqSchema(g.faqs),
         ],
       },
       heroEyebrow: g.eyebrow,
-      heroH1Html: g.h1,
+      heroH1Html: safeH1Html(g.h1),
       heroSub: g.intro,
-      navLinksHtml: `<a class="nav-link" href="/guides">All Guides</a>
-      <a class="nav-link" href="/counties">All 100 Counties</a>
-      <a class="nav-link" href="/help/no-ssn-required">No-SSN Help</a>
-      <a class="nav-link" href="/">Interactive Search</a>`,
+      navLinksHtml: `<a class="nav-link" href="/start">Start Here</a>
+      <a class="nav-link" href="/guides">All Guides</a>
+      <a class="nav-link" href="/counties">Counties</a>
+      ${pairedEsGuide ? `<a class="nav-link" href="/ayuda/${pairedEsGuide.slug}">Español</a>` : `<a class="nav-link" href="/es">Español</a>`}
+      <a class="nav-link" href="/">Search Directory</a>`,
       bodyHtml: `
   <div class="seo-filter-bar">
     <nav class="seo-crumbs" aria-label="Breadcrumb">
@@ -2795,7 +4187,9 @@ for (const city of topSpanishCities) {
       <span>${escapeHtml(g.title)}</span>
     </nav>
     <div class="seo-bar-actions">
-      ${cat ? `<a class="tool-btn tool-btn-primary" href="/help/${cat.slug}">Browse all NC ${escapeHtml(cat.shortTitle)} listings →</a>` : ""}
+      ${relatedSpecialHub ? `<a class="tool-btn tool-btn-primary" href="/help/${relatedSpecialHub.slug}">${escapeHtml(relatedSpecialHub.shortTitle)} →</a>` : ""}
+      ${cat && (!relatedSpecialHub || cat.slug !== relatedSpecialHub.slug) ? `<a class="tool-btn${relatedSpecialHub ? "" : " tool-btn-primary"}" href="/help/${cat.slug}">Browse all NC ${escapeHtml(cat.shortTitle)} listings →</a>` : ""}
+      ${relatedCatHub && (!cat || relatedCatHub.slug !== cat.slug) ? `<a class="tool-btn" href="/help/${relatedCatHub.slug}">Browse ${escapeHtml(relatedCatHub.shortTitle)} →</a>` : ""}
       <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Print guide</span></button>
     </div>
   </div>
@@ -2811,24 +4205,25 @@ for (const city of topSpanishCities) {
     <div class="guide-steps">
       ${stepsHtml}
     </div>
+    ${renderQuickTableHtml(g.quickTable)}
     <h2>What to Have Ready When You Call or Apply</h2>
     <ul>
       ${bringHtml}
     </ul>
   </article>
 
-  ${swCatRows.length ? `<div class="seo-listings">
+  ${guideRows.length ? `<div class="seo-listings">
     <section class="seo-cat-section">
       <div class="seo-cat-head">
-        <h2>Verified Statewide NC Programs (${swCatRows.length})</h2>
-        <a href="/statewide">View all ${statewideRows.length} statewide programs →</a>
+        <h2>${escapeHtml(listingsHeading)}</h2>
+        <a href="${relatedSpecialHub ? `/help/${relatedSpecialHub.slug}` : (cat ? `/help/${cat.slug}` : "/statewide")}">View full directory →</a>
       </div>
-      <div class="results">${swCatRows.map((r) => renderCard(r)).join("\n")}</div>
+      <div class="results">${guideRows.map((r) => renderCard(r)).join("\n")}</div>
     </section>
   </div>` : ""}
 
   ${topLocalCityLinks ? `<section class="seo-directory-block">
-    <h2>Local ${escapeHtml(cat.shortTitle)} Pages by NC City</h2>
+    <h2>Local ${escapeHtml(cat.localTitle || cat.shortTitle)} Pages by NC City</h2>
     <div class="seo-link-grid">
       ${topLocalCityLinks}
     </div>
@@ -2847,18 +4242,240 @@ for (const city of topSpanishCities) {
 
     fs.writeFileSync(path.join(ROOT, "guides", `${g.slug}.html`), guideHtml, "utf8");
   }
+
+  // 4 Spanish Action Guides (/ayuda/<slug>.html)
+  for (const eg of ES_GUIDES) {
+    const canonical = `${SITE}/ayuda/${eg.slug}`;
+    registerUrl(canonical, "0.86", "weekly");
+    const enGuide = GUIDE_BY_SLUG.get(eg.enSlug);
+    const enCanonical = enGuide ? `${SITE}/guides/${enGuide.slug}` : null;
+    const { rows: guideRows } = getGuideListings(enGuide || eg);
+
+    const stepsHtml = eg.steps
+      .map((s, idx) => `<div class="guide-step"><span class="guide-step-num">${idx + 1}</span><div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.body)}</p></div></div>`)
+      .join("\n        ");
+
+    const bringHtml = eg.bringList.map((item) => `<li>${escapeHtml(item)}</li>`).join("\n        ");
+    const otherEsGuidesHtml = ES_GUIDES.filter((o) => o.slug !== eg.slug)
+      .map((o) => `<a class="seo-pill-link" href="/ayuda/${o.slug}">${escapeHtml(o.title)}</a>`)
+      .join("\n      ");
+
+    const esGuideHtml = pageShell({
+      lang: "es",
+      ogType: "article",
+      pageType: "spanish_guide",
+      categoryAttr: eg.bucket,
+      title: eg.title.length <= 57 ? `${eg.title} | NC Resources` : eg.title,
+      description: eg.description,
+      canonical,
+      hreflangs: enCanonical
+        ? [
+            { lang: "en-US", href: enCanonical },
+            { lang: "es-US", href: canonical },
+            { lang: "x-default", href: enCanonical },
+          ]
+        : [],
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          ...orgGraphBase(),
+          {
+            "@type": "Article",
+            "@id": `${canonical}#article`,
+            headline: eg.title,
+            description: eg.description,
+            datePublished: generatedAt,
+            dateModified: generatedAt,
+            inLanguage: "es-US",
+            author: { "@id": `${SITE}/#organization` },
+            publisher: { "@id": `${SITE}/#organization` },
+            mainEntityOfPage: canonical,
+          },
+          breadcrumbSchema([
+            { name: "NC Resources", url: `${SITE}/` },
+            { name: "Español", url: `${SITE}/es` },
+            { name: eg.title, url: canonical },
+          ]),
+          ...(guideRows.length ? [buildItemListSchema(eg.title, guideRows.length, guideRows)] : []),
+          faqSchema(eg.faqs),
+        ],
+      },
+      heroEyebrow: eg.eyebrow,
+      heroH1Html: safeH1Html(eg.h1),
+      heroSub: eg.intro,
+      navLinksHtml: `<a class="nav-link" href="/start">Comenzar</a>
+      <a class="nav-link" href="/es">Inicio Español</a>
+      <a class="nav-link" href="/ayuda/sin-seguro-social">Sin Seguro Social</a>
+      ${enCanonical ? `<a class="nav-link" href="/guides/${enGuide.slug}">English</a>` : `<a class="nav-link" href="/guides">English</a>`}`,
+      bodyHtml: `
+  <div class="seo-filter-bar">
+    <nav class="seo-crumbs" aria-label="Breadcrumb">
+      <a href="/es">Español</a><span aria-hidden="true">/</span>
+      ${eg.esCatSlug ? `<a href="/ayuda/${eg.esCatSlug}">Directorio</a><span aria-hidden="true">/</span>` : ""}
+      <span>${escapeHtml(eg.title)}</span>
+    </nav>
+    <div class="seo-bar-actions">
+      ${eg.esCatSlug ? `<a class="tool-btn tool-btn-primary" href="/ayuda/${eg.esCatSlug}">Ver todos los programas verificados →</a>` : ""}
+      <a class="tool-btn" href="/ayuda/sin-seguro-social">Sin Seguro Social</a>
+      <button type="button" id="seoPrintBtn" class="tool-btn">${ICONS.print}<span>Imprimir guía</span></button>
+    </div>
+  </div>
+
+  <div class="print-header" aria-hidden="true">
+    <h2>NC Resources — ${escapeHtml(eg.title)}</h2>
+    <p>nc-resources.org/ayuda/${eg.slug} · Referencias 24/7: 2-1-1 · Crisis: 988 (opción 2)</p>
+  </div>
+
+  <article class="guide-article">
+    <div class="guide-callout"><strong>Acción Rápida:</strong> ${escapeHtml(eg.callout)}</div>
+    <h2>Lista de Pasos a Seguir</h2>
+    <div class="guide-steps">
+      ${stepsHtml}
+    </div>
+    ${renderQuickTableHtml(eg.quickTable)}
+    <h2>Qué Tener Listo al Llamar o Solicitar</h2>
+    <ul>
+      ${bringHtml}
+    </ul>
+  </article>
+
+  ${guideRows.length ? `<div class="seo-listings">
+    <section class="seo-cat-section">
+      <div class="seo-cat-head">
+        <h2>Programas Verificados en Carolina del Norte (${guideRows.length})</h2>
+        <a href="${eg.esCatSlug ? `/ayuda/${eg.esCatSlug}` : "/es"}">Ver directorio completo →</a>
+      </div>
+      <div class="results">${guideRows.map((r) => renderCard(r, "es")).join("\n")}</div>
+    </section>
+  </div>` : ""}
+
+  ${renderFaqSection(eg.faqs, "Preguntas Frecuentes")}
+
+  <section class="seo-directory-block">
+    <h2>Más Guías y Directorios en Español</h2>
+    <div class="seo-link-grid">
+      ${otherEsGuidesHtml}
+      <a class="seo-pill-link" href="/ayuda/servicios-sociales-dss">Oficinas de DSS en NC</a>
+      <a class="seo-pill-link" href="/ayuda/oficinas-wic">Oficinas de WIC en NC</a>
+      <a class="seo-pill-link" href="/ayuda/sin-seguro-social">Ayuda Sin Seguro Social</a>
+      <a class="seo-pill-link" href="/es">Inicio en Español</a>
+    </div>
+  </section>
+`,
+    });
+
+    fs.writeFileSync(path.join(ROOT, "ayuda", `${eg.slug}.html`), esGuideHtml, "utf8");
+  }
 }
 
-// ---------- 7. Rebuild index.html with full SEO, pre-rendered grids, crawl directory & strict CSP GA4 ----------
+// ---------- 6H. Generate /start Crisis Triage & "What Do I Qualify For?" Page (start.html) ----------
+{
+  const canonical = `${SITE}/start`;
+  const pageTitle = "Start Here: Find Free NC Help in 2 Taps | NC Resources";
+  const pageDesc = "Not sure what NC help you qualify for? Enter your ZIP or county & urgent need for a free printable plan: SNAP, CIP/LIEAP, WIC, rent, shelter & clinics.";
+
+  const startJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...orgGraphBase(),
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: pageTitle,
+        description: pageDesc,
+        dateModified: generatedAt,
+        inLanguage: ["en-US", "es-US"],
+        isAccessibleForFree: true,
+        isPartOf: { "@id": `${SITE}/#website` },
+        about: { "@id": `${SITE}/#organization` },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${canonical}#app`,
+        name: "NC Resources Start Here Crisis Triage Helper",
+        url: canonical,
+        applicationCategory: "PublicService",
+        operatingSystem: "Any",
+        inLanguage: ["en-US", "es-US"],
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@id": `${SITE}/#organization` },
+      },
+      breadcrumbSchema([
+        { name: "NC Resources", url: `${SITE}/` },
+        { name: "Start Here", url: canonical },
+      ]),
+    ],
+  };
+
+  const startBodyHtml = `
+  <div id="triageApp" aria-label="Personalized NC help finder">
+    <div class="triage-shell">
+      <div class="triage-empty">
+        <p><strong>Loading your 2-tap North Carolina action plan helper…</strong></p>
+        <p>Enter your NC ZIP code or county and pick what you need today — food, rent, power shutoff, shelter, medical/dental, childcare, or crisis support — with optional No-SSN, WIC, Senior 60+, and Veteran matching.</p>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript-fallback">
+      <p><strong>JavaScript is off — use our direct step-by-step NC guides and county directories below.</strong></p>
+      <p>For 24/7 live referrals across all 100 NC counties dial <a href="tel:211">2-1-1</a>. For mental health crisis call or text <a href="tel:988">988</a>. For emergencies dial <a href="tel:911">911</a>.</p>
+      <ul>
+        <li><a href="/guides/nc-snap-food-stamps-epass">NC Food Stamps (SNAP), WIC &amp; Emergency Food Guide</a></li>
+        <li><a href="/guides/nc-utility-bill-help-lieap-cip">NC Electric, Gas &amp; Water Bill Help (LIEAP &amp; CIP)</a></li>
+        <li><a href="/guides/nc-eviction-and-rent-help">NC Emergency Rent Help &amp; Eviction Defense</a></li>
+        <li><a href="/guides/nc-emergency-shelter-and-housing">Emergency Homeless Shelters Tonight in NC</a></li>
+        <li><a href="/help/nc-dss-social-services">All 100 NC County DSS &amp; Social Services Offices</a></li>
+        <li><a href="/help/no-ssn-required">No-SSN Assistance in NC</a> · <a href="/es">Directorio en Español</a></li>
+      </ul>
+    </div>
+  </noscript>
+
+  <section class="seo-directory-block">
+    <h2>How This Free North Carolina Triage Helper Works</h2>
+    <p>Choose your NC ZIP code or county and 1–3 urgent needs. We match you with official statewide benefits you may qualify for today — including <strong>7-day Expedited SNAP</strong>, <strong>CIP &amp; LIEAP utility shutoff grants</strong>, <strong>WIC</strong>, <strong>NC Medicaid</strong>, <strong>NC MedAssist free prescriptions</strong>, <strong>McKinney-Vento school support</strong>, and <strong>NC4VETS</strong> — paired with verified local agencies in your county. Everything stays private on your device and prints onto a clean handout.</p>
+    <div class="seo-link-grid">
+      ${SPECIAL_HUBS.map((h) => `<a class="seo-pill-link" href="/help/${h.slug}">${escapeHtml(h.shortTitle)}</a>`).join("\n      ")}
+      <a class="seo-pill-link" href="/help/no-ssn-required">No-SSN Assistance <span>${noSsnRows.length.toLocaleString()}</span></a>
+      <a class="seo-pill-link" href="/counties">All 100 NC Counties <span>100</span></a>
+      <a class="seo-pill-link" href="/statewide">Statewide NC Programs <span>${statewideRows.length}</span></a>
+      <a class="seo-pill-link" href="/es">Ayuda en Español <span>ES</span></a>
+    </div>
+  </section>
+
+  ${renderGuidesStripHtml({ includeSpecialHubs: false })}
+`;
+
+  const startHtml = pageShell({
+    pageType: "triage",
+    title: pageTitle,
+    description: pageDesc,
+    canonical,
+    jsonLd: startJsonLd,
+    heroEyebrow: "Free · Private · English & Español · All 100 NC Counties",
+    heroH1Html: `Not sure where to start? <span class="lede-accent">Get your NC help plan in 2 taps.</span>`,
+    heroSub: "Pick your NC ZIP code or county and what you need today. See which statewide programs you likely qualify for plus verified local offices you can call right now.",
+    bodyHtml: startBodyHtml,
+    includeSeoScript: false,
+    extraScriptsHtml: `<script src="/triage.js?v=${TRIAGE_JS_VER}" defer></script>`,
+  });
+
+  fs.writeFileSync(path.join(ROOT, "start.html"), startHtml, "utf8");
+}
+
+// ---------- 7. Rebuild index.html with full SEO, pre-rendered grids, Start Here banner, special hubs & strict CSP GA4 ----------
 {
   const canonical = `${SITE}/`;
   const pageTitle = "NC Resources — Free Food, Rent, Utility & Clinic Help in NC";
-  const pageDesc = `Free directory of ${totalListings.toLocaleString()} verified food pantries, emergency rent & utility bill help, shelters, mental health crisis lines, childcare, WIC, dental & medical clinics across all 100 North Carolina counties.`;
+  const pageDesc = `Free directory of ${totalListings.toLocaleString()} verified NC food pantries, rent & utility help, shelters, DSS, WIC & free clinics across all 100 counties.`;
 
   const homeFaqs = [
     {
       q: "How do I find free food, rent, or utility help near me in North Carolina?",
-      a: "Select your city or county above and choose what you need (Food & Meals, Rent / Housing, Utilities, Shelter, Healthcare, or Family Support), or browse your county page directly. Every listing shows verified phone numbers, addresses, hours, and eligibility."
+      a: "Select your city or county above and choose what you need (Food & Meals, Rent / Housing, Utilities, Shelter, Healthcare, or Family Support), try our 2-tap Start Here helper, or browse your county page directly. Every listing shows verified phone numbers, addresses, hours, and eligibility."
     },
     {
       q: "Is NC Resources completely free and private?",
@@ -2906,31 +4523,29 @@ for (const city of topSpanishCities) {
       </a>`;
   }).join("\n        ");
 
-  const preRenderedCategories = CATEGORIES.map((c) => {
-    const count = (rowsByBucket.get(c.bucket) || []).length;
-    return `<a class="cat-card" href="/help/${c.slug}" data-bucket="${escapeHtml(c.bucket)}" data-tone="${c.tone}">
-          <span class="cat-icon">${ICONS[c.icon] || ICONS.other}</span>
-          <span class="cat-body">
-            <span class="cat-top">
-              <span class="cat-title">${escapeHtml(c.shortTitle)}</span>
-              <span class="cat-count">${count.toLocaleString()}</span>
-            </span>
-            <span class="cat-desc">${escapeHtml(c.desc)}</span>
-          </span>
-        </a>`;
-  }).join("\n        ");
+  const footDirCatsHtml = [
+    ...CATEGORIES.map((c) => `<li><a href="/help/${c.slug}">${escapeHtml(c.shortTitle)}</a></li>`),
+    ...SPECIAL_HUBS.map((h) => `<li><a href="/help/${h.slug}">${escapeHtml(h.shortTitle)}</a></li>`),
+    `<li><a href="/help/no-ssn-required">No-SSN Assistance</a></li>`,
+  ].join("\n          ");
 
-  const homeTopCitiesHtml = topCities.slice(0, 20)
-    .map((c) => `<a class="seo-pill-link" href="/city/${slugify(c)}-nc">${escapeHtml(c)}, NC <span>${(rowsByCity.get(c) || []).length}</span></a>`)
-    .join("\n          ");
+  const footDirCountiesHtml = [
+    ...POPULAR_COUNTIES.slice(0, 24).map((c) => `<li><a href="/county/${slugify(c)}-county-nc">${escapeHtml(c)}</a></li>`),
+    `<li class="foot-dir-more"><a href="/counties">All 100 NC Counties →</a></li>`,
+  ].join("\n          ");
 
-  const homeTopCountiesHtml = POPULAR_COUNTIES.slice(0, 24)
-    .map((c) => `<a class="seo-pill-link" href="/county/${slugify(c)}-county-nc">${escapeHtml(c)} County <span>${(rowsByCounty.get(c) || []).length}</span></a>`)
-    .join("\n          ");
+  const footDirCitiesHtml = [
+    ...topCities.slice(0, 20).map((c) => `<li><a href="/city/${slugify(c)}-nc">${escapeHtml(c)}</a></li>`),
+    `<li class="foot-dir-more"><a href="/statewide">All ${statewideRows.length} Statewide Programs →</a></li>`,
+  ].join("\n          ");
 
-  const homeCatsLinksHtml = CATEGORIES
-    .map((c) => `<a class="seo-pill-link" href="/help/${c.slug}">${escapeHtml(c.shortTitle)} <span>${(rowsByBucket.get(c.bucket) || []).length.toLocaleString()}</span></a>`)
-    .join("\n          ");
+  const footDirGuidesHtml = [
+    `<li><a href="/start">Start Here (2-Tap Triage)</a></li>`,
+    ...NC_GUIDES.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.title)}</a></li>`),
+    `<li><a href="/guides">All Guides &amp; Directories →</a></li>`,
+    `<li><a href="/es">Guía en Español →</a></li>`,
+    `<li><a href="/ayuda/sin-seguro-social">Ayuda Sin Seguro Social (ES)</a></li>`,
+  ].join("\n          ");
 
   const indexHtml = `<!DOCTYPE html>
 <html lang="en" data-page-type="home">
@@ -2943,7 +4558,7 @@ for (const city of topSpanishCities) {
 <meta name="robots" content="index, follow" />
 <meta name="google-site-verification" content="${GSC_VERIFY}" />
 <meta property="og:title" content="${escapeHtml(pageTitle)}" />
-<meta property="og:description" content="Find free food, shelter, rent &amp; utility help, crisis support, childcare, diapers, transportation, and healthcare across all 100 North Carolina counties." />
+<meta property="og:description" content="${escapeHtml(pageDesc)}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="${SITE}/" />
 <meta property="og:site_name" content="NC Resources" />
@@ -3013,8 +4628,9 @@ ${safeJsonLd(homeJsonLd)}
         <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
       </div>
-      <a class="nav-link" href="/counties">Counties</a>
+      <a class="nav-link" href="/start">Start Here</a>
       <a class="nav-link" href="/guides">Guides</a>
+      <a class="nav-link" href="/counties">Counties</a>
       <a class="nav-link" href="/about" data-i18n="navAbout">About</a>
     </nav>
   </div>
@@ -3134,6 +4750,15 @@ ${safeJsonLd(homeJsonLd)}
   </section>
 
   <section class="home-discovery" id="homeDiscovery" aria-label="Explore help">
+    <aside class="start-banner" aria-label="2-Tap Start Here Helper">
+      <div class="start-banner-copy">
+        <span class="start-banner-kicker">2-Tap Personalized Action Plan</span>
+        <strong>Not sure what NC help you qualify for?</strong>
+        <p>Pick your ZIP code or county and 1–3 urgent needs for a free printable plan — Expedited SNAP, CIP/LIEAP, WIC, Medicaid, rent, shelter &amp; local offices (English &amp; Español).</p>
+      </div>
+      <a class="start-banner-cta" href="/start">Start Here →</a>
+    </aside>
+
     <div class="scenarios-block">
       <div class="section-head">
         <span class="section-kicker" data-i18n="scenariosKicker">Start here</span>
@@ -3142,17 +4767,6 @@ ${safeJsonLd(homeJsonLd)}
       </div>
       <div class="scenarios-grid" id="scenariosGrid">
         ${preRenderedScenarios}
-      </div>
-    </div>
-
-    <div class="categories-block">
-      <div class="section-head">
-        <span class="section-kicker" data-i18n="browseKicker">Full directory</span>
-        <h2 data-i18n="browseHeading">Browse all ${totalBuckets} help categories</h2>
-        <p data-i18n="browseSub">Tap any category to explore local offices, pantries, clinics, and statewide programs.</p>
-      </div>
-      <div class="category-grid" id="categoryGrid">
-        ${preRenderedCategories}
       </div>
     </div>
 
@@ -3186,40 +4800,6 @@ ${safeJsonLd(homeJsonLd)}
     </div>
 
     <div class="home-seo-directory">
-      <section class="seo-directory-block">
-        <h2>Browse North Carolina Help by County</h2>
-        <p>Direct local guides for every NC county — or view the <a href="/counties">complete A–Z index of all 100 North Carolina counties</a> and <a href="/statewide">all ${statewideRows.length} statewide NC programs</a>.</p>
-        <div class="seo-link-grid">
-          ${homeTopCountiesHtml}
-        </div>
-      </section>
-
-      <section class="seo-directory-block">
-        <h2>Browse Help in Major NC Cities</h2>
-        <p>Fast local directories for North Carolina's largest cities and regional hubs:</p>
-        <div class="seo-link-grid">
-          ${homeTopCitiesHtml}
-        </div>
-      </section>
-
-      <section class="seo-directory-block">
-        <h2>NC Resource Guides by Category</h2>
-        <p>Dedicated statewide &amp; county-by-county guides for every type of assistance (<a href="/es">Ver guía en Español →</a>):</p>
-        <div class="seo-link-grid">
-          ${homeCatsLinksHtml}
-        </div>
-      </section>
-
-      <section class="seo-directory-block">
-        <h2>NC Action Guides &amp; No-SSN Assistance</h2>
-        <p>Step-by-step checklists for North Carolina's largest emergency assistance programs, plus programs that do not require a Social Security number:</p>
-        <div class="seo-link-grid">
-          <a class="seo-pill-link" href="/help/no-ssn-required">No-SSN Assistance in NC <span>${noSsnRows.length.toLocaleString()}</span></a>
-          <a class="seo-pill-link" href="/ayuda/sin-seguro-social">Ayuda Sin Seguro Social (ES) <span>ES</span></a>
-          ${NC_GUIDES.map((g) => `<a class="seo-pill-link" href="/guides/${g.slug}">${escapeHtml(g.title)}</a>`).join("\n          ")}
-        </div>
-      </section>
-
       ${renderFaqSection(homeFaqs, "Frequently Asked Questions")}
     </div>
   </section>
@@ -3261,9 +4841,36 @@ ${safeJsonLd(homeJsonLd)}
       <p><strong data-i18n="footFreeStrong">This is a free public service.</strong> <span data-i18n="footDisclaimer">Information was gathered from each agency's own website, NC DHHS county directories, and public referral networks. Agency hours, phone numbers, and funding change frequently.</span> <strong data-i18n="footCallFirst">Please call before going.</strong></p>
     </div>
 
+    <nav class="foot-directory" aria-label="Browse NC resources directory">
+      <div class="foot-dir-col">
+        <h3>Help Categories</h3>
+        <ul class="foot-dir-list">
+          ${footDirCatsHtml}
+        </ul>
+      </div>
+      <div class="foot-dir-col">
+        <h3>Top NC Counties</h3>
+        <ul class="foot-dir-list foot-dir-list-2col">
+          ${footDirCountiesHtml}
+        </ul>
+      </div>
+      <div class="foot-dir-col">
+        <h3>Major NC Cities</h3>
+        <ul class="foot-dir-list foot-dir-list-2col">
+          ${footDirCitiesHtml}
+        </ul>
+      </div>
+      <div class="foot-dir-col">
+        <h3>Action Guides &amp; Español</h3>
+        <ul class="foot-dir-list">
+          ${footDirGuidesHtml}
+        </ul>
+      </div>
+    </nav>
+
     <div class="foot-bottom">
       <p class="credit"><span data-i18n="footBuilt">Built with</span> <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span><span data-i18n="footBy">by Diana K @</span> <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
-      <p class="meta"><span data-i18n="footUpdated">Updated</span> <span id="data-date" aria-live="polite">${escapeHtml(formatVerifiedDate(generatedAt))}</span> · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/guides">Action Guides</a> · <a href="/help/no-ssn-required">No-SSN Help</a> · <a href="/es">Español</a> · <a href="/about" data-i18n="footAbout">About this directory &amp; hotlines</a></p>
+      <p class="meta"><span data-i18n="footUpdated">Updated</span> <span id="data-date" aria-live="polite">${escapeHtml(formatVerifiedDate(generatedAt))}</span> · <a href="/start">Start Here</a> · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/guides">Action Guides</a> · <a href="/help/nc-dss-social-services">NC DSS</a> · <a href="/help/no-ssn-required">No-SSN Help</a> · <a href="/es">Español</a> · <a href="/about" data-i18n="footAbout">About this directory &amp; hotlines</a></p>
     </div>
   </div>
 </footer>
@@ -3292,51 +4899,69 @@ fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemapXml, "utf8");
 // ---------- 9. Generate llms.txt ----------
 const llmsTxt = `# NC Resources (nc-resources.org)
 
-> Free, independent, ad-free public service directory of ${totalListings.toLocaleString()} verified community assistance programs across all 100 North Carolina counties (${totalCities} cities & towns, ${totalBuckets} help categories, English & Spanish).
+> Free, independent, ad-free public service directory of ${totalListings.toLocaleString()} verified community assistance programs across all 100 North Carolina counties (${totalCities} cities & towns, ${totalBuckets} help categories, English & Spanish, 100 printable 1-page county QR flyers).
 
 ## 24/7 Urgent North Carolina Hotlines
 - Life-Threatening Emergency: 911
 - 24/7 Community Referrals (Food, Rent, Shelter, Utilities): 2-1-1 (NC 211)
 - Mental Health & Crisis Lifeline: 988 (Veterans press 1, Español press 2)
 - National Domestic Violence Hotline (24/7): 1-800-799-7233
+- NC EBT Customer Service (24/7 SNAP Balance & Lost Card): 1-888-622-7328
 - NC Veterans Support (NC4VETS): 1-844-624-8387
 - NC Peer Warmline (24/7): 1-855-733-7762
+- Legal Aid of North Carolina: 1-866-219-5262
+- NC MedAssist Free Prescriptions: 1-866-331-1348
 
-## Main Directory & Hub Pages
+## Main Directory, Triage Helper & Hub Pages
 - [Interactive Directory (English)](${SITE}/): Search and filter ${totalListings.toLocaleString()} listings by city, county, category, keyword, or SSN requirement.
+- [Start Here — 2-Tap Crisis Triage Helper](${SITE}/start): Enter your NC ZIP or county and urgent need for a personalized, printable action plan (English & Spanish).
 - [Directorio en Español](${SITE}/es): Recursos gratuitos en los 100 condados de Carolina del Norte.
-- [All 100 North Carolina Counties](${SITE}/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, and clinics.
-- [Statewide North Carolina Programs](${SITE}/statewide): ${statewideRows.length} statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, and NC MedAssist.
+- [All 100 North Carolina Counties](${SITE}/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, clinics, and printable 1-page QR flyers.
+- [NC Government & Emergency Financial Assistance (Statewide)](${SITE}/statewide): ${statewideRows.length} statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, NCCARE360, and NC MedAssist.
 - [No-SSN Assistance in North Carolina](${SITE}/help/no-ssn-required): ${noSsnRows.length.toLocaleString()} verified listings with no Social Security number requirement (also in Spanish at ${SITE}/ayuda/sin-seguro-social).
-- [Step-by-Step NC Action Guides](${SITE}/guides): Plain-language checklists for LIEAP/CIP utility shutoff help, SNAP/WIC, eviction & rent aid, free medical/dental clinics, and emergency shelter.
-- [About & 24/7 NC Hotlines](${SITE}/about): Data sources, verification standards, and emergency hotlines.
+- [Step-by-Step NC Action Guides & Directories](${SITE}/guides): ${NC_GUIDES.length} plain-language checklists plus ${SPECIAL_HUBS.length} specialized directory hubs.
+- [About, Partner Kit & 24/7 NC Hotlines](${SITE}/about): Data sources, verification standards, partner flyers, and emergency hotlines.
 
-## Step-by-Step North Carolina Action Guides
+## Specialized North Carolina Directory Hubs
+${SPECIAL_HUBS.map((h) => `- [${h.shortTitle}](${SITE}/help/${h.slug}): ${h.seoDesc}${h.es ? ` (Español: ${SITE}/ayuda/${h.es.slug})` : ""}`).join("\n")}
+
+## Step-by-Step North Carolina Action Guides (${NC_GUIDES.length} English)
 ${NC_GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}): ${g.description}`).join("\n")}
 
-## Spanish Hubs (Español)
+## Guías Paso a Paso en Español (${ES_GUIDES.length} Spanish Guides)
+${ES_GUIDES.map((g) => `- [${g.title}](${SITE}/ayuda/${g.slug}): ${g.description}`).join("\n")}
+
+## Spanish Hubs & Top ${topSpanishCities.length} Spanish City Pages (Español)
 - [Directorio Principal en Español](${SITE}/es)
 - [Ayuda Sin Seguro Social en NC](${SITE}/ayuda/sin-seguro-social)
+${SPECIAL_HUBS.filter((h) => h.es).map((h) => `- [${h.es.shortTitle}](${SITE}/ayuda/${h.es.slug})`).join("\n")}
 ${CATEGORIES.filter((c) => ES_CAT_META[c.slug]).map((c) => `- [${ES_CAT_META[c.slug].esH1}](${SITE}/ayuda/${ES_CAT_META[c.slug].esSlug})`).join("\n")}
+- Top ${topSpanishCities.length} Spanish City Directories: ${topSpanishCities.map((c) => `${SITE}/ciudad/${slugify(c)}-nc`).join(", ")}
 
-## Help Categories
-${CATEGORIES.map((c) => `- [${c.title}](${SITE}/help/${c.slug}): ${(rowsByBucket.get(c.bucket) || []).length.toLocaleString()} verified listings`).join("\n")}
+## Help Categories (${CATEGORIES.length})
+${CATEGORIES.map((c) => `- [${c.seoH1 || c.title}](${SITE}/help/${c.slug}): ${(rowsByBucket.get(c.bucket) || []).length.toLocaleString()} verified listings`).join("\n")}
+
+## 100 Printable 1-Page County Quick-Reference Flyers (With Scannable QR Code)
+- Every one of North Carolina's 100 counties has a Letter-size printable 1-page handout at \`${SITE}/flyer/<county>-county-nc\` featuring 24/7 hotlines, local DSS, WIC/Health Dept, top food pantries, rent/utility aid, shelters, clinics, county transit, and a scannable QR code.
+${POPULAR_COUNTIES.slice(0, 12).map((c) => `- [${c} County 1-Page Printable Flyer](${SITE}/flyer/${slugify(c)}-county-nc)`).join("\n")}
 
 ## Major County Pages (All 100 Available at ${SITE}/county/<county>-county-nc)
 ${POPULAR_COUNTIES.slice(0, 20).map((c) => `- [${c} County, NC](${SITE}/county/${slugify(c)}-county-nc): ${(rowsByCounty.get(c) || []).length} verified listings`).join("\n")}
 
-## Major City Pages
+## Major City Pages (${topCities.length} Cities)
 ${topCities.slice(0, 20).map((c) => `- [${c}, NC](${SITE}/city/${slugify(c)}-nc): ${(rowsByCity.get(c) || []).length} verified listings`).join("\n")}
 `;
 fs.writeFileSync(path.join(ROOT, "llms.txt"), llmsTxt, "utf8");
 
 console.log(`Generated SEO site successfully!`);
 console.log(`- Categories: ${CATEGORIES.length} (+ No-SSN hub)`);
-console.log(`- Counties: ${allCounties.length}`);
+console.log(`- Specialized Hubs: ${SPECIAL_HUBS.length} EN + ${specialHubEsCount} ES`);
+console.log(`- Counties: ${allCounties.length} (+ ${allCounties.length} 1-page printable QR flyers)`);
 console.log(`- Top Cities: ${topCities.length}`);
 console.log(`- City x Category pages: ${cityCatCount}`);
 console.log(`- County x Category pages: ${countyCatCount}`);
 console.log(`- Spanish Category pages: ${CATEGORIES.length} (+ Sin-SSN hub)`);
 console.log(`- Spanish City pages: ${topSpanishCities.length}`);
-console.log(`- Action Guides: ${NC_GUIDES.length} (+ hub)`);
+console.log(`- Action Guides: ${NC_GUIDES.length} EN (+ hub) + ${ES_GUIDES.length} ES`);
+console.log(`- Start Here Triage: /start`);
 console.log(`- Total Sitemap URLs: ${sitemapUrls.length}`);

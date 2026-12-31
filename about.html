@@ -8,7 +8,7 @@
 <meta name="description" content="About NC Resources — a free community directory of 10,276 verified programs across all 100 North Carolina counties for food, housing, utility help, crisis support, childcare, and healthcare." />
 <meta name="robots" content="index, follow" />
 <meta property="og:title" content="About NC Resources — Free Community Help &amp; 24/7 NC Hotlines" />
-<meta property="og:description" content="Free public directory covering all 100 North Carolina counties — verified phone numbers, addresses, hours, and 24/7 NC hotlines (2-1-1, 988, domestic violence, veterans)." />
+<meta property="og:description" content="Free public directory covering all 100 North Carolina counties — verified phone numbers, addresses, hours, printable county flyers, and 24/7 NC hotlines (2-1-1, 988, domestic violence, veterans)." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nc-resources.org/about" />
 <meta property="og:site_name" content="NC Resources" />
@@ -25,7 +25,7 @@
 <title>About &amp; 24/7 NC Hotlines — NC Resources</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
 <link rel="manifest" href="/manifest.webmanifest" />
-<link rel="stylesheet" href="/styles.css?v=10" />
+<link rel="stylesheet" href="/styles.css?v=12" />
 <script src="/analytics.js?v=2" defer></script>
 <script type="application/ld+json">
 {
@@ -58,7 +58,7 @@
     },
     {
       "@type": "AboutPage",
-      "dateModified": "2026-12-19",
+      "dateModified": "2026-12-31",
       "@id": "https://nc-resources.org/about#webpage",
       "url": "https://nc-resources.org/about",
       "name": "About & 24/7 NC Hotlines — NC Resources",
@@ -115,9 +115,12 @@
       </span>
     </a>
     <nav class="hero-nav" aria-label="Primary">
+      <a class="nav-link" href="/start">Start Here</a>
+      <a class="nav-link" href="/guides">Guides</a>
       <a class="nav-link" href="/counties">All 100 Counties</a>
       <a class="nav-link" href="/statewide">Statewide NC</a>
-      <a class="nav-link" href="/">← Find help</a>
+      <a class="nav-link" href="/es">Español</a>
+      <a class="nav-link" href="/">Interactive Search</a>
     </nav>
   </div>
   <div class="hero-copy">
@@ -177,6 +180,32 @@
       <strong>Important:</strong> Information on this site was gathered from each agency's own website, official NC DHHS county directories, food-bank partner networks, and public referral directories. Agency hours, phone numbers, and funding change frequently. <strong>Please call before you go.</strong>
     </div>
 
+    <h2 id="partners">For Social Workers, Libraries, Schools &amp; Churches</h2>
+    <p>Every tool on NC Resources is free to print, post in lobbies, attach to discharge packets, or link from your community website — no permission or attribution required.</p>
+    <ul>
+      <li><strong>Free 1-page printable County QR Flyers</strong> — Visit <a href="/counties">All 100 NC Counties</a> and open any county's dedicated 1-page printable flyer (for example, the <a href="/flyer/wake-county-nc">Wake County 1-page QR flyer</a>) with local DSS, food, shelter, utility, and clinic numbers plus a scannable QR code for waiting rooms, food pantries, libraries, and school front desks.</li>
+      <li><strong>Guided Crisis Triage Helper (<a href="/start">/start</a>)</strong> — Walk a client or family through their ZIP code, 1–3 urgent needs, and optional qualifiers (No SSN, child under 5, school-age kids, senior 60+, veteran) to generate a personalized 1-page printable action plan in English or Spanish.</li>
+      <li><strong>Shareable Saved Shortlists</strong> — Bookmark agencies from any county, city, or search page, then print a clean handout or copy a formatted SMS-ready shortlist in one tap.</li>
+    </ul>
+
+    <div class="prose-callout">
+      <p><strong>Link to NC Resources from your website or resource guide:</strong></p>
+      <pre><code id="partnerEmbedCode">&lt;a href="https://nc-resources.org"&gt;NC Resources — Free North Carolina Community Help Directory&lt;/a&gt;</code></pre>
+      <div class="seo-inline-links">
+        <button type="button" class="tool-btn" data-copy-target="partnerEmbedCode">Copy HTML link snippet</button>
+        <a class="tool-btn tool-btn-primary" href="/start">Open Crisis Triage Helper →</a>
+        <a class="tool-btn" href="/counties">Browse all 100 County QR Flyers</a>
+      </div>
+    </div>
+
+    <h2 id="suggest">Report Outdated Info or Suggest a Resource</h2>
+    <p>Community hours, phone numbers, and emergency funding change fast. If you notice a disconnected phone number, changed pantry hours, a closed program, or a wrong address on any listing:</p>
+    <ul>
+      <li><strong>Flag it right on the agency card</strong> — Tap <strong>"Report outdated info"</strong> at the bottom of any listing card anywhere on NC Resources, then choose the specific issue (<em>Phone wrong</em>, <em>Hours changed</em>, <em>Closed / out of funds</em>, or <em>Wrong address</em>). Your report is logged anonymously so we can prioritize re-verifying that agency in our next data refresh.</li>
+      <li><strong>Keep public records accurate at the source</strong> — For agencies and nonprofits, keeping your hours and eligibility up to date on your own website and with <a href="https://nc211.org/" target="_blank" rel="noopener">NC 2-1-1</a> ensures your program is accurately reflected across NC Resources and statewide referral networks.</li>
+      <li><strong>Need help right now because a listing is closed or out of funds?</strong> Dial <a href="tel:211"><strong>2-1-1</strong></a> (24/7, free, English &amp; Español) for live referrals to currently open agencies in your county, or try our <a href="/start">Start Here Crisis Helper</a> to see backup programs.</li>
+    </ul>
+
     <h2>Where the data comes from</h2>
     <ul>
       <li><strong>Each agency's own website &amp; official portals</strong> — we cross-check agency sites, official NC DHHS county Department of Social Services (DSS) and public health directories, and regional food bank hubs to confirm hours, phones, addresses, and eligibility.</li>
@@ -186,11 +215,12 @@
 
     <h2>Helpful tools built in</h2>
     <ul>
+      <li><strong>Start Here Crisis Triage (<a href="/start">/start</a>)</strong> — answer 3 quick steps to match statewide programs (Expedited SNAP, CIP/LIEAP, WIC, NC Medicaid, MedAssist, VITA, McKinney-Vento, NC4VETS) with verified local agencies in your county.</li>
       <li><strong>Save a custom shortlist</strong> — tap the bookmark icon on any listings to build a personal shortlist on your device, then print or copy the entire shortlist to text to a client or family member.</li>
       <li><strong>Share in 1 tap</strong> — every card has a Share button that formats the agency's name, address, phone, and hours cleanly for SMS or messaging apps.</li>
       <li><strong>Print-ready handouts</strong> — tap "Print list" from any filtered view or saved shortlist to print a clean handout with no page clutter.</li>
-      <li><strong>Social Security card / SSN indicator</strong> — programs that ask for a Social Security card or number are highlighted in red with a checkmark in "Who can apply", and you can filter them in or out from the results bar.</li>
-      <li><strong>English &amp; Español</strong> — switch the interface between English and Spanish at any time from the top navigation bar.</li>
+      <li><strong>Social Security card / SSN indicator</strong> — programs that ask for a Social Security card or number are highlighted in red with a checkmark in "Who can apply", and you can filter them in or out from the results bar or browse our <a href="/help/no-ssn-required">No-SSN Assistance hub</a>.</li>
+      <li><strong>English &amp; Español</strong> — switch the interface between English and Spanish at any time from the top navigation bar, or visit <a href="/es">NC Resources en Español</a>.</li>
     </ul>
 
     <h2>What this directory is NOT</h2>
@@ -206,7 +236,7 @@
 
     <h2>Terms of use</h2>
     <p>This directory is provided <strong>as-is</strong>, with no warranty of any kind. We work to keep entries current, but agency hours, phone numbers, addresses, and funding change all the time. <strong>Always call the agency before going.</strong></p>
-    <p>By using this site you agree that NC Resources, its maintainers, and contributors are not responsible for outcomes resulting from information presented here. If you spot an outdated listing, please contact the agency directly so they can update their information at the source.</p>
+    <p>By using this site you agree that NC Resources, its maintainers, and contributors are not responsible for outcomes resulting from information presented here. If you spot an outdated listing, please flag it on the listing card and contact the agency directly so they can update their information at the source.</p>
 
     <div class="prose-back">
       <a href="/" class="cta">← Back to the directory</a>
@@ -214,14 +244,17 @@
   </section>
 </main>
 
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
 <footer class="foot">
   <div class="foot-inner">
     <div class="foot-bottom">
       <p class="credit">Built with <span aria-hidden="true">❤️</span><span class="visually-hidden"> love </span>by Diana K @ <a href="https://raleighwebsitecompany.com/" target="_blank" rel="noopener">Raleigh Website Company</a><svg class="credit-cross" viewBox="0 0 14 18" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M5.75 1h2.5v4.75H13v2.5H8.25V17h-2.5V8.25H1v-2.5h4.75V1z"/></svg></p>
-      <p class="meta">Free public service · Call before going · <a href="/">Back to directory</a></p>
+      <p class="meta">Free public service · Call before going · <a href="/">Interactive Search</a> · <a href="/start">Start Here</a> · <a href="/guides">Guides</a> · <a href="/counties">All 100 Counties</a> · <a href="/statewide">Statewide NC</a> · <a href="/help/no-ssn-required">No-SSN Help</a> · <a href="/es">Español</a></p>
     </div>
   </div>
 </footer>
 
+<script src="/seo-page.js?v=3" defer></script>
 </body>
 </html>

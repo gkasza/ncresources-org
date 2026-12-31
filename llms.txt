@@ -1,34 +1,57 @@
 # NC Resources (nc-resources.org)
 
-> Free, independent, ad-free public service directory of 10,276 verified community assistance programs across all 100 North Carolina counties (522 cities & towns, 14 help categories, English & Spanish).
+> Free, independent, ad-free public service directory of 10,276 verified community assistance programs across all 100 North Carolina counties (522 cities & towns, 14 help categories, English & Spanish, 100 printable 1-page county QR flyers).
 
 ## 24/7 Urgent North Carolina Hotlines
 - Life-Threatening Emergency: 911
 - 24/7 Community Referrals (Food, Rent, Shelter, Utilities): 2-1-1 (NC 211)
 - Mental Health & Crisis Lifeline: 988 (Veterans press 1, Español press 2)
 - National Domestic Violence Hotline (24/7): 1-800-799-7233
+- NC EBT Customer Service (24/7 SNAP Balance & Lost Card): 1-888-622-7328
 - NC Veterans Support (NC4VETS): 1-844-624-8387
 - NC Peer Warmline (24/7): 1-855-733-7762
+- Legal Aid of North Carolina: 1-866-219-5262
+- NC MedAssist Free Prescriptions: 1-866-331-1348
 
-## Main Directory & Hub Pages
+## Main Directory, Triage Helper & Hub Pages
 - [Interactive Directory (English)](https://nc-resources.org/): Search and filter 10,276 listings by city, county, category, keyword, or SSN requirement.
+- [Start Here — 2-Tap Crisis Triage Helper](https://nc-resources.org/start): Enter your NC ZIP or county and urgent need for a personalized, printable action plan (English & Spanish).
 - [Directorio en Español](https://nc-resources.org/es): Recursos gratuitos en los 100 condados de Carolina del Norte.
-- [All 100 North Carolina Counties](https://nc-resources.org/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, and clinics.
-- [Statewide North Carolina Programs](https://nc-resources.org/statewide): 142 statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, and NC MedAssist.
+- [All 100 North Carolina Counties](https://nc-resources.org/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, clinics, and printable 1-page QR flyers.
+- [NC Government & Emergency Financial Assistance (Statewide)](https://nc-resources.org/statewide): 142 statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, NCCARE360, and NC MedAssist.
 - [No-SSN Assistance in North Carolina](https://nc-resources.org/help/no-ssn-required): 9,754 verified listings with no Social Security number requirement (also in Spanish at https://nc-resources.org/ayuda/sin-seguro-social).
-- [Step-by-Step NC Action Guides](https://nc-resources.org/guides): Plain-language checklists for LIEAP/CIP utility shutoff help, SNAP/WIC, eviction & rent aid, free medical/dental clinics, and emergency shelter.
-- [About & 24/7 NC Hotlines](https://nc-resources.org/about): Data sources, verification standards, and emergency hotlines.
+- [Step-by-Step NC Action Guides & Directories](https://nc-resources.org/guides): 10 plain-language checklists plus 4 specialized directory hubs.
+- [About, Partner Kit & 24/7 NC Hotlines](https://nc-resources.org/about): Data sources, verification standards, partner flyers, and emergency hotlines.
 
-## Step-by-Step North Carolina Action Guides
-- [NC Electric, Gas & Water Bill Help: LIEAP & CIP Guide](https://nc-resources.org/guides/nc-utility-bill-help-lieap-cip): Step-by-step guide to North Carolina utility bill assistance: Crisis Intervention Program (CIP) for shutoff notices, LIEAP winter heating aid, Duke Energy help & local crisis ministries.
-- [NC Food Stamps (SNAP), WIC & Emergency Food Guide](https://nc-resources.org/guides/nc-snap-food-stamps-epass): Step-by-step guide to getting free groceries today in NC, applying for Food Stamps (SNAP / FNS) on NC ePASS, expedited 7-day emergency SNAP, WIC, and SUN Bucks.
-- [NC Emergency Rent Help, Eviction Defense & Section 8 Guide](https://nc-resources.org/guides/nc-eviction-and-rent-help): Where to find emergency rent payment help, free legal eviction defense (Legal Aid of NC), security deposit grants, and Section 8 housing authorities across North Carolina.
-- [Free Medical Clinics, Dental Care & NC Medicaid Guide](https://nc-resources.org/guides/nc-free-medical-dental-medicaid): How uninsured North Carolina residents get free doctor visits, NC Medicaid expansion coverage, free mail-order prescriptions (NC MedAssist), and low-cost dental care.
-- [How to Find an Emergency Homeless Shelter Tonight in NC](https://nc-resources.org/guides/nc-emergency-shelter-and-housing): Immediate steps to find an open emergency homeless shelter, family shelter, youth shelter, or confidential domestic violence shelter tonight across North Carolina.
+## Specialized North Carolina Directory Hubs
+- [NC County DSS & Social Services](https://nc-resources.org/help/nc-dss-social-services): Phone numbers, addresses & hours for all 100 NC County Department of Social Services (DSS) offices — apply for SNAP, Medicaid, LIEAP, Work First & childcare. (Español: https://nc-resources.org/ayuda/servicios-sociales-dss)
+- [NC WIC Offices & Formula](https://nc-resources.org/help/nc-wic-offices): Find your NC county WIC office phone number & address. Free groceries, infant formula & breastfeeding support for pregnant women & kids under 5 — no SSN needed. (Español: https://nc-resources.org/ayuda/oficinas-wic)
+- [Free Tax Prep (VITA & Senior)](https://nc-resources.org/help/free-tax-prep-vita): File your 2026 federal & NC taxes 100% free in 2027. Find verified IRS VITA sites, AARP Tax-Aide senior appointments & MyFreeTaxes online filing across NC.
+- [Free & Low-Cost Dental Clinics](https://nc-resources.org/help/free-dental-clinics): 221 verified free & sliding-scale dental clinics across 97 NC counties: safety-net clinics, FQHCs, UNC & ECU dental schools, NC MOM & Medicaid dental.
 
-## Spanish Hubs (Español)
+## Step-by-Step North Carolina Action Guides (10 English)
+- [NC Electric, Gas & Water Bill Help: LIEAP & CIP Guide](https://nc-resources.org/guides/nc-utility-bill-help-lieap-cip): Step-by-step NC utility bill help: Crisis Intervention Program (CIP) for shutoff notices, LIEAP winter heating aid, utility funds & crisis ministries.
+- [NC Food Stamps (SNAP), WIC & Emergency Food Guide](https://nc-resources.org/guides/nc-snap-food-stamps-epass): Get free groceries today in NC, apply for Food Stamps (SNAP / FNS) on NC ePASS, request 7-day expedited SNAP, find WIC offices & summer meals.
+- [NC Emergency Rent Help, Eviction Defense & Section 8 Guide](https://nc-resources.org/guides/nc-eviction-and-rent-help): Find emergency rent aid, security deposit grants, free eviction defense (Legal Aid of NC) & tips to get Section 8 or low-income housing faster in NC.
+- [Free Medical Clinics, Dental Care & NC Medicaid Guide](https://nc-resources.org/guides/nc-free-medical-dental-medicaid): Get free doctor visits, expanded NC Medicaid, NC MedAssist free prescriptions, low-cost dental clinics, Guilford Orange Card, HOP & MFP in NC.
+- [How to Find an Emergency Homeless Shelter Tonight in NC](https://nc-resources.org/guides/nc-emergency-shelter-and-housing): Find an open emergency homeless shelter, 24-hour intake line, men's or family shelter, or confidential domestic violence shelter tonight in NC.
+- [NC Emergency Financial Assistance & Cash Aid Guide](https://nc-resources.org/guides/nc-emergency-financial-assistance): Find real NC emergency financial aid: Work First cash aid & Benefit Diversion, Community Action Agencies, crisis ministries & how to avoid loan scams.
+- [How to Get Free Furniture, Kids' Beds & Mattresses in NC](https://nc-resources.org/guides/nc-free-furniture-and-beds): Find free beds for kids (Sleep in Heavenly Peace), NC furniture banks in Raleigh, Charlotte & Greensboro, referral vouchers & Habitat ReStores.
+- [NC Medicaid Free Medical Rides (NEMT) & Transit Guide](https://nc-resources.org/guides/nc-medicaid-medical-transportation-nemt): How to book free NC Medicaid medical rides (NEMT), county DSS transportation, rural county Dial-a-Ride transit & all NC Medicaid Managed Care plans.
+- [NC Daycare Vouchers, Childcare Subsidies & Free NC Pre-K](https://nc-resources.org/guides/nc-daycare-vouchers-childcare-subsidy): Apply for NC Subsidized Child Care Assistance (SCCA) vouchers at county DSS, Smart Start, free NC Pre-K, Head Start & CCR&R — plus WIC daycare FAQ.
+- [Free Counseling, 988 Crisis & Mental Health Help in NC](https://nc-resources.org/guides/nc-free-counseling-and-mental-health): Free 24/7 NC mental health help: 988 crisis line, NC Peer Warmline, Behavioral Health Urgent Care walk-ins, mobile crisis, sliding-scale therapy & NAMI.
+
+## Guías Paso a Paso en Español (4 Spanish Guides)
+- [Ayuda con Facturas de Luz, Gas y Agua en NC (LIEAP y CIP)](https://nc-resources.org/ayuda/guia-facturas-luz-gas-lieap-cip): Guía en español para evitar cortes de luz, gas o agua en NC: programas CIP y LIEAP en ePASS, ayudas de empresas eléctricas y ministerios locales.
+- [Ayuda de Renta, Desalojos y Propietarios en NC (Guía)](https://nc-resources.org/ayuda/guia-renta-vivienda-desalojo): Dónde pedir ayuda para pagar alquiler atrasado, depósitos, defensa legal gratis contra desalojos (Legal Aid NC) y ayuda para propietarios en NC.
+- [Ayuda Económica de Emergencia en NC — Guía en Español](https://nc-resources.org/ayuda/guia-ayuda-economica-emergencia): Programas reales de ayuda económica urgente en NC: Work First en el DSS, Agencias de Acción Comunitaria, impuestos gratis VITA y alerta contra estafas.
+- [Ayuda Gratis de Salud Mental, Consejería y 988 en NC](https://nc-resources.org/ayuda/guia-salud-mental-crisis): Apoyo emocional gratis en español en NC: línea 988 opción 2, NC Peer Warmline, clínicas de urgencia BHUC, crisis móvil y terapia económica sin SSN.
+
+## Spanish Hubs & Top 25 Spanish City Pages (Español)
 - [Directorio Principal en Español](https://nc-resources.org/es)
 - [Ayuda Sin Seguro Social en NC](https://nc-resources.org/ayuda/sin-seguro-social)
+- [Oficinas de DSS y Servicios Sociales](https://nc-resources.org/ayuda/servicios-sociales-dss)
+- [Oficinas de WIC en NC](https://nc-resources.org/ayuda/oficinas-wic)
 - [Despensas de Comida Gratis y Bancos de Alimentos en Carolina del Norte](https://nc-resources.org/ayuda/comida-y-despensas)
 - [Ayuda para Pagar la Renta y Vivienda en Carolina del Norte](https://nc-resources.org/ayuda/renta-y-vivienda)
 - [Refugios de Emergencia para Familias y Personas sin Hogar en NC](https://nc-resources.org/ayuda/refugios-de-emergencia)
@@ -43,22 +66,38 @@
 - [Muebles Gratis, Camas y Artículos del Hogar en Carolina del Norte](https://nc-resources.org/ayuda/muebles-y-hogar)
 - [Preparación Gratis de Impuestos (VITA) y Ayuda Financiera en NC](https://nc-resources.org/ayuda/impuestos-y-finanzas)
 - [Ayuda Comunitaria, Comidas de Verano y Alivio de Desastres en NC](https://nc-resources.org/ayuda/ayuda-comunitaria)
+- Top 25 Spanish City Directories: https://nc-resources.org/ciudad/asheville-nc, https://nc-resources.org/ciudad/charlotte-nc, https://nc-resources.org/ciudad/raleigh-nc, https://nc-resources.org/ciudad/winston-salem-nc, https://nc-resources.org/ciudad/durham-nc, https://nc-resources.org/ciudad/greenville-nc, https://nc-resources.org/ciudad/fayetteville-nc, https://nc-resources.org/ciudad/wilmington-nc, https://nc-resources.org/ciudad/elizabeth-city-nc, https://nc-resources.org/ciudad/greensboro-nc, https://nc-resources.org/ciudad/gastonia-nc, https://nc-resources.org/ciudad/hickory-nc, https://nc-resources.org/ciudad/new-bern-nc, https://nc-resources.org/ciudad/henderson-nc, https://nc-resources.org/ciudad/shelby-nc, https://nc-resources.org/ciudad/statesville-nc, https://nc-resources.org/ciudad/hendersonville-nc, https://nc-resources.org/ciudad/boone-nc, https://nc-resources.org/ciudad/rocky-mount-nc, https://nc-resources.org/ciudad/goldsboro-nc, https://nc-resources.org/ciudad/high-point-nc, https://nc-resources.org/ciudad/chapel-hill-nc, https://nc-resources.org/ciudad/wilson-nc, https://nc-resources.org/ciudad/jacksonville-nc, https://nc-resources.org/ciudad/concord-nc
 
-## Help Categories
-- [Free Food Pantries, Food Banks & Meals in North Carolina](https://nc-resources.org/help/food-and-meals): 2,943 verified listings
+## Help Categories (14)
+- [Free Food Pantries, Food Banks, Hot Meals & SNAP Offices in NC](https://nc-resources.org/help/food-and-meals): 2,943 verified listings
 - [Rent & Housing Assistance Programs in North Carolina](https://nc-resources.org/help/rent-and-housing): 881 verified listings
-- [Emergency Homeless Shelters in North Carolina](https://nc-resources.org/help/emergency-shelter): 495 verified listings
+- [24-Hour Homeless Shelters, Family & Men's Shelters in North Carolina](https://nc-resources.org/help/emergency-shelter): 495 verified listings
 - [Electric, Gas & Water Utility Bill Help in North Carolina](https://nc-resources.org/help/utilities): 602 verified listings
 - [Free Medical Clinics, Dental Care & Medicaid in North Carolina](https://nc-resources.org/help/healthcare-and-medicaid): 1,303 verified listings
 - [Free Mental Health, Crisis Support & Domestic Violence Help in NC](https://nc-resources.org/help/mental-health-and-crisis): 777 verified listings
 - [Childcare, WIC, SNAP & Family Support in North Carolina](https://nc-resources.org/help/childcare-and-family): 669 verified listings
-- [Free Diaper Banks, Formula & Baby Supplies in North Carolina](https://nc-resources.org/help/diapers-and-baby-supplies): 290 verified listings
-- [Free Clothing Closets, Winter Coats & School Clothes in NC](https://nc-resources.org/help/free-clothing): 368 verified listings
-- [Free & Low-Cost Medical & Community Transportation in NC](https://nc-resources.org/help/transportation): 254 verified listings
-- [Free Hygiene Supplies, Showers & Laundry in North Carolina](https://nc-resources.org/help/personal-care-and-hygiene): 252 verified listings
-- [Free Furniture, Beds & Household Goods in North Carolina](https://nc-resources.org/help/household-goods): 320 verified listings
+- [Free Diaper Banks, Emergency Baby Formula & Infant Supplies in NC](https://nc-resources.org/help/diapers-and-baby-supplies): 290 verified listings
+- [Free Clothes, Kids' Clothing Closets, Coats & Shoes in NC](https://nc-resources.org/help/free-clothing): 368 verified listings
+- [Free Medical Transportation (NEMT), DSS Rides & County Transit in NC](https://nc-resources.org/help/transportation): 254 verified listings
+- [Free Laundry Vouchers, Detergent, Hygiene & Senior Incontinence Supplies in NC](https://nc-resources.org/help/personal-care-and-hygiene): 252 verified listings
+- [Free Furniture, Beds, Mattresses & Household Vouchers in NC](https://nc-resources.org/help/household-goods): 320 verified listings
 - [Free Tax Prep (VITA) & Emergency Financial Help in North Carolina](https://nc-resources.org/help/tax-and-financial-help): 236 verified listings
 - [Community Aid, Summer Meals & Disaster Relief in North Carolina](https://nc-resources.org/help/community-aid): 886 verified listings
+
+## 100 Printable 1-Page County Quick-Reference Flyers (With Scannable QR Code)
+- Every one of North Carolina's 100 counties has a Letter-size printable 1-page handout at `https://nc-resources.org/flyer/<county>-county-nc` featuring 24/7 hotlines, local DSS, WIC/Health Dept, top food pantries, rent/utility aid, shelters, clinics, county transit, and a scannable QR code.
+- [Wake County 1-Page Printable Flyer](https://nc-resources.org/flyer/wake-county-nc)
+- [Mecklenburg County 1-Page Printable Flyer](https://nc-resources.org/flyer/mecklenburg-county-nc)
+- [Guilford County 1-Page Printable Flyer](https://nc-resources.org/flyer/guilford-county-nc)
+- [Forsyth County 1-Page Printable Flyer](https://nc-resources.org/flyer/forsyth-county-nc)
+- [Durham County 1-Page Printable Flyer](https://nc-resources.org/flyer/durham-county-nc)
+- [Cumberland County 1-Page Printable Flyer](https://nc-resources.org/flyer/cumberland-county-nc)
+- [Buncombe County 1-Page Printable Flyer](https://nc-resources.org/flyer/buncombe-county-nc)
+- [New Hanover County 1-Page Printable Flyer](https://nc-resources.org/flyer/new-hanover-county-nc)
+- [Gaston County 1-Page Printable Flyer](https://nc-resources.org/flyer/gaston-county-nc)
+- [Catawba County 1-Page Printable Flyer](https://nc-resources.org/flyer/catawba-county-nc)
+- [Orange County 1-Page Printable Flyer](https://nc-resources.org/flyer/orange-county-nc)
+- [Pitt County 1-Page Printable Flyer](https://nc-resources.org/flyer/pitt-county-nc)
 
 ## Major County Pages (All 100 Available at https://nc-resources.org/county/<county>-county-nc)
 - [Wake County, NC](https://nc-resources.org/county/wake-county-nc): 422 verified listings
@@ -82,7 +121,7 @@
 - [Rowan County, NC](https://nc-resources.org/county/rowan-county-nc): 92 verified listings
 - [Robeson County, NC](https://nc-resources.org/county/robeson-county-nc): 117 verified listings
 
-## Major City Pages
+## Major City Pages (71 Cities)
 - [Asheville, NC](https://nc-resources.org/city/asheville-nc): 349 verified listings
 - [Charlotte, NC](https://nc-resources.org/city/charlotte-nc): 343 verified listings
 - [Raleigh, NC](https://nc-resources.org/city/raleigh-nc): 340 verified listings
