@@ -1,33 +1,45 @@
 # NC Resources (nc-resources.org)
 
-> Free, independent, ad-free public service directory of 10,682 verified community assistance programs across all 100 North Carolina counties (525 cities & towns, 14 help categories, English & Spanish, 100 printable 1-page county QR flyers).
+> Free, independent, ad-free public service directory of 10,657 verified community assistance entries (7,962 unique no-SSN programs, 135 statewide NC programs) across all 100 North Carolina counties (524 cities & towns, 14 help categories, English & Spanish, 100 printable 1-page county QR flyers). Last updated 2026-12-31.
 
-## 24/7 Urgent North Carolina Hotlines
-- Life-Threatening Emergency: 911
-- 24/7 Community Referrals (Food, Rent, Shelter, Utilities): 2-1-1 (NC 211)
-- Mental Health & Crisis Lifeline: 988 (Veterans press 1, Español press 2)
-- National Domestic Violence Hotline (24/7): 1-800-799-7233
-- NC EBT Customer Service (24/7 SNAP Balance & Lost Card): 1-888-622-7328
-- NC Veterans Support (NC4VETS): 1-844-624-8387
-- NC Peer Warmline (24/7): 1-855-733-7762
-- Legal Aid of North Carolina: 1-866-219-5262
-- NC MedAssist Free Prescriptions: 1-866-331-1348
+## Answer-First Summary: North Carolina Public Benefits, Crisis Lines & Eligibility
+- **Immediate 24/7 Emergency & Crisis Lines**: Dial **911** for life-threatening emergencies; call or text **988** for free 24/7 Mental Health & Crisis Lifeline (Veterans press 1, Español press 2); dial **2-1-1** (NC 211) for free 24/7 confidential community referrals in English & Spanish; call **1-800-799-7233** for 24/7 National Domestic Violence Hotline; call **1-855-733-7762** for 24/7 NC Peer Warmline; call **1-844-624-8387** for NC4VETS veterans support; call **1-866-219-5262** for Legal Aid of North Carolina; call **1-866-331-1348** for NC MedAssist free mail-order prescriptions.
+- **SNAP (Food Stamps) & NC ePASS**: Apply online anytime at https://epass.nc.gov/ or in person at any of North Carolina's 100 County DSS offices (https://nc-resources.org/help/nc-dss-social-services). Eligible households in urgent need qualify for **7-day Expedited SNAP**. NC EBT Customer Service (24/7 balance & lost cards): **1-888-622-7328**.
+- **Utility Shutoff & Heating Help (CIP & LIEAP)**: North Carolina's **Crisis Intervention Program (CIP)** is open year-round (up to $600/fiscal year) for heating or cooling disconnect notices, and **LIEAP** provides winter heating payments (Dec–Mar). Apply at https://epass.nc.gov/ or county DSS; see https://nc-resources.org/guides/nc-utility-bill-help-lieap-cip.
+- **WIC (Women, Infants & Children)**: Free healthy groceries, infant formula, and breastfeeding support for pregnant women, postpartum mothers, and children under 5 across all 100 NC counties — **no SSN required**, and NC Medicaid/SNAP/Work First households auto-qualify by income. Find your county clinic at https://nc-resources.org/help/nc-wic-offices.
+- **NC Medicaid & Free Clinics**: NC Medicaid covers eligible adults ages 19–64 up to 138% FPL, includes adult dental care, and includes free Non-Emergency Medical Transportation (**NEMT**, book 2–3 business days ahead — https://nc-resources.org/guides/nc-medicaid-medical-transportation-nemt). NC Medicaid Contact Center: **1-888-245-0179**. Uninsured residents can also visit FQHCs, NCAFCC free clinics, and 198 verified free/low-cost dental clinics across 100 counties (https://nc-resources.org/help/free-dental-clinics).
+- **Free Tax Preparation (VITA & AARP Tax-Aide)**: 125 verified IRS VITA and AARP Foundation Tax-Aide locations across 92 NC counties prepare federal & NC returns 100% free (many accept ITIN & offer Spanish support), alongside MyFreeTaxes.com and GetYourRefund.org (https://nc-resources.org/help/free-tax-prep-vita).
+- **No-SSN & Immigrant-Friendly Eligibility**: 7,962 verified NC programs do not require a Social Security number — including most local food pantries, WIC offices, FQHCs, diaper banks, clothing closets, and emergency shelters (https://nc-resources.org/help/no-ssn-required · Español: https://nc-resources.org/ayuda/sin-seguro-social). Non-applicant parents without an SSN may apply for SNAP, NC Medicaid, or childcare subsidies strictly for eligible U.S.-citizen children.
+
+## URL Structure & Sitemap
+- Full XML Sitemap (770 canonical URLs): https://nc-resources.org/sitemap.xml
+- Interactive Search Directory: `https://nc-resources.org/`
+- 2-Tap Crisis Triage Helper (EN/ES): `https://nc-resources.org/start`
+- Spanish Directory Hub: `https://nc-resources.org/es`
+- All 100 NC Counties Index & QR Flyers: `https://nc-resources.org/counties`
+- County Directory Pages (100 counties): `https://nc-resources.org/county/<county>-county-nc`
+- 1-Page Printable County QR Flyers (100 counties): `https://nc-resources.org/flyer/<county>-county-nc`
+- City Directory Pages (75 cities): `https://nc-resources.org/city/<city>-nc` (Spanish top 22: `https://nc-resources.org/ciudad/<city>-nc`)
+- Local City x Category Pages (181 pages): `https://nc-resources.org/local/<city>-nc-<category>`
+- Local County x Category Pages (235 pages): `https://nc-resources.org/local/<county>-county-nc-<category>`
+- Category & Specialized Hubs: `https://nc-resources.org/help/<category>` (Spanish: `https://nc-resources.org/ayuda/<es-category>`)
+- Step-by-Step Action Guides: `https://nc-resources.org/guides/<slug>` (Spanish guides: `https://nc-resources.org/ayuda/<es-slug>`)
 
 ## Main Directory, Triage Helper & Hub Pages
-- [Interactive Directory (English)](https://nc-resources.org/): Search and filter 10,682 listings by city, county, category, keyword, or SSN requirement.
+- [Interactive Directory (English)](https://nc-resources.org/): Search and filter 10,657 listings by city, county, category, keyword, or SSN requirement.
 - [Start Here — 2-Tap Crisis Triage Helper](https://nc-resources.org/start): Enter your NC ZIP or county and urgent need for a personalized, printable action plan (English & Spanish).
 - [Directorio en Español](https://nc-resources.org/es): Recursos gratuitos en los 100 condados de Carolina del Norte.
 - [All 100 North Carolina Counties](https://nc-resources.org/counties): A–Z county directory with local food pantries, DSS offices, rent/utility aid, shelters, clinics, and printable 1-page QR flyers.
-- [NC Government & Emergency Financial Assistance (Statewide)](https://nc-resources.org/statewide): 169 statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, NCCARE360, and NC MedAssist.
-- [No-SSN Assistance in North Carolina](https://nc-resources.org/help/no-ssn-required): 10,060 verified listings with no Social Security number requirement (also in Spanish at https://nc-resources.org/ayuda/sin-seguro-social).
+- [NC Government & Emergency Financial Assistance (Statewide)](https://nc-resources.org/statewide): 135 statewide assistance programs including NC ePASS (SNAP, Medicaid, LIEAP, CIP), NCWorks, NCCARE360, and NC MedAssist.
+- [No-SSN Assistance in North Carolina](https://nc-resources.org/help/no-ssn-required): 7,962 verified programs with no Social Security number requirement (also in Spanish at https://nc-resources.org/ayuda/sin-seguro-social).
 - [Step-by-Step NC Action Guides & Directories](https://nc-resources.org/guides): 10 plain-language checklists plus 4 specialized directory hubs.
 - [About, Partner Kit & 24/7 NC Hotlines](https://nc-resources.org/about): Data sources, verification standards, partner flyers, and emergency hotlines.
 
 ## Specialized North Carolina Directory Hubs
-- [NC County DSS & Social Services](https://nc-resources.org/help/nc-dss-social-services): Phone numbers, addresses & hours for all 100 NC County Department of Social Services (DSS) offices — apply for SNAP, Medicaid, LIEAP, Work First & childcare. (Español: https://nc-resources.org/ayuda/servicios-sociales-dss)
-- [NC WIC Offices & Formula](https://nc-resources.org/help/nc-wic-offices): Find your NC county WIC office phone number & address. Free groceries, infant formula & breastfeeding support for pregnant women & kids under 5 — no SSN needed. (Español: https://nc-resources.org/ayuda/oficinas-wic)
-- [Free Tax Prep (VITA & Senior)](https://nc-resources.org/help/free-tax-prep-vita): File your 2026 federal & NC taxes 100% free in 2027. Find verified IRS VITA sites, AARP Tax-Aide senior appointments & MyFreeTaxes online filing across NC.
-- [Free & Low-Cost Dental Clinics](https://nc-resources.org/help/free-dental-clinics): 221 verified free & sliding-scale dental clinics across 97 NC counties: safety-net clinics, FQHCs, UNC & ECU dental schools, NC MOM & Medicaid dental.
+- [NC County DSS & Social Services](https://nc-resources.org/help/nc-dss-social-services): Phone numbers, addresses & hours for all 100 NC County DSS offices — apply for SNAP, Medicaid, LIEAP, CIP, Work First & childcare vouchers. (Español: https://nc-resources.org/ayuda/servicios-sociales-dss)
+- [NC WIC Offices & Formula](https://nc-resources.org/help/nc-wic-offices): Find your NC county WIC office phone & address across 100 counties. Free groceries, infant formula & breastfeeding help — no SSN needed. (Español: https://nc-resources.org/ayuda/oficinas-wic)
+- [Free Tax Prep (VITA & Senior)](https://nc-resources.org/help/free-tax-prep-vita): File 2026 federal & NC taxes 100% free in 2027. Browse 125 verified IRS VITA & AARP Tax-Aide sites across 92 counties + MyFreeTaxes.
+- [Free & Low-Cost Dental Clinics](https://nc-resources.org/help/free-dental-clinics): 198 free & sliding-scale dental clinics across 100 NC counties: safety-net clinics, FQHCs, UNC & ECU dental schools & Medicaid.
 
 ## Step-by-Step North Carolina Action Guides (10 English)
 - [NC Electric, Gas & Water Bill Help: LIEAP & CIP Guide](https://nc-resources.org/guides/nc-utility-bill-help-lieap-cip): Step-by-step NC utility bill help: Crisis Intervention Program (CIP) for shutoff notices, LIEAP winter heating aid, utility funds & crisis ministries.
@@ -47,7 +59,7 @@
 - [Ayuda Económica de Emergencia en NC — Guía en Español](https://nc-resources.org/ayuda/guia-ayuda-economica-emergencia): Programas reales de ayuda económica urgente en NC: Work First en el DSS, Agencias de Acción Comunitaria, impuestos gratis VITA y alerta contra estafas.
 - [Ayuda Gratis de Salud Mental, Consejería y 988 en NC](https://nc-resources.org/ayuda/guia-salud-mental-crisis): Apoyo emocional gratis en español en NC: línea 988 opción 2, NC Peer Warmline, clínicas de urgencia BHUC, crisis móvil y terapia económica sin SSN.
 
-## Spanish Hubs & Top 25 Spanish City Pages (Español)
+## Spanish Hubs & Top 22 Spanish City Pages (Español)
 - [Directorio Principal en Español](https://nc-resources.org/es)
 - [Ayuda Sin Seguro Social en NC](https://nc-resources.org/ayuda/sin-seguro-social)
 - [Oficinas de DSS y Servicios Sociales](https://nc-resources.org/ayuda/servicios-sociales-dss)
@@ -66,23 +78,23 @@
 - [Muebles Gratis, Camas y Artículos del Hogar en Carolina del Norte](https://nc-resources.org/ayuda/muebles-y-hogar)
 - [Preparación Gratis de Impuestos (VITA) y Ayuda Financiera en NC](https://nc-resources.org/ayuda/impuestos-y-finanzas)
 - [Ayuda Comunitaria, Comidas de Verano y Alivio de Desastres en NC](https://nc-resources.org/ayuda/ayuda-comunitaria)
-- Top 25 Spanish City Directories: https://nc-resources.org/ciudad/raleigh-nc, https://nc-resources.org/ciudad/charlotte-nc, https://nc-resources.org/ciudad/asheville-nc, https://nc-resources.org/ciudad/winston-salem-nc, https://nc-resources.org/ciudad/durham-nc, https://nc-resources.org/ciudad/greenville-nc, https://nc-resources.org/ciudad/fayetteville-nc, https://nc-resources.org/ciudad/greensboro-nc, https://nc-resources.org/ciudad/wilmington-nc, https://nc-resources.org/ciudad/elizabeth-city-nc, https://nc-resources.org/ciudad/gastonia-nc, https://nc-resources.org/ciudad/hickory-nc, https://nc-resources.org/ciudad/new-bern-nc, https://nc-resources.org/ciudad/henderson-nc, https://nc-resources.org/ciudad/shelby-nc, https://nc-resources.org/ciudad/hendersonville-nc, https://nc-resources.org/ciudad/statesville-nc, https://nc-resources.org/ciudad/rocky-mount-nc, https://nc-resources.org/ciudad/boone-nc, https://nc-resources.org/ciudad/goldsboro-nc, https://nc-resources.org/ciudad/high-point-nc, https://nc-resources.org/ciudad/chapel-hill-nc, https://nc-resources.org/ciudad/wilson-nc, https://nc-resources.org/ciudad/jacksonville-nc, https://nc-resources.org/ciudad/concord-nc
+- Top 22 Spanish City Directories: https://nc-resources.org/ciudad/charlotte-nc, https://nc-resources.org/ciudad/raleigh-nc, https://nc-resources.org/ciudad/asheville-nc, https://nc-resources.org/ciudad/winston-salem-nc, https://nc-resources.org/ciudad/durham-nc, https://nc-resources.org/ciudad/greensboro-nc, https://nc-resources.org/ciudad/fayetteville-nc, https://nc-resources.org/ciudad/wilmington-nc, https://nc-resources.org/ciudad/greenville-nc, https://nc-resources.org/ciudad/gastonia-nc, https://nc-resources.org/ciudad/hickory-nc, https://nc-resources.org/ciudad/hendersonville-nc, https://nc-resources.org/ciudad/high-point-nc, https://nc-resources.org/ciudad/burlington-nc, https://nc-resources.org/ciudad/wilson-nc, https://nc-resources.org/ciudad/shelby-nc, https://nc-resources.org/ciudad/goldsboro-nc, https://nc-resources.org/ciudad/rocky-mount-nc, https://nc-resources.org/ciudad/new-bern-nc, https://nc-resources.org/ciudad/jacksonville-nc, https://nc-resources.org/ciudad/chapel-hill-nc, https://nc-resources.org/ciudad/concord-nc
 
 ## Help Categories (14)
-- [Free Food Pantries, Food Banks, Hot Meals & SNAP Offices in NC](https://nc-resources.org/help/food-and-meals): 2,958 verified listings
-- [Rent & Housing Assistance Programs in North Carolina](https://nc-resources.org/help/rent-and-housing): 923 verified listings
-- [24-Hour Homeless Shelters, Family & Men's Shelters in North Carolina](https://nc-resources.org/help/emergency-shelter): 495 verified listings
-- [Electric, Gas & Water Utility Bill Help in North Carolina](https://nc-resources.org/help/utilities): 602 verified listings
-- [Free Medical Clinics, Dental Care & Medicaid in North Carolina](https://nc-resources.org/help/healthcare-and-medicaid): 1,345 verified listings
-- [Free Mental Health, Crisis Support & Domestic Violence Help in NC](https://nc-resources.org/help/mental-health-and-crisis): 830 verified listings
-- [Childcare, WIC, SNAP & Family Support in North Carolina](https://nc-resources.org/help/childcare-and-family): 685 verified listings
-- [Free Diaper Banks, Emergency Baby Formula & Infant Supplies in NC](https://nc-resources.org/help/diapers-and-baby-supplies): 306 verified listings
-- [Free Clothes, Kids' Clothing Closets, Coats & Shoes in NC](https://nc-resources.org/help/free-clothing): 375 verified listings
-- [Free Medical Transportation (NEMT), DSS Rides & County Transit in NC](https://nc-resources.org/help/transportation): 262 verified listings
-- [Free Laundry Vouchers, Detergent, Hygiene & Senior Incontinence Supplies in NC](https://nc-resources.org/help/personal-care-and-hygiene): 294 verified listings
-- [Free Furniture, Beds, Mattresses & Household Vouchers in NC](https://nc-resources.org/help/household-goods): 345 verified listings
-- [Free Tax Prep (VITA) & Emergency Financial Help in North Carolina](https://nc-resources.org/help/tax-and-financial-help): 322 verified listings
-- [Community Aid, Summer Meals & Disaster Relief in North Carolina](https://nc-resources.org/help/community-aid): 940 verified listings
+- [Free Food Pantries, Food Banks, Hot Meals & SNAP Offices in NC](https://nc-resources.org/help/food-and-meals): 2,645 verified programs
+- [Rent & Housing Assistance Programs in North Carolina](https://nc-resources.org/help/rent-and-housing): 637 verified programs
+- [24-Hour Homeless Shelters, Family & Men's Shelters in North Carolina](https://nc-resources.org/help/emergency-shelter): 375 verified programs
+- [Electric, Gas & Water Utility Bill Help in North Carolina](https://nc-resources.org/help/utilities): 353 verified programs
+- [Free Medical Clinics, Dental Care & Medicaid in North Carolina](https://nc-resources.org/help/healthcare-and-medicaid): 1,167 verified programs
+- [Free Mental Health, Crisis Support & Domestic Violence Help in NC](https://nc-resources.org/help/mental-health-and-crisis): 610 verified programs
+- [Childcare, WIC, SNAP & Family Support in North Carolina](https://nc-resources.org/help/childcare-and-family): 525 verified programs
+- [Free Diaper Banks, Emergency Baby Formula & Infant Supplies in NC](https://nc-resources.org/help/diapers-and-baby-supplies): 221 verified programs
+- [Free Clothes, Kids' Clothing Closets, Coats & Shoes in NC](https://nc-resources.org/help/free-clothing): 331 verified programs
+- [Free Medical Transportation (NEMT), DSS Rides & County Transit in NC](https://nc-resources.org/help/transportation): 208 verified programs
+- [Free Laundry Vouchers, Detergent, Hygiene & Senior Incontinence Supplies in NC](https://nc-resources.org/help/personal-care-and-hygiene): 215 verified programs
+- [Free Furniture, Beds, Mattresses & Household Vouchers in NC](https://nc-resources.org/help/household-goods): 286 verified programs
+- [Free Tax Prep (VITA) & Emergency Financial Help in North Carolina](https://nc-resources.org/help/tax-and-financial-help): 228 verified programs
+- [Community Aid, Summer Meals & Disaster Relief in North Carolina](https://nc-resources.org/help/community-aid): 666 verified programs
 
 ## 100 Printable 1-Page County Quick-Reference Flyers (With Scannable QR Code)
 - Every one of North Carolina's 100 counties has a Letter-size printable 1-page handout at `https://nc-resources.org/flyer/<county>-county-nc` featuring 24/7 hotlines, local DSS, WIC/Health Dept, top food pantries, rent/utility aid, shelters, clinics, county transit, and a scannable QR code.
@@ -100,45 +112,45 @@
 - [Pitt County 1-Page Printable Flyer](https://nc-resources.org/flyer/pitt-county-nc)
 
 ## Major County Pages (All 100 Available at https://nc-resources.org/county/<county>-county-nc)
-- [Wake County, NC](https://nc-resources.org/county/wake-county-nc): 442 verified listings
-- [Mecklenburg County, NC](https://nc-resources.org/county/mecklenburg-county-nc): 367 verified listings
-- [Guilford County, NC](https://nc-resources.org/county/guilford-county-nc): 304 verified listings
-- [Forsyth County, NC](https://nc-resources.org/county/forsyth-county-nc): 274 verified listings
-- [Durham County, NC](https://nc-resources.org/county/durham-county-nc): 239 verified listings
-- [Cumberland County, NC](https://nc-resources.org/county/cumberland-county-nc): 206 verified listings
-- [Buncombe County, NC](https://nc-resources.org/county/buncombe-county-nc): 386 verified listings
-- [New Hanover County, NC](https://nc-resources.org/county/new-hanover-county-nc): 173 verified listings
-- [Gaston County, NC](https://nc-resources.org/county/gaston-county-nc): 217 verified listings
-- [Catawba County, NC](https://nc-resources.org/county/catawba-county-nc): 213 verified listings
-- [Orange County, NC](https://nc-resources.org/county/orange-county-nc): 157 verified listings
-- [Pitt County, NC](https://nc-resources.org/county/pitt-county-nc): 156 verified listings
-- [Union County, NC](https://nc-resources.org/county/union-county-nc): 84 verified listings
-- [Cabarrus County, NC](https://nc-resources.org/county/cabarrus-county-nc): 128 verified listings
-- [Johnston County, NC](https://nc-resources.org/county/johnston-county-nc): 124 verified listings
-- [Iredell County, NC](https://nc-resources.org/county/iredell-county-nc): 130 verified listings
-- [Onslow County, NC](https://nc-resources.org/county/onslow-county-nc): 112 verified listings
-- [Alamance County, NC](https://nc-resources.org/county/alamance-county-nc): 128 verified listings
-- [Rowan County, NC](https://nc-resources.org/county/rowan-county-nc): 95 verified listings
-- [Robeson County, NC](https://nc-resources.org/county/robeson-county-nc): 122 verified listings
+- [Wake County, NC](https://nc-resources.org/county/wake-county-nc): 427 verified programs
+- [Mecklenburg County, NC](https://nc-resources.org/county/mecklenburg-county-nc): 354 verified programs
+- [Guilford County, NC](https://nc-resources.org/county/guilford-county-nc): 293 verified programs
+- [Forsyth County, NC](https://nc-resources.org/county/forsyth-county-nc): 261 verified programs
+- [Durham County, NC](https://nc-resources.org/county/durham-county-nc): 226 verified programs
+- [Cumberland County, NC](https://nc-resources.org/county/cumberland-county-nc): 198 verified programs
+- [Buncombe County, NC](https://nc-resources.org/county/buncombe-county-nc): 362 verified programs
+- [New Hanover County, NC](https://nc-resources.org/county/new-hanover-county-nc): 161 verified programs
+- [Gaston County, NC](https://nc-resources.org/county/gaston-county-nc): 209 verified programs
+- [Catawba County, NC](https://nc-resources.org/county/catawba-county-nc): 193 verified programs
+- [Orange County, NC](https://nc-resources.org/county/orange-county-nc): 147 verified programs
+- [Pitt County, NC](https://nc-resources.org/county/pitt-county-nc): 151 verified programs
+- [Union County, NC](https://nc-resources.org/county/union-county-nc): 81 verified programs
+- [Cabarrus County, NC](https://nc-resources.org/county/cabarrus-county-nc): 123 verified programs
+- [Johnston County, NC](https://nc-resources.org/county/johnston-county-nc): 123 verified programs
+- [Iredell County, NC](https://nc-resources.org/county/iredell-county-nc): 123 verified programs
+- [Onslow County, NC](https://nc-resources.org/county/onslow-county-nc): 110 verified programs
+- [Alamance County, NC](https://nc-resources.org/county/alamance-county-nc): 124 verified programs
+- [Rowan County, NC](https://nc-resources.org/county/rowan-county-nc): 90 verified programs
+- [Robeson County, NC](https://nc-resources.org/county/robeson-county-nc): 121 verified programs
 
 ## Major City Pages (75 Cities)
-- [Raleigh, NC](https://nc-resources.org/city/raleigh-nc): 370 verified listings
-- [Charlotte, NC](https://nc-resources.org/city/charlotte-nc): 365 verified listings
-- [Asheville, NC](https://nc-resources.org/city/asheville-nc): 364 verified listings
-- [Winston-Salem, NC](https://nc-resources.org/city/winston-salem-nc): 321 verified listings
-- [Durham, NC](https://nc-resources.org/city/durham-nc): 288 verified listings
-- [Greenville, NC](https://nc-resources.org/city/greenville-nc): 254 verified listings
-- [Fayetteville, NC](https://nc-resources.org/city/fayetteville-nc): 234 verified listings
-- [Greensboro, NC](https://nc-resources.org/city/greensboro-nc): 218 verified listings
-- [Wilmington, NC](https://nc-resources.org/city/wilmington-nc): 213 verified listings
-- [Elizabeth City, NC](https://nc-resources.org/city/elizabeth-city-nc): 201 verified listings
-- [Gastonia, NC](https://nc-resources.org/city/gastonia-nc): 178 verified listings
-- [Hickory, NC](https://nc-resources.org/city/hickory-nc): 150 verified listings
-- [New Bern, NC](https://nc-resources.org/city/new-bern-nc): 133 verified listings
-- [Henderson, NC](https://nc-resources.org/city/henderson-nc): 128 verified listings
-- [Shelby, NC](https://nc-resources.org/city/shelby-nc): 120 verified listings
-- [Hendersonville, NC](https://nc-resources.org/city/hendersonville-nc): 117 verified listings
-- [Statesville, NC](https://nc-resources.org/city/statesville-nc): 114 verified listings
-- [Rocky Mount, NC](https://nc-resources.org/city/rocky-mount-nc): 107 verified listings
-- [Boone, NC](https://nc-resources.org/city/boone-nc): 105 verified listings
-- [Goldsboro, NC](https://nc-resources.org/city/goldsboro-nc): 103 verified listings
+- [Charlotte, NC](https://nc-resources.org/city/charlotte-nc): 305 verified programs
+- [Raleigh, NC](https://nc-resources.org/city/raleigh-nc): 301 verified programs
+- [Asheville, NC](https://nc-resources.org/city/asheville-nc): 263 verified programs
+- [Winston-Salem, NC](https://nc-resources.org/city/winston-salem-nc): 226 verified programs
+- [Durham, NC](https://nc-resources.org/city/durham-nc): 217 verified programs
+- [Greensboro, NC](https://nc-resources.org/city/greensboro-nc): 187 verified programs
+- [Fayetteville, NC](https://nc-resources.org/city/fayetteville-nc): 167 verified programs
+- [Wilmington, NC](https://nc-resources.org/city/wilmington-nc): 156 verified programs
+- [Greenville, NC](https://nc-resources.org/city/greenville-nc): 120 verified programs
+- [Gastonia, NC](https://nc-resources.org/city/gastonia-nc): 119 verified programs
+- [Hickory, NC](https://nc-resources.org/city/hickory-nc): 116 verified programs
+- [Hendersonville, NC](https://nc-resources.org/city/hendersonville-nc): 103 verified programs
+- [High Point, NC](https://nc-resources.org/city/high-point-nc): 91 verified programs
+- [Burlington, NC](https://nc-resources.org/city/burlington-nc): 89 verified programs
+- [Wilson, NC](https://nc-resources.org/city/wilson-nc): 89 verified programs
+- [Shelby, NC](https://nc-resources.org/city/shelby-nc): 88 verified programs
+- [Goldsboro, NC](https://nc-resources.org/city/goldsboro-nc): 86 verified programs
+- [Rocky Mount, NC](https://nc-resources.org/city/rocky-mount-nc): 84 verified programs
+- [New Bern, NC](https://nc-resources.org/city/new-bern-nc): 83 verified programs
+- [Jacksonville, NC](https://nc-resources.org/city/jacksonville-nc): 81 verified programs

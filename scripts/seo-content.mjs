@@ -226,8 +226,8 @@ export const ES_CAT_META = {
 
 export const ES_NO_SSN_META = {
   slug: "sin-seguro-social",
-  seoTitle: "Ayuda Sin Seguro Social ni Papeles en NC (9,754 Programas)",
-  seoDesc: "9,754 programas gratuitos en Carolina del Norte sin Seguro Social: despensas de comida, WIC, clínicas comunitarias, pañales, refugios y ayuda para familias inmigrantes.",
+  seoTitle: "Ayuda Sin Seguro Social en NC ({{noSsnCount}} Programas)",
+  seoDesc: "{{noSsnCount}} programas gratis en NC sin Seguro Social: despensas de comida, WIC, clínicas comunitarias, pañales, refugios y apoyo para familias inmigrantes.",
   h1: "Ayuda gratuita para familias inmigrantes y sin Seguro Social en Carolina del Norte",
   intro: "Si tú o tu familia necesitan apoyo en Carolina del Norte y no tienen número de Seguro Social (SSN), existen miles de organizaciones confiables que atienden con respeto y sin exigir estatus migratorio. Aquí reunimos despensas de comida, oficinas de WIC, clínicas comunitarias con tarifa según ingresos (FQHC), bancos de pañales, ropa, refugios de emergencia y recursos para familias inmigrantes en los 100 condados. No necesitas crear cuenta ni compartir datos personales para buscar, y puedes llamar gratis al 2-1-1 las 24 horas en español.",
   faqs: [
@@ -257,8 +257,8 @@ export const SPECIAL_HUBS = [
     icon: "family",
     tone: "blue",
     shortTitle: "NC County DSS & Social Services",
-    seoTitle: "NC County DSS & Social Services Directory (All 100 Counties)",
-    seoDesc: "Phone numbers, addresses & hours for all 100 NC County Department of Social Services (DSS) offices — apply for SNAP, Medicaid, LIEAP, Work First & childcare.",
+    seoTitle: "NC County DSS & Social Services Directory ({{countyCount}} Counties)",
+    seoDesc: "Phone numbers, addresses & hours for all {{countyCount}} NC County DSS offices — apply for SNAP, Medicaid, LIEAP, CIP, Work First & childcare vouchers.",
     h1: "North Carolina County DSS & Social Services Offices (All 100 Counties)",
     intro: "Every one of North Carolina's 100 counties operates a local Department of Social Services (DSS) or Health & Human Services (HHS) agency. Use this statewide directory to find verified phone numbers, street addresses, and office hours to apply for Food & Nutrition Services (SNAP), NC Medicaid, LIEAP and CIP utility assistance, Work First family cash aid, Subsidized Child Care Assistance, and adult or child protective services.",
     callout: "Skip the lobby wait: You can apply for SNAP, NC Medicaid, LIEAP, and CIP online anytime at NC ePASS (epass.nc.gov). Need your EBT balance or a replacement card? Call NC EBT Customer Service at 1-888-622-7328. For Medicaid questions, call the NC Medicaid Contact Center at 1-888-245-0179.",
@@ -284,8 +284,8 @@ export const SPECIAL_HUBS = [
     es: {
       slug: "servicios-sociales-dss",
       shortTitle: "Oficinas de DSS y Servicios Sociales",
-      seoTitle: "Oficinas de DSS y Servicios Sociales en NC (100 Condados)",
-      seoDesc: "Teléfonos, direcciones y horarios de las 100 oficinas de Servicios Sociales (DSS) en NC para solicitar SNAP, Medicaid, LIEAP, CIP, Work First y guardería.",
+      seoTitle: "Oficinas de DSS y Servicios Sociales en NC ({{countyCount}} Condados)",
+      seoDesc: "Teléfonos, direcciones y horarios de las {{countyCount}} oficinas de DSS en NC para solicitar SNAP, Medicaid, LIEAP, CIP, Work First y guardería.",
       h1: "Oficinas de Servicios Sociales (DSS) en los 100 Condados de NC",
       intro: "Cada uno de los 100 condados de Carolina del Norte cuenta con una oficina local del Departamento de Servicios Sociales (DSS) o de Salud y Servicios Humanos (HHS). Aquí encontrarás teléfonos y direcciones verificadas para solicitar estampillas de comida (SNAP / FNS), NC Medicaid, ayuda de luz y calefacción (CIP y LIEAP), Work First y subsidios de cuidado infantil.",
       callout: "Ahorra tiempo desde tu teléfono: solicita SNAP, NC Medicaid, LIEAP y CIP en español en epass.nc.gov. Para tu tarjeta EBT llama al 1-888-622-7328; para NC Medicaid llama al 1-888-245-0179.",
@@ -315,8 +315,8 @@ export const SPECIAL_HUBS = [
     icon: "baby",
     tone: "green",
     shortTitle: "NC WIC Offices & Formula",
-    seoTitle: "NC WIC Offices Near Me — Free Formula, Food & Clinics (NC)",
-    seoDesc: "Find your NC county WIC office phone number & address. Free groceries, infant formula & breastfeeding support for pregnant women & kids under 5 — no SSN needed.",
+    seoTitle: "NC WIC Offices Near Me — Free Formula, Food & Clinics",
+    seoDesc: "Find your NC county WIC office phone & address across {{countyCount}} counties. Free groceries, infant formula & breastfeeding help — no SSN needed.",
     h1: "North Carolina WIC Offices — Free Baby Formula, Groceries & Nutrition",
     intro: "North Carolina's Special Supplemental Nutrition Program for Women, Infants, and Children (WIC) provides free nutritious groceries via an eWIC card, infant formula, breastfeeding peer counselors, and nutrition checkups for eligible pregnant women, postpartum mothers, infants, and children under age 5. Every NC county is served by a local WIC clinic — usually inside the County Public Health Department or a community health center — and WIC never requires a Social Security number.",
     callout: "Already on NC Medicaid, SNAP (Food & Nutrition Services), or Work First? You automatically meet WIC's income guidelines! Call your county WIC office below to schedule an intake visit, or dial 2-1-1 if you need emergency infant formula today.",
@@ -324,7 +324,7 @@ export const SPECIAL_HUBS = [
     faqs: [
       {
         q: "Does WIC help pay for daycare in North Carolina?",
-        a: "No. WIC only provides nutritious groceries, infant formula, nutrition counseling, and breastfeeding support — it does not pay for childcare or daycare tuition. To get help paying for daycare in NC, see our NC Daycare Vouchers & Childcare Subsidy Guide (/guides/nc-daycare-vouchers-childcare-subsidy) and apply for Subsidized Child Care Assistance through your county DSS, Smart Start, free NC Pre-K, or Head Start."
+        a: "No. WIC only provides nutritious groceries, infant formula, nutrition counseling, and breastfeeding support — it does not pay for childcare or daycare tuition. To get help paying for daycare in NC, see our [NC Daycare Vouchers & Childcare Subsidy Guide](/guides/nc-daycare-vouchers-childcare-subsidy) and apply for Subsidized Child Care Assistance through your county DSS, Smart Start, free NC Pre-K, or Head Start."
       },
       {
         q: "Where can I get emergency baby formula today in North Carolina?",
@@ -343,7 +343,7 @@ export const SPECIAL_HUBS = [
       slug: "oficinas-wic",
       shortTitle: "Oficinas de WIC en NC",
       seoTitle: "Oficinas de WIC en NC — Fórmula, Comida Gratis y Clínicas",
-      seoDesc: "Teléfonos y direcciones de oficinas WIC en NC: comida nutritiva, fórmula infantil gratis y apoyo de lactancia para embarazadas y niños menores de 5 años.",
+      seoDesc: "Teléfonos y direcciones de oficinas WIC en {{countyCount}} condados de NC: comida nutritiva, fórmula infantil gratis y apoyo de lactancia sin SSN.",
       h1: "Oficinas de WIC en Carolina del Norte — Comida y Fórmula Gratis",
       intro: "El programa WIC de Carolina del Norte ofrece alimentos nutritivos gratis con tarjeta eWIC, fórmula infantil, asesoría de nutrición y apoyo de lactancia para mujeres embarazadas, madres posparto o en lactancia, bebés y niños menores de 5 años. Las oficinas de WIC atienden en los 100 condados de NC y NO piden Seguro Social ni estatus migratorio.",
       callout: "¿Ya tienes NC Medicaid, SNAP o Work First? Calificas automáticamente por ingresos para WIC. Llama a la oficina de WIC de tu condado para pedir cita, o marca al 2-1-1 si necesitas fórmula infantil hoy mismo.",
@@ -373,8 +373,8 @@ export const SPECIAL_HUBS = [
     icon: "tax",
     tone: "amber",
     shortTitle: "Free Tax Prep (VITA & Senior)",
-    seoTitle: "Free Tax Prep in NC (2027): IRS VITA & AARP Senior Tax-Aide",
-    seoDesc: "File your 2026 federal & NC taxes 100% free in 2027. Find verified IRS VITA sites, AARP Tax-Aide senior appointments & MyFreeTaxes online filing across NC.",
+    seoTitle: "Free Tax Prep in NC (2027): IRS VITA & Senior Tax-Aide",
+    seoDesc: "File 2026 federal & NC taxes 100% free in 2027. Browse {{totalCount}} verified IRS VITA & AARP Tax-Aide sites across {{countyCount}} counties + MyFreeTaxes.",
     h1: "Free Tax Preparation in North Carolina (2027) — VITA & AARP Tax-Aide",
     intro: "Do not lose hundreds of dollars to paid tax-prep chains or refund-advance fees. During the 2027 filing season (for 2026 tax returns), IRS-certified volunteers at Volunteer Income Tax Assistance (VITA) and AARP Foundation Tax-Aide sites across North Carolina prepare and e-file both federal and NC state tax returns 100% free — including Earned Income Tax Credit (EITC) and Child Tax Credit claims.",
     callout: "Prefer to file from home? File 2026 federal and NC state taxes 100% free online via United Way's MyFreeTaxes.com (self-file) or upload your forms to IRS-certified volunteers at GetYourRefund.org. Dial 2-1-1 for local NC VITA & Tax-Aide appointment openings.",
@@ -404,10 +404,10 @@ export const SPECIAL_HUBS = [
     icon: "health",
     tone: "teal",
     shortTitle: "Free & Low-Cost Dental Clinics",
-    seoTitle: "Free & Low-Cost Dental Clinics in NC (221 Clinics, 97 Cnty)",
-    seoDesc: "221 verified free & sliding-scale dental clinics across 97 NC counties: safety-net clinics, FQHCs, UNC & ECU dental schools, NC MOM & Medicaid dental.",
+    seoTitle: "Free & Low-Cost Dental Clinics in NC ({{totalCount}} Clinics)",
+    seoDesc: "{{totalCount}} free & sliding-scale dental clinics across {{countyCount}} NC counties: safety-net clinics, FQHCs, UNC & ECU dental schools & Medicaid.",
     h1: "Free & Low-Cost Dental Clinics in North Carolina",
-    intro: "Finding affordable dental care without private insurance can feel overwhelming, especially with a toothache or infection. Our directory brings together 221 verified free, charitable, and sliding-scale dental clinics spanning 97 North Carolina counties — including NCAFCC free dental clinics, Federally Qualified Health Centers (FQHCs), county public health dental programs, UNC and ECU dental school clinics, and safety-net providers that accept NC Medicaid.",
+    intro: "Finding affordable dental care without private insurance can feel overwhelming, especially with a toothache or infection. Our directory brings together {{totalCount}} verified free, charitable, and sliding-scale dental clinics spanning {{countyCount}} North Carolina counties — including NCAFCC free dental clinics, Federally Qualified Health Centers (FQHCs), county public health dental programs, UNC and ECU dental school clinics, and safety-net providers that accept NC Medicaid.",
     callout: "Severe facial swelling, fever, or trouble swallowing from a dental infection is a medical emergency — go to an emergency room immediately. For urgent extractions, cleanings, or fillings, call safety-net clinics below early in the morning to ask about same-week emergency slots, or dial 2-1-1.",
     relatedGuideSlug: "nc-free-medical-dental-medicaid",
     faqs: [
@@ -434,6 +434,7 @@ export const SPECIAL_HUBS = [
 export const NC_GUIDES = [
   {
     slug: "nc-utility-bill-help-lieap-cip",
+    datePublished: "2026-12-20",
     bucket: "Utilities",
     filterKey: "bucket",
     esSlug: "guia-facturas-luz-gas-lieap-cip",
@@ -492,6 +493,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-snap-food-stamps-epass",
+    datePublished: "2026-12-20",
     bucket: "Food & Meals",
     filterKey: "bucket",
     relatedHubSlug: "nc-wic-offices",
@@ -516,7 +518,7 @@ export const NC_GUIDES = [
       },
       {
         title: "Apply for WIC (Pregnant Women, New Moms & Kids Under 5)",
-        body: "Contact your county WIC office (/help/nc-wic-offices) for free healthy groceries, infant formula, and breastfeeding support. WIC has higher income limits than SNAP, auto-qualifies NC Medicaid/SNAP households, and does not require a Social Security number."
+        body: "Contact your [county WIC office](/help/nc-wic-offices) for free healthy groceries, infant formula, and breastfeeding support. WIC has higher income limits than SNAP, auto-qualifies NC Medicaid/SNAP households, and does not require a Social Security number."
       },
       {
         title: "Use Free Summer Meals, SUN Bucks & Senior Food Boxes",
@@ -545,6 +547,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-eviction-and-rent-help",
+    datePublished: "2026-12-20",
     bucket: "Rent / Housing Assistance",
     filterKey: "bucket",
     esSlug: "guia-renta-vivienda-desalojo",
@@ -598,6 +601,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-free-medical-dental-medicaid",
+    datePublished: "2026-12-20",
     bucket: "Healthcare / Medicaid",
     filterKey: "bucket",
     relatedHubSlug: "free-dental-clinics",
@@ -622,7 +626,7 @@ export const NC_GUIDES = [
       },
       {
         title: "Find Free or Low-Cost Dental Care",
-        body: "Browse our NC Free & Low-Cost Dental Clinics hub (/help/free-dental-clinics) for 221 safety-net dental clinics, FQHCs, county dental clinics, UNC and ECU dental schools, and NC Missions of Mercy (NC MOM) free dental weekends."
+        body: "Browse our [NC Free & Low-Cost Dental Clinics hub](/help/free-dental-clinics) for {{dentalCount}} safety-net dental clinics across {{dentalCounties}} NC counties, FQHCs, county dental clinics, UNC and ECU dental schools, and NC Missions of Mercy (NC MOM) free dental weekends."
       },
       {
         title: "Get Free Prescriptions via NC MedAssist & Hospital Charity Care",
@@ -660,6 +664,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-emergency-shelter-and-housing",
+    datePublished: "2026-12-20",
     bucket: "Shelter",
     filterKey: "bucket",
     title: "How to Find an Emergency Homeless Shelter Tonight in NC",
@@ -712,6 +717,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-emergency-financial-assistance",
+    datePublished: "2026-12-28",
     bucket: "Tax & Financial Help",
     filterKey: "financial",
     esSlug: "guia-ayuda-economica-emergencia",
@@ -721,7 +727,7 @@ export const NC_GUIDES = [
     description: "Find real NC emergency financial aid: Work First cash aid & Benefit Diversion, Community Action Agencies, crisis ministries & how to avoid loan scams.",
     eyebrow: "North Carolina Action Guide · Emergency Cash & Crisis Grants",
     intro: "When an unexpected layoff, car breakdown, medical bill, or eviction notice hits, real emergency financial help in North Carolina usually comes as direct payments to landlords or utilities — plus targeted cash aid for families with children. Follow these verified steps and protect yourself from predatory loan scams.",
-    callout: "Warning against phone loan scams: Legitimate NC government programs (DSS, 2-1-1, Work First) and charities NEVER charge an upfront fee, ask for gift cards, or pressure you into 'loan assistance by phone.' Start with 2-1-1, your county DSS (/help/nc-dss-social-services), and local crisis ministries.",
+    callout: "Warning against phone loan scams: Legitimate NC government programs (DSS, 2-1-1, Work First) and charities NEVER charge an upfront fee, ask for gift cards, or pressure you into 'loan assistance by phone.' Start with 2-1-1, your [county DSS](/help/nc-dss-social-services), and local crisis ministries.",
     steps: [
       {
         title: "Families with Children: Ask County DSS About Work First & Benefit Diversion",
@@ -737,7 +743,7 @@ export const NC_GUIDES = [
       },
       {
         title: "Claim Full Tax Refunds Free with VITA & MyFreeTaxes",
-        body: "Do not surrender part of your tax refund to paid preparers or high-fee refund loans. Use free IRS VITA clinics (/help/free-tax-prep-vita) or MyFreeTaxes.com to claim 100% of your Earned Income Tax Credit (EITC) and Child Tax Credit."
+        body: "Do not surrender part of your tax refund to paid preparers or high-fee refund loans. Use [free IRS VITA clinics](/help/free-tax-prep-vita) or MyFreeTaxes.com to claim 100% of your Earned Income Tax Credit (EITC) and Child Tax Credit."
       },
       {
         title: "Watch Out for Predatory 'Loan Assistance by Phone' & Advance-Fee Scams",
@@ -767,6 +773,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-free-furniture-and-beds",
+    datePublished: "2026-12-28",
     bucket: "Household Goods",
     filterKey: "furniture",
     relatedHubSlug: "household-goods",
@@ -820,6 +827,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-medicaid-medical-transportation-nemt",
+    datePublished: "2026-12-28",
     bucket: "Transportation",
     filterKey: "nemt",
     relatedHubSlug: "transportation",
@@ -889,6 +897,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-daycare-vouchers-childcare-subsidy",
+    datePublished: "2026-12-28",
     bucket: "Childcare & Family Support",
     filterKey: "daycare",
     relatedHubSlug: "nc-dss-social-services",
@@ -897,7 +906,7 @@ export const NC_GUIDES = [
     description: "Apply for NC Subsidized Child Care Assistance (SCCA) vouchers at county DSS, Smart Start, free NC Pre-K, Head Start & CCR&R — plus WIC daycare FAQ.",
     eyebrow: "North Carolina Action Guide · Daycare Vouchers & Early Learning",
     intro: "Childcare is one of the biggest monthly expenses for working North Carolina parents. Between NC Subsidized Child Care Assistance (daycare vouchers), Smart Start scholarships, completely free NC Pre-K for 4-year-olds, and Head Start, you may be able to cut your childcare bill dramatically or pay $0.",
-    callout: "Start with your county DSS office (/help/nc-dss-social-services) to join the Subsidized Child Care Assistance (SCCA) waitlist — and apply at the same time for free NC Pre-K (for 4-year-olds) and Head Start (ages 0–5), which have separate funding and openings.",
+    callout: "Start with your [county DSS office](/help/nc-dss-social-services) to join the Subsidized Child Care Assistance (SCCA) waitlist — and apply at the same time for free NC Pre-K (for 4-year-olds) and Head Start (ages 0–5), which have separate funding and openings.",
     steps: [
       {
         title: "Apply for NC Subsidized Child Care Assistance (SCCA) at County DSS",
@@ -943,6 +952,7 @@ export const NC_GUIDES = [
   },
   {
     slug: "nc-free-counseling-and-mental-health",
+    datePublished: "2026-12-28",
     bucket: "Mental Health & Crisis",
     filterKey: "counseling",
     esSlug: "guia-salud-mental-crisis",
@@ -1000,6 +1010,7 @@ export const NC_GUIDES = [
 export const ES_GUIDES = [
   {
     slug: "guia-facturas-luz-gas-lieap-cip",
+    datePublished: "2026-12-28",
     enSlug: "nc-utility-bill-help-lieap-cip",
     bucket: "Utilities",
     esCatSlug: "luz-gas-y-agua",
@@ -1055,6 +1066,7 @@ export const ES_GUIDES = [
   },
   {
     slug: "guia-renta-vivienda-desalojo",
+    datePublished: "2026-12-28",
     enSlug: "nc-eviction-and-rent-help",
     bucket: "Rent / Housing Assistance",
     esCatSlug: "renta-y-vivienda",
@@ -1109,6 +1121,7 @@ export const ES_GUIDES = [
   },
   {
     slug: "guia-ayuda-economica-emergencia",
+    datePublished: "2026-12-28",
     enSlug: "nc-emergency-financial-assistance",
     bucket: "Tax & Financial Help",
     esCatSlug: "impuestos-y-finanzas",
@@ -1164,6 +1177,7 @@ export const ES_GUIDES = [
   },
   {
     slug: "guia-salud-mental-crisis",
+    datePublished: "2026-12-28",
     enSlug: "nc-free-counseling-and-mental-health",
     bucket: "Mental Health & Crisis",
     esCatSlug: "salud-mental-y-crisis",

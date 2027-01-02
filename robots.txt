@@ -7,5 +7,7 @@ Disallow: /*?county=
 Disallow: /*?lang=
 Disallow: /*?nossn=
 Disallow: /*?q=
+Disallow: /*?saved=
+Disallow: /*?zip=
 
 Sitemap: https://nc-resources.org/sitemap.xml

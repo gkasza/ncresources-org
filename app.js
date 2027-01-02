@@ -1,5 +1,6 @@
-/* NC Resources — Flagship client-side filter, EN/ES UI, scenario shortcuts, saved shortlist & render
- * Pure vanilla JS, zero external dependencies, strict CSP compliant.
+/* NC Resources — Flagship client-side filter, progressive columnar shard loader,
+ * EN/ES UI, scenario shortcuts, saved shortlist & render.
+ * Pure vanilla JS, zero external dependencies, strict CSP compliant (0 inline styles).
  */
 (function () {
   "use strict";
@@ -16,7 +17,6 @@
   const resultsEl = $("results");
   const homeDiscoveryEl = $("homeDiscovery");
   const scenariosGridEl = $("scenariosGrid");
-  const categoryGridEl = $("categoryGrid");
   const quickPlaceChipsEl = $("quickPlaceChips");
   const statewideSectionEl = $("statewideSection");
   const statewideListEl = $("statewideList");
@@ -42,14 +42,53 @@
   const backToTopBtn = $("backToTop");
   const toastEl = $("toast");
 
-  const SAVED_STORAGE_KEY = "ncresources_saved_v1";
-  const RENDER_PAGE_SIZE = 100;
-  const SSN_RE = /social security\s*(card|cards|number|numbers|num|#|information|info)|\bssn\b|\bssns\b|ss\s*card|ss#|social security or medicard/i;
+  const DATA_BASE = (
+    document.querySelector('meta[name="ncr-data-base"]')?.getAttribute("content") || ""
+  ).replace(/\/+$/, "");
 
-  let dataset = null;
-  let detailsCache = null;
-  let detailsPromise = null;
+  const SAVED_STORAGE_KEY = "ncresources_saved_v1";
+  const RENDER_PAGE_SIZE = 40;
+  const NINETY_DAYS_MS = 90 * 86400000;
+
+  const ACCENT_RE = /[\u00c0-\u024f]/;
+  const SSN_RE = /social security\s*(card|cards|number|numbers|num|#|information|info)|\bssn\b|\bssns\b|ss\s*card|ss#|social security or medicard/i;
+  const SSN_NEG_RE = /(?:no\s+(?:ssn|social\s+security)\b|(?:ssn|social\s+security(?:\s*(?:card|cards|number|numbers|num|#))?)(?:\s+number)?\s*,?\s*(?:is\s+)?(?:(?:optional,?\s*)?not\s+(?:required|needed|necessary|mandatory)|optional|\(?\s*if\s+available\s*\)?))/i;
+  const CRITICAL_FLAG_RE = /\bsafety-critical\b|\bpermanently\s+closed\b/i;
+  const CAUTION_FLAG_RE = /permanently\s+closed|wait(?:ing)?\s*lists?.{0,20}closed|temporarily\s+closed|suspended|no\s+longer\s+active|out\s+of\s+funds|funding\s+exhausted|unreachable/i;
+  const PO_BOX_RE = /^\s*(?:p\.?\s*o\.?\s*box|post\s+office\s+box)\b/i;
+  const NON_PHYSICAL_ADDR_RE = /\b(?:online\s+only|website\s+only|remote|multiple\s+locations|statewide|visit\s+website|no\s+public\s+office|confidential|mailing\s+only)\b/i;
+  const PLACEHOLDER_RE = /^(?:none(?:\s+listed)?|unknown|n\/?a)\.?$/i;
+  const SHORT_CODES = new Set(["211", "311", "411", "511", "611", "711", "811", "911", "988"]);
+
+  const toSlug = (s) =>
+    String(s || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+  let boot = null;
+  let bootPromise = null;
+  let generatedAtMs = NaN;
+  let verifiedDateCache = Object.create(null);
+  let countySet = new Set();
+  let citySet = new Set();
+
+  const shardCache = new Map();
+  const shardPromises = new Map();
+  const rowsById = new Map();
+  const indexedRows = new WeakSet();
+  let allRowsCache = null;
+  let statewideRowsCache = null;
+  let fallbackDataPromise = null;
+  let nextRowIdx = 0;
+
+  const detailShardCache = new Map();
+  const detailShardPromises = new Map();
+  let detailsFallbackCache = null;
+  let detailsFallbackPromise = null;
+
   let currentLang = "en";
+  let lastUrlLangParam = "";
   let savedIds = loadSavedIds();
   let viewingSaved = false;
   let refine = { verified: false, phone: false, website: false, noSsn: false, onlySsn: false };
@@ -58,6 +97,9 @@
   let renderedCount = 0;
   let searchTrackTimer = null;
   let lastFilterSig = "";
+  let lastFacetKey = "";
+  let activeRenderToken = 0;
+  let controlsBound = false;
 
   function track(eventName, params) {
     if (typeof window.ncrTrack === "function") {
@@ -100,47 +142,21 @@
     "AARP", "UNC", "ECU", "ESL", "GED", "HIV", "AIDS", "HUD", "SRO", "DV", "EBT", "OTC",
     "LIEAP", "CIP", "SSI", "SSDI", "TEFAP", "DCRC", "CCSA", "NCAFCC", "NCCADV",
     "MANNA", "BRACE", "NC4VETS", "UMC", "AME", "PCUSA", "LGBTQ", "II", "III", "IV",
-    "NW", "NE", "SW", "SE", "PO", "LLC", "INC", "ST", "MT", "HQ", "CC", "BATS",
+    "NW", "NE", "SW", "SE", "PO", "LLC", "INC", "MT", "HQ", "CC", "BATS",
     "CARE", "HOPE", "STEP", "ACTS", "SHIIP", "DHS", "HHS", "DHHS", "DPS",
     "MOM", "SHAC", "DEQ", "WAP", "NCHFA", "FCC", "GEM", "MTW", "CVAN",
     "FQHC", "CSBG", "NEMT", "NCDOT", "NCCAA", "NCCHCA", "NCCASA", "NCCEH",
     "SHP", "SVDP", "NAMI", "BHUC", "FBC", "CSLC", "MCO", "LME", "AAA",
     "VSO", "EBCI", "WDB", "SFMNP", "CENC", "NWNC", "SENC", "PHA", "USDA",
+    "NCCU", "SDA", "GHA", "DAV", "ELCA", "CDC", "VFW", "WNC", "SSVF",
   ]);
   const MINOR_WORDS = new Set(["of", "the", "and", "in", "for", "at", "by", "to", "on", "a", "an", "or"]);
-
-  const ICONS = {
-    food: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
-    housing: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-    shelter: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>',
-    utilities: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
-    health: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>',
-    crisis: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
-    family: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    baby: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></svg>',
-    clothing: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
-    transit: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>',
-    hygiene: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
-    home: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z"/><path d="M4 18v2"/><path d="M20 18v2"/></svg>',
-    tax: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>',
-    other: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
-    phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
-    pin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
-    globe: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
-    share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>',
-    bookmark: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-    check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>',
-    doc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
-    chevron: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
-    verifiedCheck: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
-    ssnCheck: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
-  };
 
   const SCENARIOS = [
     {
       bucket: "Food & Meals", icon: "food", tone: "amber",
+      hrefEn: "/help/food-and-meals",
+      hrefEs: "/ayuda/comida-y-despensas",
       titleEn: "Need groceries or a meal today",
       subEn: "Local food pantries, mobile markets & soup kitchens",
       titleEs: "Necesito comida o despensa hoy",
@@ -148,6 +164,8 @@
     },
     {
       bucket: "Rent / Housing Assistance", icon: "housing", tone: "blue",
+      hrefEn: "/help/rent-and-housing",
+      hrefEs: "/ayuda/renta-y-vivienda",
       titleEn: "Behind on rent or need housing help",
       subEn: "Rent assistance, housing authorities & home repair",
       titleEs: "Atraso en renta o ayuda de vivienda",
@@ -155,6 +173,8 @@
     },
     {
       bucket: "Utilities", icon: "utilities", tone: "amber",
+      hrefEn: "/help/utilities",
+      hrefEs: "/ayuda/luz-gas-y-agua",
       titleEn: "Power, heat, or phone shutoff",
       subEn: "Electric/gas bill help, LIEAP, Lifeline & weatherization",
       titleEs: "Aviso de corte de luz, gas o teléfono",
@@ -162,6 +182,8 @@
     },
     {
       bucket: "Healthcare / Medicaid", icon: "health", tone: "pine",
+      hrefEn: "/help/healthcare-and-medicaid",
+      hrefEs: "/ayuda/clinicas-gratis-y-medicaid",
       titleEn: "Uninsured medical, dental, or meds",
       subEn: "Free clinics, NC MedAssist pharmacy & low-cost dental",
       titleEs: "Médico, dentista o medicinas sin seguro",
@@ -169,6 +191,8 @@
     },
     {
       bucket: "Childcare & Family Support", icon: "family", tone: "plum",
+      hrefEn: "/help/childcare-and-family",
+      hrefEs: "/ayuda/cuidado-infantil-y-familia",
       titleEn: "Kids, WIC, SNAP & childcare help",
       subEn: "County DSS, WIC formula, Smart Start & NC Pre-K",
       titleEs: "Niños, WIC, SNAP y cuidado infantil",
@@ -176,85 +200,71 @@
     },
     {
       bucket: "Mental Health & Crisis", icon: "crisis", tone: "crimson",
+      hrefEn: "/help/mental-health-and-crisis",
+      hrefEs: "/ayuda/salud-mental-y-crisis",
       titleEn: "Unsafe at home or in crisis",
       subEn: "24/7 confidential domestic violence shelters, 988 & peers",
       titleEs: "Peligro en casa o crisis emocional",
       subEs: "Refugios confidenciales 24/7, 988 y líneas de apoyo",
     },
   ];
+  const SCENARIO_BY_BUCKET = Object.create(null);
+  SCENARIOS.forEach((sc) => { SCENARIO_BY_BUCKET[sc.bucket] = sc; });
 
   const CATEGORY_META = {
-    "Food & Meals": {
-      icon: "food", tone: "amber", es: "Comida y Despensas",
-      descEn: "Food pantries, hot meals, mobile markets & groceries",
-      descEs: "Despensas de alimentos, comidas calientes y mercados móviles",
-    },
-    "Rent / Housing Assistance": {
-      icon: "housing", tone: "blue", es: "Alquiler y Vivienda",
-      descEn: "Rent help, housing authorities, foreclosure & home repair",
-      descEs: "Ayuda con alquiler, autoridades de vivienda y reparación",
-    },
-    "Shelter": {
-      icon: "shelter", tone: "indigo", es: "Refugio de Emergencia",
-      descEn: "Emergency family & adult shelters, transitional housing",
-      descEs: "Refugios familiares y de emergencia, vivienda transicional",
-    },
-    "Utilities": {
-      icon: "utilities", tone: "amber", es: "Luz, Gas y Agua",
-      descEn: "Electric, gas, water bills, Lifeline & weatherization",
-      descEs: "Facturas de electricidad, gas, agua, Lifeline y climatización",
-    },
-    "Healthcare / Medicaid": {
-      icon: "health", tone: "pine", es: "Salud, Dental y Medicaid",
-      descEn: "Free clinics, county health/WIC, dental & free pharmacy",
-      descEs: "Clínicas gratuitas, salud del condado, dental y farmacia",
-    },
-    "Mental Health & Crisis": {
-      icon: "crisis", tone: "crimson", es: "Salud Mental y Crisis",
-      descEn: "988, 24/7 domestic violence shelters, peer & veteran lines",
-      descEs: "988, refugios de violencia doméstica 24/7 y líneas de apoyo",
-    },
-    "Childcare & Family Support": {
-      icon: "family", tone: "pine", es: "Cuidado Infantil y Familia",
-      descEn: "County DSS, WIC, NC Pre-K, Smart Start, SUN Bucks & jobs",
-      descEs: "DSS del condado, WIC, NC Pre-K, Smart Start y empleo",
-    },
-    "Diapers & Baby Supplies": {
-      icon: "baby", tone: "plum", es: "Pañales y Artículos de Bebé",
-      descEn: "Diaper banks, wipes, formula & infant essentials",
-      descEs: "Bancos de pañales, toallitas, fórmula y artículos infantiles",
-    },
-    "Clothing": {
-      icon: "clothing", tone: "blue", es: "Ropa y Calzado",
-      descEn: "Free family & school clothing closets, work attire",
-      descEs: "Ropa escolar y familiar gratuita, calzado y vestimenta",
-    },
-    "Transportation": {
-      icon: "transit", tone: "blue", es: "Transporte",
-      descEn: "Medical rides, county transit & community paratransit",
-      descEs: "Transporte médico, tránsito público y viajes comunitarios",
-    },
-    "Personal Care & Hygiene": {
-      icon: "hygiene", tone: "plum", es: "Higiene Personal",
-      descEn: "Toiletries, period products, showers & laundry",
-      descEs: "Artículos de aseo, productos menstruales y lavandería",
-    },
-    "Household Goods": {
-      icon: "home", tone: "amber", es: "Artículos del Hogar",
-      descEn: "Furniture, beds, kitchenware & home essentials",
-      descEs: "Muebles, camas, utensilios y artículos básicos del hogar",
-    },
-    "Tax & Financial Help": {
-      icon: "tax", tone: "pine", es: "Impuestos y Finanzas",
-      descEn: "Free IRS VITA tax prep, MyFreeTaxes & disaster aid",
-      descEs: "Declaración de impuestos gratis (VITA) y apoyo financiero",
-    },
-    "Other": {
-      icon: "other", tone: "blue", es: "Otros Recursos",
-      descEn: "Summer meals, disaster recovery & local community aid",
-      descEs: "Comidas de verano, alivio de desastres y ayuda local",
-    },
+    "Food & Meals": { tone: "amber", es: "Comida y Despensas" },
+    "Rent / Housing Assistance": { tone: "blue", es: "Alquiler y Vivienda" },
+    "Shelter": { tone: "indigo", es: "Refugio de Emergencia" },
+    "Utilities": { tone: "amber", es: "Luz, Gas y Agua" },
+    "Healthcare / Medicaid": { tone: "pine", es: "Salud, Dental y Medicaid" },
+    "Mental Health & Crisis": { tone: "crimson", es: "Salud Mental y Crisis" },
+    "Childcare & Family Support": { tone: "pine", es: "Cuidado Infantil y Familia" },
+    "Diapers & Baby Supplies": { tone: "plum", es: "Pañales y Artículos de Bebé" },
+    "Clothing": { tone: "blue", es: "Ropa y Calzado" },
+    "Transportation": { tone: "blue", es: "Transporte" },
+    "Personal Care & Hygiene": { tone: "plum", es: "Higiene Personal" },
+    "Household Goods": { tone: "amber", es: "Artículos del Hogar" },
+    "Tax & Financial Help": { tone: "pine", es: "Impuestos y Finanzas" },
+    "Other": { tone: "blue", es: "Otros Recursos" },
   };
+
+  const SPRITE_SYMBOLS = {
+    "ic-phone": '<symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>',
+    "ic-pin": '<symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>',
+    "ic-globe": '<symbol id="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>',
+    "ic-share": '<symbol id="ic-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>',
+    "ic-clock": '<symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>',
+    "ic-check": '<symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></symbol>',
+    "ic-doc": '<symbol id="ic-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></symbol>',
+    "ic-arrow": '<symbol id="ic-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>',
+    "ic-ok": '<symbol id="ic-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>',
+    "ic-bookmark": '<symbol id="ic-bookmark" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>',
+    "ic-chevron": '<symbol id="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>',
+  };
+
+  function ensureCardSprite() {
+    const bmSym = document.getElementById("ic-bookmark");
+    if (bmSym && bmSym.getAttribute("fill") === "none") {
+      bmSym.removeAttribute("fill");
+    }
+    const missing = [];
+    for (const id in SPRITE_SYMBOLS) {
+      if (Object.prototype.hasOwnProperty.call(SPRITE_SYMBOLS, id) && !document.getElementById(id)) {
+        missing.push(SPRITE_SYMBOLS[id]);
+      }
+    }
+    if (!missing.length) return;
+    const holder = document.createElement("div");
+    holder.innerHTML = `<svg class="visually-hidden" aria-hidden="true"><defs>${missing.join("")}</defs></svg>`;
+    if (holder.firstElementChild) {
+      document.body.insertBefore(holder.firstElementChild, document.body.firstChild);
+    }
+  }
+
+  function useIc(id, size, extraAttrs) {
+    const extra = extraAttrs ? " " + extraAttrs : "";
+    return `<svg width="${size}" height="${size}" aria-hidden="true"${extra}><use href="#ic-${id}"/></svg>`;
+  }
 
   const I18N = {
     en: {
@@ -265,6 +275,10 @@
       urgent988: "Crisis Lifeline",
       brandTagline: "Free community help · All 100 NC counties",
       navSaved: "Saved",
+      navSavedAria: "View saved list",
+      navStart: "Start Here",
+      navGuides: "Guides",
+      navCounties: "Counties",
       navAbout: "About",
       heroEyebrow: "Independent · Free · No Login · No Ads",
       heroTitleLead: "Free community help across",
@@ -281,6 +295,7 @@
       labelSearch: "Search by name, program, or keyword",
       searchPlaceholder: "e.g. WIC, dental, food bank, rent, shelter",
       btnClear: "Clear",
+      btnClearAria: "Clear all filters",
       quickAreas: "Popular NC areas:",
       statewideChip: "Statewide NC",
       btnAllCategories: "All categories",
@@ -291,12 +306,13 @@
       refineWebsite: "Has website",
       refineNoSsn: "No SSN required",
       refineOnlySsn: "Requires SSN",
+      startKicker: "2-Tap Personalized Action Plan",
+      startTitle: "Not sure what NC help you qualify for?",
+      startBody: "Pick your ZIP code or county and 1–3 urgent needs for a free printable plan — Expedited SNAP, CIP/LIEAP, WIC, Medicaid, rent, shelter & local offices (English & Español).",
+      startCta: "Start Here →",
       scenariosKicker: "Start here",
       scenariosHeading: "What can we help with today?",
       scenariosSub: "One-tap shortcuts for the most urgent needs facing North Carolina families.",
-      browseKicker: "Full directory",
-      browseHeading: "Browse all 14 help categories",
-      browseSub: "Tap any category to explore local offices, pantries, clinics, and statewide programs.",
       spotlightEyebrow: "Available in all 100 NC counties",
       spotlightTitle: "Statewide programs you can apply for today",
       spotlightSub: "Whether you live in a major city or a rural mountain or coastal county, these statewide programs serve every NC resident.",
@@ -307,13 +323,30 @@
       spotDesc2: "Free job search, resume help & career training statewide.",
       spotTag3: "Free Prescriptions",
       spotDesc3: "Free mail-order medicine for uninsured NC residents.",
+      faqHeading: "Frequently Asked Questions",
       resultsHeading: "Results",
       statewideBadge: "Statewide NC",
       alsoStatewide: "Also available in every NC county",
       alsoStatewideSub: "These statewide helplines and portals serve residents anywhere in North Carolina.",
       floatingSavedLabel: "Saved list",
+      floatingSavedAria: "Open saved shortlist",
+      backToTopAria: "Back to top",
+      urgentBarAria: "Urgent crisis and help lines",
+      brandHomeAria: "NC Resources home",
+      navPrimaryAria: "Primary",
+      langSwitchAria: "Language",
+      metricsAria: "Directory coverage summary",
+      filtersAria: "Filter North Carolina resources",
+      quickAreasAria: "Quick North Carolina counties and cities",
+      refineAria: "Refine results",
+      homeDiscoveryAria: "Quick ways to find help",
+      startBannerAria: "Guided two-step help finder",
+      statewideSectionAria: "Statewide North Carolina programs",
+      footDirAria: "North Carolina resource directories",
       savedHeading: "Your saved shortlist",
       savedEmpty: "You haven't saved any listings yet. Tap the bookmark icon on any agency card to build a printable or shareable shortlist.",
+      savedFilteredEmpty: "None of your saved listings match the active refine filters.",
+      resetRefineBtn: "Reset refine filters",
       anyCity: "Any city",
       anyCounty: "Any county",
       anyNeed: "Any kind of help",
@@ -344,10 +377,13 @@
       unsaveAria: "Remove from shortlist",
       detailsOpen: "Program details",
       detailsHide: "Hide details",
+      detailError: "Couldn't load extra details right now.",
+      retryBtn: "Try again",
       lastChecked: "Checked:",
       verifiedBadge: "Verified",
       copiedToast: "Copied listing details — ready to paste or text",
       copiedListToast: "Copied entire saved shortlist — ready to paste or text",
+      copyFailToast: "Could not copy automatically — please select and copy the text.",
       savedToast: "Added to your saved shortlist",
       removedToast: "Removed from your saved shortlist",
       noContactWarn: "We don't have a phone or website for this location. Call 2-1-1 to verify before going.",
@@ -374,6 +410,22 @@
       reportThanks: "Thanks for flagging this — we review reports to keep NC listings accurate.",
       reportMoreHelp: "More ways to help",
       reportToast: "Thanks — flagged for verification. Dial 2-1-1 for immediate help.",
+      titleSuffix: "Free help across North Carolina",
+      titleSaved: "Saved List",
+      printDirectoryName: "North Carolina Directory",
+      printMetaPrefix: "nc-resources.org · Printed",
+      printMetaSuffix: "Please call agencies before visiting · 24/7 referrals: 2-1-1 · Crisis: 988 · Emergency: 911",
+      shareAddr: "Address:",
+      sharePhone: "Phone:",
+      shareHours: "Hours:",
+      shareWeb: "Website:",
+      shareSuffix: "Found via https://nc-resources.org/ (please call before going)",
+      shareListTitle: "NC Resources Shortlist",
+      shareListHeader: "NC Resources Shortlist (nc-resources.org — please call before going)",
+      fatalTitle: "The interactive directory couldn't load.",
+      fatalBody: "You can still use the county, category, and statewide links below, or try again.",
+      fatal211: "For 24/7 free community referrals across NC, dial",
+      fatalDetail: "Technical detail:",
     },
     es: {
       skipLink: "Ir a búsqueda y filtros",
@@ -383,6 +435,10 @@
       urgent988: "Línea de Crisis",
       brandTagline: "Ayuda comunitaria gratis · Los 100 condados de NC",
       navSaved: "Guardados",
+      navSavedAria: "Ver lista guardada",
+      navStart: "Comienza Aquí",
+      navGuides: "Guías",
+      navCounties: "Condados",
       navAbout: "Acerca de",
       heroEyebrow: "Independiente · Gratis · Sin Cuenta · Sin Anuncios",
       heroTitleLead: "Ayuda comunitaria gratuita en",
@@ -399,22 +455,24 @@
       labelSearch: "Buscar por nombre, programa o palabra clave",
       searchPlaceholder: "ej. WIC, dental, comida, renta, refugio",
       btnClear: "Limpiar",
+      btnClearAria: "Limpiar todos los filtros",
       quickAreas: "Áreas populares:",
       statewideChip: "Todo NC (Estatal)",
       btnAllCategories: "Ver categorías",
       btnCopySaved: "Copiar lista guardada",
       btnPrint: "Imprimir lista",
-      refineVerified: "Verificado hoy",
+      refineVerified: "Verificado reciente",
       refinePhone: "Con teléfono",
       refineWebsite: "Con sitio web",
       refineNoSsn: "Sin Seguro Social",
       refineOnlySsn: "Pide Seguro Social",
+      startKicker: "Plan de Acción Personalizado en 2 Toques",
+      startTitle: "¿No sabes a qué ayuda de NC calificas?",
+      startBody: "Elige tu código postal (ZIP) o condado y 1–3 necesidades urgentes para un plan imprimible gratis — SNAP acelerado, CIP/LIEAP, WIC, Medicaid, renta, refugio y oficinas locales (English y Español).",
+      startCta: "Comienza Aquí →",
       scenariosKicker: "Comienza aquí",
       scenariosHeading: "¿En qué podemos ayudarte hoy?",
       scenariosSub: "Accesos rápidos para las necesidades más urgentes de las familias en Carolina del Norte.",
-      browseKicker: "Directorio completo",
-      browseHeading: "Explora las 14 categorías de ayuda",
-      browseSub: "Toca cualquier categoría para ver oficinas locales, despensas, clínicas y programas estatales.",
       spotlightEyebrow: "Disponible en los 100 condados de NC",
       spotlightTitle: "Programas estatales que puedes solicitar hoy",
       spotlightSub: "Sin importar en qué condado vivas, estos programas estatales atienden a todos los residentes elegibles de NC.",
@@ -425,13 +483,30 @@
       spotDesc2: "Búsqueda de empleo, currículum y capacitación gratuita estatal.",
       spotTag3: "Medicinas Gratis",
       spotDesc3: "Farmacia gratuita por correo para residentes sin seguro.",
+      faqHeading: "Preguntas Frecuentes",
       resultsHeading: "Resultados",
       statewideBadge: "Estatal NC",
       alsoStatewide: "También disponible en todo Carolina del Norte",
       alsoStatewideSub: "Estas líneas de ayuda y portales estatales atienden a residentes en los 100 condados.",
       floatingSavedLabel: "Lista guardada",
+      floatingSavedAria: "Abrir lista guardada",
+      backToTopAria: "Volver arriba",
+      urgentBarAria: "Líneas urgentes de crisis y ayuda",
+      brandHomeAria: "Inicio de NC Resources",
+      navPrimaryAria: "Principal",
+      langSwitchAria: "Idioma",
+      metricsAria: "Resumen de cobertura del directorio",
+      filtersAria: "Filtrar recursos de Carolina del Norte",
+      quickAreasAria: "Condados y ciudades frecuentes de Carolina del Norte",
+      refineAria: "Refinar resultados",
+      homeDiscoveryAria: "Formas rápidas de encontrar ayuda",
+      startBannerAria: "Asistente guiado de ayuda en 2 pasos",
+      statewideSectionAria: "Programas estatales de Carolina del Norte",
+      footDirAria: "Directorios de recursos de Carolina del Norte",
       savedHeading: "Tu lista guardada",
       savedEmpty: "Aún no has guardado ningún recurso. Toca el ícono de marcador en cualquier tarjeta para armar tu lista para imprimir o compartir.",
+      savedFilteredEmpty: "Ninguno de tus recursos guardados coincide con los filtros rápidos activos.",
+      resetRefineBtn: "Quitar filtros rápidos",
       anyCity: "Cualquier ciudad",
       anyCounty: "Cualquier condado",
       anyNeed: "Cualquier tipo de ayuda",
@@ -462,10 +537,13 @@
       unsaveAria: "Quitar de mi lista",
       detailsOpen: "Ver detalles",
       detailsHide: "Ocultar detalles",
+      detailError: "No se pudieron cargar los detalles en este momento.",
+      retryBtn: "Intentar de nuevo",
       lastChecked: "Verificado:",
       verifiedBadge: "Verificado",
       copiedToast: "Copiado — listo para pegar o enviar por mensaje",
       copiedListToast: "Lista guardada copiada — lista para enviar",
+      copyFailToast: "No se pudo copiar automáticamente — selecciona y copia el texto.",
       savedToast: "Guardado en tu lista",
       removedToast: "Quitado de tu lista",
       noContactWarn: "No tenemos teléfono ni sitio web para este lugar. Llama al 2-1-1 para confirmar antes de ir.",
@@ -492,8 +570,128 @@
       reportThanks: "Gracias por avisarnos — revisamos los reportes para mantener el directorio al día.",
       reportMoreHelp: "Más formas de ayudar",
       reportToast: "Gracias — marcado para revisión. Llama al 2-1-1 si necesitas ayuda ahora.",
+      titleSuffix: "Ayuda comunitaria gratuita en Carolina del Norte",
+      titleSaved: "Lista Guardada",
+      printDirectoryName: "Directorio de Carolina del Norte",
+      printMetaPrefix: "nc-resources.org · Impreso",
+      printMetaSuffix: "Por favor llama antes de ir · Referencias 24/7: 2-1-1 · Crisis: 988 · Emergencias: 911",
+      shareAddr: "Dirección:",
+      sharePhone: "Teléfono:",
+      shareHours: "Horario:",
+      shareWeb: "Sitio web:",
+      shareSuffix: "Encontrado en https://nc-resources.org/?lang=es (por favor llama antes de ir)",
+      shareListTitle: "Lista Guardada de NC Resources",
+      shareListHeader: "Lista Guardada de NC Resources (nc-resources.org — por favor llama antes de ir)",
+      fatalTitle: "No se pudo cargar el directorio interactivo.",
+      fatalBody: "Todavía puedes usar los enlaces por condado, categoría y estatales de abajo, o intentar de nuevo.",
+      fatal211: "Para referencias gratuitas 24/7 en español en NC, llama al",
+      fatalDetail: "Detalle técnico:",
     },
   };
+
+  const ES_FAQ_FALLBACK = [
+    {
+      q: "¿Cómo encuentro comida gratis, ayuda con renta o facturas cerca de mí en Carolina del Norte?",
+      a: "Selecciona tu ciudad o condado arriba y elige lo que necesitas (Comida y Despensas, Alquiler y Vivienda, Luz/Gas/Agua, Refugio, Salud o Apoyo Familiar), prueba nuestra guía rápida Comienza Aquí o explora tu condado directamente. Cada recurso incluye teléfonos, direcciones, horarios y requisitos verificados.",
+    },
+    {
+      q: "¿NC Resources es completamente gratis y privado?",
+      a: "Sí. NC Resources es un servicio público independiente, sin anuncios y sin registro. Tu lista guardada se mantiene únicamente en tu dispositivo y puedes imprimirla o compartirla por mensaje en un toque.",
+    },
+    {
+      q: "¿Puedo encontrar programas de ayuda en Carolina del Norte sin número de Seguro Social (SSN)?",
+      a: "Sí. Los programas que piden tarjeta o número de Seguro Social están marcados claramente en rojo, y puedes activar el filtro «Sin Seguro Social» en cualquier búsqueda para ver despensas, clínicas y ayudas abiertas sin SSN.",
+    },
+    {
+      q: "¿Qué hago si necesito ayuda de emergencia ahora mismo en Carolina del Norte?",
+      a: "Para emergencias que pongan en peligro la vida llama al 911. Para referencias comunitarias gratuitas y confidenciales 24/7 en los 100 condados de NC llama al 2-1-1. Para crisis de salud mental llama o envía mensaje al 988 (Español opción 2, Veteranos opción 1).",
+    },
+  ];
+
+  const ES_FOOT_HEADS = {
+    "Help Categories": "Categorías de Ayuda",
+    "Top NC Counties": "Condados Principales de NC",
+    "Major NC Cities": "Ciudades Principales de NC",
+    "Action Guides & Español": "Guías de Acción y Español",
+  };
+
+  function hydrateColumnar(p) {
+    if (!p) return [];
+    if (Array.isArray(p.rows)) return p.rows;
+    const d = p.d || [];
+    const n = p.n || 0;
+    const dec = (col, i) => {
+      if (!col) return "";
+      const v = col[i];
+      return typeof v === "number" ? d[v] : (v || "");
+    };
+    const sn = p.sn || {};
+    const rows = new Array(n);
+    let id = 0;
+    for (let i = 0; i < n; i++) {
+      id += p.id[i];
+      let w = dec(p.w, i);
+      if (w && w.charCodeAt(0) === 126) w = "https://" + w.slice(1);
+      const row = {
+        id,
+        agency: dec(p.a, i),
+        program: dec(p.p, i),
+        bucket: dec(p.b, i),
+        county: dec(p.co, i),
+        city: dec(p.ci, i),
+        zip: p.z && p.z[i] !== "" && p.z[i] != null ? p.z[i] : null,
+        address: dec(p.ad, i),
+        phone: dec(p.ph, i),
+        website: w,
+        schedule: dec(p.sc, i),
+        eligibility: dec(p.el, i),
+        apply: dec(p.ap, i),
+        documents: dec(p.do, i),
+        notes: dec(p.no, i),
+        last_verified: dec(p.lv, i),
+      };
+      if (Object.prototype.hasOwnProperty.call(sn, i)) {
+        row.requires_ssn = sn[i] === 1;
+      }
+      rows[i] = row;
+    }
+    return rows;
+  }
+
+  function registerRows(rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r._idx === undefined) r._idx = nextRowIdx++;
+      rowsById.set(r.id, r);
+    }
+  }
+
+  function parseIsoDateMs(s) {
+    if (!s) return NaN;
+    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return NaN;
+    return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+  }
+
+  function setGeneratedAt(dateStr) {
+    generatedAtMs = parseIsoDateMs(dateStr);
+    verifiedDateCache = Object.create(null);
+  }
+
+  function isVerified(r) {
+    if (!r || !r.last_verified) return false;
+    const lv = r.last_verified;
+    if (lv in verifiedDateCache) return verifiedDateCache[lv];
+    const tMs = parseIsoDateMs(lv);
+    let ok = false;
+    if (!isNaN(tMs)) {
+      const ref = !isNaN(generatedAtMs) ? generatedAtMs : Date.now();
+      const diff = ref - tMs;
+      ok = diff >= -86400000 && diff <= NINETY_DAYS_MS;
+    }
+    verifiedDateCache[lv] = ok;
+    return ok;
+  }
 
   function loadSavedIds() {
     try {
@@ -533,29 +731,6 @@
     return bucket;
   }
 
-  function catDesc(bucket) {
-    const m = CATEGORY_META[bucket];
-    if (!m) return "";
-    return currentLang === "es" ? m.descEs : m.descEn;
-  }
-
-  function loadDetails() {
-    if (detailsCache) return Promise.resolve(detailsCache);
-    if (detailsPromise) return detailsPromise;
-    detailsPromise = fetch("/details.json", { cache: "default" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((data) => {
-        detailsCache = data;
-        return data;
-      })
-      .catch((err) => {
-        console.error("details.json fetch failed:", err);
-        detailsCache = {};
-        return detailsCache;
-      });
-    return detailsPromise;
-  }
-
   function escapeHtml(s) {
     if (s == null) return "";
     return String(s)
@@ -564,6 +739,26 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function normText(s) {
+    if (!s) return "";
+    const str = String(s);
+    if (!ACCENT_RE.test(str)) return str.toLowerCase();
+    return str
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function escapeRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function cleanField(val) {
+    if (!val) return "";
+    const s = String(val).trim();
+    return !s || PLACEHOLDER_RE.test(s) ? "" : s;
   }
 
   function formatAgencyName(name) {
@@ -584,9 +779,120 @@
         if (ACRONYMS.has(clean)) return part.toUpperCase();
         const lower = part.toLowerCase();
         if (!isFirst && MINOR_WORDS.has(lower)) return lower;
+        if (/^mc[a-z]{2,}/.test(lower)) {
+          return "Mc" + lower.charAt(2).toUpperCase() + lower.slice(3);
+        }
         return lower.replace(/[a-z]/, (c) => c.toUpperCase());
       })
       .join("");
+  }
+
+  function requiresSSN(r) {
+    if (!r) return false;
+    if (r.requires_ssn === false) return false;
+    if (r.requires_ssn === true) return true;
+    const docs = r.documents;
+    if (!docs || !SSN_RE.test(docs)) return false;
+    if (SSN_NEG_RE.test(docs)) return false;
+    return true;
+  }
+
+  function flagFor(notes, noContact) {
+    if (noContact) return "caution";
+    if (!notes) return null;
+    if (CRITICAL_FLAG_RE.test(notes)) return "critical";
+    if (CAUTION_FLAG_RE.test(notes)) return "caution";
+    return null;
+  }
+
+  function telHref(phone) {
+    if (!phone) return null;
+    const primary = String(phone)
+      .replace(/(\d)\s*x\s*\d+.*$/i, "$1")
+      .split(/\b(?:ext\.?|extension|or)\b|[\/;]/i)[0]
+      .trim();
+    const digits = primary.replace(/\D/g, "");
+    if (SHORT_CODES.has(digits)) return "tel:" + digits;
+    if (digits.length === 10) return "tel:+1" + digits;
+    if (digits.length === 11 && digits[0] === "1") return "tel:+" + digits;
+    const nanp = primary.match(/(?:\+?1[-.\s]?)?\(?([2-9]\d{2})\)?[-.\s]?(\d{3})[-.\s]?(\d{4})/);
+    if (nanp) return "tel:+1" + nanp[1] + nanp[2] + nanp[3];
+    if (digits.length === 7) return "tel:" + digits;
+    return null;
+  }
+
+  function mapsHref(addr, city, zip) {
+    if (!addr || city === "Statewide") return null;
+    const a = String(addr).trim();
+    if (!a || PO_BOX_RE.test(a) || NON_PHYSICAL_ADDR_RE.test(a)) return null;
+    const physicalPart = a
+      .replace(/\(?\s*(?:mailing:?\s*)?(?:p\.?\s*o\.?\s*box|post\s+office\s+box)\s*#?\s*\d[\w-]*[^)]*\)?/gi, "")
+      .trim();
+    if (!physicalPart || !/\d/.test(physicalPart)) return null;
+    const parts = [a, city, "NC", zip].filter(Boolean);
+    if (!parts.length) return null;
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(parts.join(", "));
+  }
+
+  function ensureProtocol(url) {
+    if (!url) return null;
+    const trimmed = String(url).trim();
+    if (!trimmed || /\s/.test(trimmed)) return null;
+    const candidate = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : "https://" + trimmed;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+      if (!parsed.hostname || parsed.hostname.indexOf(".") === -1) return null;
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function fallbackExecCopy(text) {
+    let ta = null;
+    try {
+      ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.className = "visually-hidden";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch {
+      if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      return false;
+    }
+  }
+
+  function copyText(text, successMsg) {
+    const onOk = () => showToast(successMsg);
+    const onFail = () => showToast(t("copyFailToast"));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onOk, () => {
+        if (fallbackExecCopy(text)) onOk();
+        else onFail();
+      });
+    } else if (fallbackExecCopy(text)) {
+      onOk();
+    } else {
+      onFail();
+    }
+  }
+
+  function shareOrCopy(title, text, successMsg) {
+    if (navigator.share) {
+      navigator.share({ title, text }).catch((err) => {
+        if (err && err.name === "AbortError") return;
+        copyText(text, successMsg);
+      });
+    } else {
+      copyText(text, successMsg);
+    }
   }
 
   function showToast(msg) {
@@ -597,11 +903,527 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2600);
   }
 
+  /* ---------- Progressive Shard & Fallback Data Loader ---------- */
+
+  function buildBootFromFullData(data) {
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    const countyBucketCounts = Object.create(null);
+    const cityBucketCounts = Object.create(null);
+    const cityCountiesSets = Object.create(null);
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const b = r.bucket || "Other";
+      if (r.county) {
+        if (!countyBucketCounts[r.county]) countyBucketCounts[r.county] = Object.create(null);
+        countyBucketCounts[r.county][b] = (countyBucketCounts[r.county][b] || 0) + 1;
+      }
+      if (r.city) {
+        if (!cityBucketCounts[r.city]) cityBucketCounts[r.city] = Object.create(null);
+        cityBucketCounts[r.city][b] = (cityBucketCounts[r.city][b] || 0) + 1;
+        if (r.county && r.county !== "Statewide") {
+          if (!cityCountiesSets[r.city]) cityCountiesSets[r.city] = new Set();
+          cityCountiesSets[r.city].add(r.county);
+        }
+      }
+    }
+
+    const cityToCounties = Object.create(null);
+    for (const c in cityCountiesSets) {
+      if (Object.prototype.hasOwnProperty.call(cityCountiesSets, c)) {
+        cityToCounties[c] = Array.from(cityCountiesSets[c]);
+      }
+    }
+
+    return {
+      generated_at: data.generated_at || "",
+      total: data.total || rows.length,
+      facets: data.facets || {
+        counties: Object.keys(countyBucketCounts).sort(),
+        cities: Object.keys(cityBucketCounts).sort(),
+        buckets: Object.keys(CATEGORY_META),
+      },
+      countyBucketCounts,
+      cityBucketCounts,
+      topCityShards: Object.create(null),
+      cityToCounties,
+    };
+  }
+
+  function ingestBoot(b) {
+    boot = b;
+    setGeneratedAt(boot.generated_at || "");
+    countySet = new Set((boot.facets && boot.facets.counties) || []);
+    citySet = new Set((boot.facets && boot.facets.cities) || []);
+    if (dataDateEl && boot.generated_at) {
+      dataDateEl.textContent = formatVerifiedDate(boot.generated_at);
+    }
+    if (statTotalEl && boot.total) {
+      statTotalEl.textContent = Number(boot.total).toLocaleString();
+    }
+    if (statCitiesEl && boot.facets && boot.facets.cities) {
+      statCitiesEl.textContent = String(boot.facets.cities.filter((c) => c !== "Statewide").length);
+    }
+    if (statBucketsEl && boot.facets && boot.facets.buckets) {
+      statBucketsEl.textContent = String(boot.facets.buckets.length);
+    }
+    return boot;
+  }
+
+  function loadFullFallbackData() {
+    if (allRowsCache) return Promise.resolve(allRowsCache);
+    if (fallbackDataPromise) return fallbackDataPromise;
+    fallbackDataPromise = fetch("/data.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        const rows = Array.isArray(data.rows) ? data.rows : hydrateColumnar(data);
+        registerRows(rows);
+        allRowsCache = rows;
+        statewideRowsCache = rows.filter((r) => r.county === "Statewide");
+        shardCache.set("all.json", allRowsCache);
+        shardCache.set("statewide.json", statewideRowsCache);
+        if (!boot) ingestBoot(buildBootFromFullData(data));
+        fallbackDataPromise = null;
+        return allRowsCache;
+      })
+      .catch((err) => {
+        fallbackDataPromise = null;
+        throw err;
+      });
+    return fallbackDataPromise;
+  }
+
+  function loadBoot() {
+    if (boot) return Promise.resolve(boot);
+    if (bootPromise) return bootPromise;
+    if (!DATA_BASE) {
+      bootPromise = loadFullFallbackData()
+        .then(() => boot)
+        .catch((err) => {
+          bootPromise = null;
+          throw err;
+        });
+      return bootPromise;
+    }
+    bootPromise = fetch(`${DATA_BASE}/boot.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        bootPromise = null;
+        return ingestBoot(data);
+      })
+      .catch((err) => {
+        console.warn("boot.json fetch failed, falling back to /data.json:", err);
+        return loadFullFallbackData()
+          .then(() => {
+            bootPromise = null;
+            return boot;
+          })
+          .catch((fallbackErr) => {
+            bootPromise = null;
+            throw fallbackErr;
+          });
+      });
+    return bootPromise;
+  }
+
+  function extractFromAll(relPath) {
+    if (!allRowsCache) return [];
+    if (relPath === "all.json") return allRowsCache;
+    if (relPath === "statewide.json") return statewideRowsCache || [];
+    const slug = relPath.replace(/^[^/]+\//, "").replace(/\.json$/, "");
+    let extracted;
+    if (relPath.startsWith("counties/")) {
+      extracted = allRowsCache.filter((r) => toSlug(r.county) === slug);
+    } else if (relPath.startsWith("cities/")) {
+      extracted = allRowsCache.filter((r) => toSlug(r.city) === slug);
+    } else if (relPath.startsWith("buckets/")) {
+      extracted = allRowsCache.filter((r) => toSlug(r.bucket) === slug);
+    } else {
+      extracted = allRowsCache;
+    }
+    shardCache.set(relPath, extracted);
+    return extracted;
+  }
+
+  function fetchShard(relPath) {
+    if (shardCache.has(relPath)) return Promise.resolve(shardCache.get(relPath));
+    if (allRowsCache) return Promise.resolve(extractFromAll(relPath));
+    if (shardPromises.has(relPath)) return shardPromises.get(relPath);
+    if (!DATA_BASE) {
+      return loadFullFallbackData().then(() => extractFromAll(relPath));
+    }
+    const p = fetch(`${DATA_BASE}/${relPath}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((payload) => {
+        let rows = hydrateColumnar(payload);
+        if (relPath === "statewide.json") {
+          rows = rows.filter((r) => r.county === "Statewide");
+          statewideRowsCache = rows;
+        } else if (relPath === "all.json") {
+          allRowsCache = rows;
+          if (!statewideRowsCache) {
+            statewideRowsCache = rows.filter((r) => r.county === "Statewide");
+            shardCache.set("statewide.json", statewideRowsCache);
+          }
+        }
+        registerRows(rows);
+        shardCache.set(relPath, rows);
+        shardPromises.delete(relPath);
+        return rows;
+      })
+      .catch((err) => {
+        shardPromises.delete(relPath);
+        console.warn(`Shard fetch failed (${relPath}), falling back to /data.json:`, err);
+        return loadFullFallbackData().then(() => extractFromAll(relPath));
+      });
+    shardPromises.set(relPath, p);
+    return p;
+  }
+
+  function getTopCitySlug(city) {
+    if (!boot || !boot.topCityShards) return "";
+    if (Array.isArray(boot.topCityShards)) {
+      return boot.topCityShards.includes(city) ? toSlug(city) : "";
+    }
+    const v = boot.topCityShards[city];
+    if (!v) return "";
+    return typeof v === "string" ? v : toSlug(city);
+  }
+
+  function getCityCounties(city) {
+    if (!boot || !boot.cityToCounties) return null;
+    const raw = boot.cityToCounties[city];
+    if (!Array.isArray(raw) || !raw.length) return null;
+    const countiesList = (boot.facets && boot.facets.counties) || [];
+    return raw
+      .map((c) => (typeof c === "number" ? countiesList[c] : c))
+      .filter((c) => c && c !== "Statewide");
+  }
+
+  function planShardsForState(state) {
+    if (viewingSaved) {
+      if (savedIds.size === 0) return { mode: "saved-empty", paths: [], needStatewide: false };
+      let allLoaded = true;
+      for (const id of savedIds) {
+        if (!rowsById.has(id)) {
+          allLoaded = false;
+          break;
+        }
+      }
+      if (allLoaded) return { mode: "saved-local", paths: [], needStatewide: false };
+      return { mode: "all", paths: ["all.json"], needStatewide: false };
+    }
+
+    if (!state.placeValue && !state.bucket && !state.search && !refine.noSsn && !refine.onlySsn) {
+      return { mode: "home", paths: [], needStatewide: false };
+    }
+
+    if (state.placeValue === "Statewide") {
+      return { mode: "statewide", paths: ["statewide.json"], needStatewide: false };
+    }
+
+    if (state.placeValue && state.placeType === "county") {
+      if (!countySet.has(state.placeValue)) {
+        return { mode: "empty-place", paths: ["statewide.json"], needStatewide: true };
+      }
+      return {
+        mode: "county",
+        paths: [`counties/${toSlug(state.placeValue)}.json`, "statewide.json"],
+        needStatewide: true,
+      };
+    }
+
+    if (state.placeValue && state.placeType === "city") {
+      const topSlug = getTopCitySlug(state.placeValue);
+      if (topSlug) {
+        return {
+          mode: "city",
+          paths: [`cities/${topSlug}.json`, "statewide.json"],
+          needStatewide: true,
+        };
+      }
+      const counties = getCityCounties(state.placeValue);
+      if (counties && counties.length) {
+        const paths = counties.map((c) => `counties/${toSlug(c)}.json`);
+        paths.push("statewide.json");
+        return { mode: "city-counties", paths, needStatewide: true };
+      }
+      if (citySet.has(state.placeValue)) {
+        return { mode: "all", paths: ["all.json"], needStatewide: true };
+      }
+      return { mode: "empty-place", paths: ["statewide.json"], needStatewide: true };
+    }
+
+    if (!state.placeValue && state.bucket) {
+      return {
+        mode: "bucket",
+        paths: [`buckets/${toSlug(state.bucket)}.json`, "statewide.json"],
+        needStatewide: false,
+      };
+    }
+
+    return { mode: "all", paths: ["all.json"], needStatewide: false };
+  }
+
+  function mergeUniqueById(arrays) {
+    if (arrays.length === 1) return arrays[0];
+    const seen = new Set();
+    const out = [];
+    for (let a = 0; a < arrays.length; a++) {
+      const arr = arrays[a];
+      for (let i = 0; i < arr.length; i++) {
+        const r = arr[i];
+        if (!seen.has(r.id)) {
+          seen.add(r.id);
+          out.push(r);
+        }
+      }
+    }
+    return out;
+  }
+
+  function assemblePlanData(plan, loadedArrays) {
+    if (plan.mode === "home") return null;
+    if (plan.mode === "saved-empty") return { primary: [], statewide: [] };
+    if (plan.mode === "saved-local") {
+      const rows = [];
+      for (const id of savedIds) {
+        const r = rowsById.get(id);
+        if (r) rows.push(r);
+      }
+      return { primary: rows, statewide: [] };
+    }
+    if (plan.mode === "statewide") {
+      return { primary: loadedArrays[0] || [], statewide: [] };
+    }
+    if (plan.mode === "empty-place") {
+      return { primary: [], statewide: loadedArrays[0] || [] };
+    }
+    if (plan.mode === "county") {
+      return { primary: loadedArrays[0] || [], statewide: loadedArrays[1] || [] };
+    }
+    if (plan.mode === "city" || plan.mode === "city-counties") {
+      const sw = loadedArrays[loadedArrays.length - 1] || [];
+      const primaryParts = loadedArrays.slice(0, loadedArrays.length - 1);
+      primaryParts.push(sw);
+      return { primary: mergeUniqueById(primaryParts), statewide: sw };
+    }
+    if (plan.mode === "bucket") {
+      return { primary: mergeUniqueById(loadedArrays), statewide: [] };
+    }
+    return {
+      primary: loadedArrays[0] || [],
+      statewide: statewideRowsCache || [],
+    };
+  }
+
+  function getCachedRowsForPlan(plan) {
+    if (plan.mode === "home") return null;
+    if (plan.mode === "saved-empty" || plan.mode === "saved-local") {
+      return assemblePlanData(plan, []);
+    }
+    const arrays = new Array(plan.paths.length);
+    for (let i = 0; i < plan.paths.length; i++) {
+      const p = plan.paths[i];
+      if (shardCache.has(p)) {
+        arrays[i] = shardCache.get(p);
+      } else if (allRowsCache) {
+        arrays[i] = extractFromAll(p);
+      } else {
+        return undefined;
+      }
+    }
+    return assemblePlanData(plan, arrays);
+  }
+
+  function loadRowsForPlan(plan) {
+    const sync = getCachedRowsForPlan(plan);
+    if (sync !== undefined) return Promise.resolve(sync);
+    return Promise.all(plan.paths.map(fetchShard)).then((arrays) => assemblePlanData(plan, arrays));
+  }
+
+  /* ---------- Sharded Detail Loader (64 buckets + retryable fallback) ---------- */
+
+  function loadDetailsFallback() {
+    if (detailsFallbackCache) return Promise.resolve(detailsFallbackCache);
+    if (detailsFallbackPromise) return detailsFallbackPromise;
+    detailsFallbackPromise = fetch("/details.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data) => {
+        detailsFallbackCache = data || {};
+        detailsFallbackPromise = null;
+        return detailsFallbackCache;
+      })
+      .catch((err) => {
+        detailsFallbackPromise = null;
+        throw err;
+      });
+    return detailsFallbackPromise;
+  }
+
+  function loadDetailText(rowId) {
+    const keyStr = String(rowId);
+    if (detailsFallbackCache) {
+      return Promise.resolve(detailsFallbackCache[keyStr] || "");
+    }
+    const numId = Number(rowId);
+    if (!DATA_BASE || !Number.isFinite(numId)) {
+      return loadDetailsFallback().then((cache) => cache[keyStr] || "");
+    }
+    const shardKey = String(((numId % 64) + 64) % 64).padStart(2, "0");
+    if (detailShardCache.has(shardKey)) {
+      return Promise.resolve(detailShardCache.get(shardKey)[keyStr] || "");
+    }
+    let p = detailShardPromises.get(shardKey);
+    if (!p) {
+      p = fetch(`${DATA_BASE}/details/${shardKey}.json`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((data) => {
+          detailShardCache.set(shardKey, data || {});
+          detailShardPromises.delete(shardKey);
+          return data || {};
+        })
+        .catch((err) => {
+          detailShardPromises.delete(shardKey);
+          console.warn(`Detail shard ${shardKey} failed, falling back to /details.json:`, err);
+          return loadDetailsFallback();
+        });
+      detailShardPromises.set(shardKey, p);
+    }
+    return p.then((cache) => cache[keyStr] || "");
+  }
+
+  /* ---------- Translations (EN/ES) & Non-Destructive Scenarios ---------- */
+
+  function setLocalizedNode(el, esText) {
+    if (!el || el.hasAttribute("data-i18n")) return;
+    if (el.dataset.enText === undefined) el.dataset.enText = el.textContent;
+    el.textContent = currentLang === "es" ? esText : el.dataset.enText;
+  }
+
+  function syncScenariosLanguage() {
+    if (!scenariosGridEl) return;
+    const existing = scenariosGridEl.querySelectorAll(".scenario-card[data-scenario-bucket]");
+    if (existing.length > 0) {
+      if (currentLang === "en" && !scenariosGridEl.dataset.translated) return;
+      scenariosGridEl.dataset.translated = "1";
+      existing.forEach((card) => {
+        const sc = SCENARIO_BY_BUCKET[card.dataset.scenarioBucket];
+        if (!sc) return;
+        const href = currentLang === "es" ? sc.hrefEs : sc.hrefEn;
+        if (card.tagName === "A") card.setAttribute("href", href);
+        const strong = card.querySelector(".scenario-copy strong");
+        const sub = card.querySelector(".scenario-copy span");
+        if (strong) strong.textContent = currentLang === "es" ? sc.titleEs : sc.titleEn;
+        if (sub) sub.textContent = currentLang === "es" ? sc.subEs : sc.subEn;
+      });
+      return;
+    }
+    scenariosGridEl.innerHTML = SCENARIOS.map((sc) => `
+      <a class="scenario-card" href="${escapeHtml(currentLang === "es" ? sc.hrefEs : sc.hrefEn)}" data-scenario-bucket="${escapeHtml(sc.bucket)}" data-tone="${sc.tone}">
+        <span class="scenario-copy">
+          <strong>${escapeHtml(currentLang === "es" ? sc.titleEs : sc.titleEn)}</strong>
+          <span>${escapeHtml(currentLang === "es" ? sc.subEs : sc.subEn)}</span>
+        </span>
+        <span class="scenario-arrow">${useIc("arrow", 16)}</span>
+      </a>`).join("");
+  }
+
+  function translateStaticHomeChrome() {
+    const navLinks = document.querySelectorAll(".hero-nav a.nav-link");
+    navLinks.forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      if (href === "/start" || href === "/start?lang=es") {
+        setLocalizedNode(a, t("navStart"));
+        a.setAttribute("href", currentLang === "es" ? "/start?lang=es" : "/start");
+      } else if (href === "/guides") {
+        setLocalizedNode(a, t("navGuides"));
+      } else if (href === "/counties") {
+        setLocalizedNode(a, t("navCounties"));
+      }
+    });
+
+    const startBanner = document.querySelector(".start-banner");
+    if (startBanner) {
+      setLocalizedNode(startBanner.querySelector(".start-banner-kicker"), t("startKicker"));
+      setLocalizedNode(startBanner.querySelector("strong"), t("startTitle"));
+      setLocalizedNode(startBanner.querySelector("p"), t("startBody"));
+      const cta = startBanner.querySelector(".start-banner-cta");
+      if (cta) {
+        setLocalizedNode(cta, t("startCta"));
+        cta.setAttribute("href", currentLang === "es" ? "/start?lang=es" : "/start");
+      }
+    }
+
+    const faqSec = document.querySelector(".seo-faq");
+    if (faqSec) {
+      setLocalizedNode(faqSec.querySelector("h2"), t("faqHeading"));
+      const details = faqSec.querySelectorAll("details");
+      details.forEach((det, idx) => {
+        const item = ES_FAQ_FALLBACK[idx];
+        if (!item) return;
+        setLocalizedNode(det.querySelector("summary"), item.q);
+        setLocalizedNode(det.querySelector("p"), item.a);
+      });
+    }
+
+    document.querySelectorAll(".foot-dir-col h3").forEach((h3) => {
+      if (h3.hasAttribute("data-i18n")) return;
+      if (h3.dataset.enText === undefined) h3.dataset.enText = h3.textContent;
+      const es = ES_FOOT_HEADS[h3.dataset.enText];
+      if (es) h3.textContent = currentLang === "es" ? es : h3.dataset.enText;
+    });
+
+    const footMetaMap = {
+      "/start": "Comienza Aquí",
+      "/counties": "Los 100 Condados",
+      "/statewide": "Estatal NC",
+      "/guides": "Guías de Acción",
+      "/help/nc-dss-social-services": "DSS de NC",
+      "/help/no-ssn-required": "Ayuda Sin SSN",
+    };
+    document.querySelectorAll(".foot-bottom .meta a").forEach((a) => {
+      if (a.hasAttribute("data-i18n")) return;
+      const href = a.getAttribute("href") || "";
+      if (footMetaMap[href]) setLocalizedNode(a, footMetaMap[href]);
+    });
+
+    if (clearBtn && !clearBtn.hasAttribute("data-i18n-aria")) {
+      clearBtn.setAttribute("aria-label", t("btnClearAria"));
+    }
+    if (navSavedBtn && !navSavedBtn.hasAttribute("data-i18n-aria")) {
+      navSavedBtn.setAttribute("aria-label", t("navSavedAria"));
+    }
+    if (floatingSavedBtn && !floatingSavedBtn.hasAttribute("data-i18n-aria")) {
+      floatingSavedBtn.setAttribute("aria-label", t("floatingSavedAria"));
+    }
+    if (backToTopBtn && !backToTopBtn.hasAttribute("data-i18n-aria")) {
+      backToTopBtn.setAttribute("aria-label", t("backToTopAria"));
+    }
+  }
+
   function applyTranslations() {
     document.documentElement.lang = currentLang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
-      if (k) el.textContent = t(k);
+      if (k && I18N[currentLang] && I18N[currentLang][k] !== undefined) {
+        el.textContent = t(k);
+      }
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const k = el.getAttribute("data-i18n-aria");
+      if (k && I18N[currentLang] && I18N[currentLang][k] !== undefined) {
+        el.setAttribute("aria-label", t(k));
+      }
     });
     if (searchEl) searchEl.placeholder = t("searchPlaceholder");
 
@@ -610,20 +1432,9 @@
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    renderScenarios();
-  }
 
-  function renderScenarios() {
-    if (!scenariosGridEl) return;
-    scenariosGridEl.innerHTML = SCENARIOS.map((sc) => `
-      <button type="button" class="scenario-card" data-scenario-bucket="${escapeHtml(sc.bucket)}" data-tone="${sc.tone}">
-        <span class="scenario-icon">${ICONS[sc.icon] || ICONS.other}</span>
-        <span class="scenario-copy">
-          <strong>${escapeHtml(currentLang === "es" ? sc.titleEs : sc.titleEn)}</strong>
-          <span>${escapeHtml(currentLang === "es" ? sc.subEs : sc.subEn)}</span>
-        </span>
-        <span class="scenario-arrow">${ICONS.arrow}</span>
-      </button>`).join("");
+    syncScenariosLanguage();
+    translateStaticHomeChrome();
   }
 
   function syncSegmented(placeType) {
@@ -659,11 +1470,19 @@
 
   function readState() {
     return {
-      placeType: placeTypeEl.value,
-      placeValue: placeValueEl.value || "",
-      bucket: bucketEl.value || "",
+      placeType: placeTypeEl ? placeTypeEl.value : "city",
+      placeValue: placeValueEl ? placeValueEl.value || "" : "",
+      bucket: bucketEl ? bucketEl.value || "" : "",
       search: (searchEl && searchEl.value || "").trim(),
       lang: currentLang,
+      saved: viewingSaved,
+      refine: {
+        verified: refine.verified,
+        phone: refine.phone,
+        website: refine.website,
+        noSsn: refine.noSsn,
+        onlySsn: refine.onlySsn,
+      },
     };
   }
 
@@ -672,59 +1491,104 @@
     if (viewingSaved) {
       if (s.lang === "es") params.set("lang", "es");
       params.set("saved", "1");
-      return `?${params.toString()}`;
+    } else {
+      if (s.placeType !== "city") params.set("place", s.placeType);
+      if (s.placeValue) params.set(s.placeType, s.placeValue);
+      if (s.bucket) params.set("need", s.bucket);
+      if (s.search) params.set("q", s.search);
+      if (s.lang === "es") params.set("lang", "es");
     }
-    if (s.placeType !== "city") params.set("place", s.placeType);
-    if (s.placeValue) params.set(s.placeType, s.placeValue);
-    if (s.bucket) params.set("need", s.bucket);
-    if (s.search) params.set("q", s.search);
-    if (s.lang === "es") params.set("lang", "es");
+    if (refine.verified) params.set("verified", "1");
+    if (refine.phone) params.set("phone", "1");
+    if (refine.website) params.set("website", "1");
     if (refine.noSsn) params.set("nossn", "1");
+    if (refine.onlySsn) params.set("onlyssn", "1");
     const qs = params.toString();
     return qs ? `?${qs}` : "/";
   }
 
   function stateFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    const s = { placeType: "city", placeValue: "", bucket: "", search: "", lang: "en", saved: false };
-    if (params.get("place") === "county") s.placeType = "county";
-    s.placeValue = params.get(s.placeType) || "";
-    s.bucket = params.get("need") || "";
-    s.search = (params.get("q") || "").trim();
-    if (params.get("lang") === "es") s.lang = "es";
-    if (params.get("saved") === "1") s.saved = true;
-    refine.noSsn = params.get("nossn") === "1";
-    if (refine.noSsn) refine.onlySsn = false;
-    return s;
+    const placeType = params.get("place") === "county" ? "county" : "city";
+    const noSsn = params.get("nossn") === "1";
+    const onlySsn = !noSsn && params.get("onlyssn") === "1";
+    return {
+      placeType,
+      placeValue: params.get(placeType) || "",
+      bucket: params.get("need") || "",
+      search: (params.get("q") || "").trim(),
+      lang: params.get("lang") === "es" ? "es" : "en",
+      hasLangParam: params.has("lang"),
+      saved: params.get("saved") === "1",
+      refine: {
+        verified: params.get("verified") === "1",
+        phone: params.get("phone") === "1",
+        website: params.get("website") === "1" || params.get("web") === "1",
+        noSsn,
+        onlySsn,
+      },
+    };
   }
 
+  /* ---------- O(Facets) Boot-Based Facet Population ---------- */
+
   function computeFacetCounts(state) {
-    const placeKey = state.placeType === "county" ? "county" : "city";
     const buckets = Object.create(null);
     const places = Object.create(null);
+    if (!boot) return { buckets, places };
 
-    for (const r of dataset.rows) {
-      const matchesPlace = !state.placeValue || (r[placeKey] || "") === state.placeValue;
-      const matchesBucket = !state.bucket || (r.bucket || "") === state.bucket;
-      if (matchesPlace) {
-        const b = r.bucket || "Other";
-        buckets[b] = (buckets[b] || 0) + 1;
+    const map = state.placeType === "county" ? boot.countyBucketCounts : boot.cityBucketCounts;
+    const swCounts = boot.countyBucketCounts && boot.countyBucketCounts.Statewide;
+
+    if (map) {
+      if (state.placeType === "city" && state.placeValue === "Statewide" && swCounts) {
+        for (const b in swCounts) {
+          if (Object.prototype.hasOwnProperty.call(swCounts, b)) {
+            buckets[b] = swCounts[b];
+          }
+        }
       }
-      if (matchesBucket) {
-        const p = r[placeKey];
-        if (p) places[p] = (places[p] || 0) + 1;
+      for (const place in map) {
+        if (!Object.prototype.hasOwnProperty.call(map, place)) continue;
+        const bMap = map[place];
+        const matchesPlace = !state.placeValue || place === state.placeValue;
+        const skipStatewideCityBuckets = state.placeType === "city" && state.placeValue === "Statewide" && swCounts;
+        if (state.bucket) {
+          const n = bMap[state.bucket] || 0;
+          if (n > 0) places[place] = n;
+          if (matchesPlace && !skipStatewideCityBuckets) {
+            for (const b in bMap) {
+              if (Object.prototype.hasOwnProperty.call(bMap, b)) {
+                buckets[b] = (buckets[b] || 0) + bMap[b];
+              }
+            }
+          }
+        } else {
+          let placeTotal = 0;
+          for (const b in bMap) {
+            if (!Object.prototype.hasOwnProperty.call(bMap, b)) continue;
+            const n = bMap[b];
+            placeTotal += n;
+            if (matchesPlace && !skipStatewideCityBuckets) {
+              buckets[b] = (buckets[b] || 0) + n;
+            }
+          }
+          if (placeTotal > 0) places[place] = placeTotal;
+        }
       }
     }
+
     return { buckets, places };
   }
 
   function renderQuickPlaces(state) {
-    if (!quickPlaceChipsEl || !dataset) return;
+    if (!quickPlaceChipsEl || !boot) return;
     const list = state.placeType === "county" ? POPULAR_COUNTIES : POPULAR_CITIES;
-    const avail = new Set(state.placeType === "county" ? dataset.facets.counties : dataset.facets.cities);
+    const avail = state.placeType === "county" ? countySet : citySet;
     const chips = [];
 
-    for (const name of list) {
+    for (let i = 0; i < list.length; i++) {
+      const name = list[i];
       if (!avail.has(name)) continue;
       const active = !viewingSaved && state.placeValue === name ? " is-active" : "";
       chips.push(`<button type="button" class="chip${active}" data-quick-place="${escapeHtml(name)}">${escapeHtml(name)}</button>`);
@@ -734,28 +1598,13 @@
     quickPlaceChipsEl.innerHTML = chips.join("");
   }
 
-  function renderCategoryGrid(counts) {
-    if (!categoryGridEl || !dataset) return;
-    const html = dataset.facets.buckets.map((b) => {
-      const meta = CATEGORY_META[b] || { icon: "other", tone: "blue" };
-      const count = counts.buckets[b] || 0;
-      return `
-        <button type="button" class="cat-card" data-bucket="${escapeHtml(b)}" data-tone="${meta.tone}">
-          <span class="cat-icon">${ICONS[meta.icon] || ICONS.other}</span>
-          <span class="cat-body">
-            <span class="cat-top">
-              <span class="cat-title">${escapeHtml(catLabel(b))}</span>
-              <span class="cat-count">${count.toLocaleString()}</span>
-            </span>
-            <span class="cat-desc">${escapeHtml(catDesc(b))}</span>
-          </span>
-        </button>`;
-    });
-    categoryGridEl.innerHTML = html.join("");
-  }
+  function populateFacets(state, force) {
+    if (!boot || !placeValueEl || !bucketEl) return;
+    const facetKey = `${state.placeType}|${state.placeValue}|${state.bucket}|${currentLang}|${viewingSaved ? 1 : 0}`;
+    if (!force && facetKey === lastFacetKey) return;
+    lastFacetKey = facetKey;
 
-  function populateFacets(state) {
-    const facets = dataset.facets;
+    const facets = boot.facets;
     const counts = computeFacetCounts(state);
 
     syncSegmented(state.placeType);
@@ -765,18 +1614,22 @@
     }
 
     const fullList = state.placeType === "county" ? facets.counties : facets.cities;
-    const totalForPlaceholder = Object.values(counts.places).reduce((a, b) => a + b, 0);
+    let totalForPlaceholder = 0;
+    for (const k in counts.places) {
+      if (Object.prototype.hasOwnProperty.call(counts.places, k)) totalForPlaceholder += counts.places[k];
+    }
     const placeholder = state.placeType === "county"
       ? `${t("anyCounty")} (${totalForPlaceholder.toLocaleString()})`
       : `${t("anyCity")} (${totalForPlaceholder.toLocaleString()})`;
 
-    placeValueEl.innerHTML = "";
-    const empty = document.createElement("option");
-    empty.value = "";
-    empty.textContent = placeholder;
-    placeValueEl.appendChild(empty);
+    const placeFrag = document.createDocumentFragment();
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.textContent = placeholder;
+    placeFrag.appendChild(emptyOpt);
 
-    for (const v of fullList) {
+    for (let i = 0; i < fullList.length; i++) {
+      const v = fullList[i];
       const n = counts.places[v] || 0;
       if (n === 0 && v !== state.placeValue) continue;
       const o = document.createElement("option");
@@ -784,41 +1637,39 @@
       const label = v === "Statewide" ? t("statewideChip") : v;
       o.textContent = `${label} (${n})`;
       if (v === state.placeValue) o.selected = true;
-      placeValueEl.appendChild(o);
+      placeFrag.appendChild(o);
     }
+    placeValueEl.innerHTML = "";
+    placeValueEl.appendChild(placeFrag);
+    placeValueEl.value = state.placeValue;
 
-    bucketEl.innerHTML = "";
-    const totalAcross = Object.values(counts.buckets).reduce((a, b) => a + b, 0);
-    const any = document.createElement("option");
-    any.value = "";
-    any.textContent = `${t("anyNeed")} (${totalAcross.toLocaleString()})`;
-    bucketEl.appendChild(any);
+    let totalAcross = 0;
+    for (const k in counts.buckets) {
+      if (Object.prototype.hasOwnProperty.call(counts.buckets, k)) totalAcross += counts.buckets[k];
+    }
+    const bucketFrag = document.createDocumentFragment();
+    const anyOpt = document.createElement("option");
+    anyOpt.value = "";
+    anyOpt.textContent = `${t("anyNeed")} (${totalAcross.toLocaleString()})`;
+    bucketFrag.appendChild(anyOpt);
 
-    for (const b of facets.buckets) {
+    for (let i = 0; i < facets.buckets.length; i++) {
+      const b = facets.buckets[i];
       const n = counts.buckets[b] || 0;
       if (n === 0 && b !== state.bucket) continue;
       const o = document.createElement("option");
       o.value = b;
       o.textContent = `${catLabel(b)} (${n})`;
-      bucketEl.appendChild(o);
+      bucketFrag.appendChild(o);
     }
+    bucketEl.innerHTML = "";
+    bucketEl.appendChild(bucketFrag);
     bucketEl.value = state.bucket;
 
     renderQuickPlaces(state);
-    renderCategoryGrid(counts);
   }
 
-  function normText(s) {
-    if (!s) return "";
-    return String(s)
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-  }
-
-  function escapeRegex(s) {
-    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
+  /* ---------- Hot-Path Search, Scoring, Schwartzian Sort & Clone Dedup ---------- */
 
   const SHORT_EXACT_WORDS = new Set([
     "gas", "cip", "wic", "ebt", "fns", "dss", "bed", "beds", "pad", "pads",
@@ -994,27 +1845,22 @@
   function buildGroupRegex(terms, isRawToken) {
     const parts = [];
     const seen = new Set();
-    for (const raw of terms) {
-      const term = normText(raw).trim();
+    for (let i = 0; i < terms.length; i++) {
+      const term = normText(terms[i]).trim();
       if (!term || seen.has(term)) continue;
       seen.add(term);
       const esc = escapeRegex(term);
       if (isRawToken) {
-        if (SHORT_EXACT_WORDS.has(term)) {
-          parts.push(`\\b${esc}\\b`);
-        } else if (term.length <= 3) {
-          parts.push(`\\b${esc}`);
-        } else {
-          parts.push(esc);
-        }
+        if (SHORT_EXACT_WORDS.has(term)) parts.push(`\\b${esc}\\b`);
+        else if (term.length <= 3) parts.push(`\\b${esc}`);
+        else parts.push(esc);
       } else if (SHORT_EXACT_WORDS.has(term) || (term.indexOf(" ") === -1 && term.length <= 4)) {
         parts.push(`\\b${esc}\\b`);
       } else {
         parts.push(`\\b${esc}`);
       }
     }
-    if (!parts.length) return null;
-    return new RegExp(parts.join("|"));
+    return parts.length ? new RegExp(parts.join("|")) : null;
   }
 
   function compileSearchQuery(rawQuery) {
@@ -1029,7 +1875,9 @@
     let phoneDigits = "";
     let zip = "";
 
-    for (const [phrase, terms] of SEARCH_PHRASES) {
+    for (let i = 0; i < SEARCH_PHRASES.length; i++) {
+      const phrase = SEARCH_PHRASES[i][0];
+      const terms = SEARCH_PHRASES[i][1];
       const phraseRe = new RegExp(`(?:^|[\\s,/()]+)${escapeRegex(phrase)}(?=$|[\\s,/()]+)`);
       if (phraseRe.test(remaining)) {
         const re = buildGroupRegex([phrase].concat(terms), false);
@@ -1042,7 +1890,8 @@
     const meaningful = rawTokens.filter((tok) => !SEARCH_STOPWORDS.has(tok));
     const finalTokens = meaningful.length > 0 || groups.length > 0 ? meaningful : rawTokens;
 
-    for (const tok of finalTokens) {
+    for (let i = 0; i < finalTokens.length; i++) {
+      const tok = finalTokens[i];
       if (/^\d{7,11}$/.test(tok)) {
         const digits = tok.length === 11 && tok[0] === "1" ? tok.slice(1) : tok;
         phoneDigits = digits;
@@ -1059,37 +1908,30 @@
       }
     }
 
-    return { rawNorm, groups, phoneDigits, zip };
+    const exactRe = rawNorm.length >= 2 && SHORT_EXACT_WORDS.has(rawNorm)
+      ? new RegExp(`\\b${escapeRegex(rawNorm)}\\b`)
+      : null;
+    const singleRawOnly = groups.length === 1 && groups[0].type === "raw" && groups[0].raw === rawNorm;
+
+    return { rawNorm, exactRe, singleRawOnly, groups, phoneDigits, zip };
   }
 
   function precomputeSearchIndex(rows) {
+    if (!rows || !rows.length || indexedRows.has(rows)) return;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      r._idx = i;
+      if (r._search !== undefined) continue;
+      if (r._idx === undefined) r._idx = nextRowIdx++;
       const digits = r.phone ? String(r.phone).replace(/\D/g, "") : "";
       const digits10 = digits.length === 11 && digits[0] === "1" ? digits.slice(1) : digits;
       r._phoneDigits = digits10 ? (digits !== digits10 ? `${digits} ${digits10}` : digits10) : "";
       r._zipStr = r.zip ? String(r.zip).padStart(5, "0").slice(0, 5) : "";
-      r._nameNorm = normText([r.agency, r.program].filter(Boolean).join(" "));
+      r._nameNorm = normText(r.program ? `${r.agency || ""} ${r.program}` : (r.agency || ""));
       r._bucketNorm = normText(r.bucket || "");
-      r._locNorm = normText([r.city, r.county, r._zipStr].filter(Boolean).join(" "));
-      r._search = normText([
-        r.agency,
-        r.program,
-        r.bucket,
-        r.address,
-        r.city,
-        r.county,
-        r._zipStr,
-        r.eligibility,
-        r.schedule,
-        r.apply,
-        r.documents,
-        r.notes,
-        r.phone,
-        r._phoneDigits,
-      ].filter(Boolean).join(" "));
+      r._locNorm = normText(`${r.city || ""} ${r.county || ""} ${r._zipStr}`);
+      r._search = `${r._nameNorm} ${r._bucketNorm} ${normText(r.address)} ${r._locNorm} ${normText(r.eligibility)} ${normText(r.schedule)} ${normText(r.apply)} ${normText(r.documents)} ${normText(r.notes)} ${normText(r.phone)} ${r._phoneDigits}`;
     }
+    indexedRows.add(rows);
   }
 
   function matchesSearch(r, compiled) {
@@ -1118,12 +1960,17 @@
       score += 90;
     }
     if (compiled.rawNorm.length >= 2) {
-      const exactRe = SHORT_EXACT_WORDS.has(compiled.rawNorm)
-        ? new RegExp(`\\b${escapeRegex(compiled.rawNorm)}\\b`)
-        : null;
-      if (exactRe ? exactRe.test(r._nameNorm) : r._nameNorm.indexOf(compiled.rawNorm) !== -1) score += 60;
-      else if (exactRe ? exactRe.test(r._locNorm) : r._locNorm.indexOf(compiled.rawNorm) !== -1) score += 50;
-      else if (exactRe ? exactRe.test(r._search) : r._search.indexOf(compiled.rawNorm) !== -1) score += 35;
+      const exactRe = compiled.exactRe;
+      if (exactRe ? exactRe.test(r._nameNorm) : r._nameNorm.indexOf(compiled.rawNorm) !== -1) {
+        score += 60;
+      } else if (exactRe ? exactRe.test(r._locNorm) : r._locNorm.indexOf(compiled.rawNorm) !== -1) {
+        score += 50;
+      } else if (
+        compiled.singleRawOnly ||
+        (exactRe ? exactRe.test(r._search) : r._search.indexOf(compiled.rawNorm) !== -1)
+      ) {
+        score += 35;
+      }
     }
     for (let i = 0; i < compiled.groups.length; i++) {
       const g = compiled.groups[i];
@@ -1134,12 +1981,51 @@
     return score;
   }
 
-  function requiresSSN(r) {
-    return Boolean(r && (r.requires_ssn || (r.documents && SSN_RE.test(r.documents))));
+  function schwartzianSort(rows, compiled) {
+    if (!compiled || rows.length <= 1) return rows;
+    const n = rows.length;
+    const scored = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const r = rows[i];
+      scored[i] = { r, s: scoreSearch(r, compiled), idx: r._idx || 0 };
+    }
+    scored.sort((a, b) => (b.s - a.s) || (a.idx - b.idx));
+    for (let i = 0; i < n; i++) rows[i] = scored[i].r;
+    return rows;
+  }
+
+  function rowPhone10(r) {
+    if (r._phone10 !== undefined) return r._phone10;
+    const digits = r.phone ? String(r.phone).replace(/\D/g, "") : "";
+    const p10 = digits.length === 11 && digits[0] === "1" ? digits.slice(1) : digits.slice(0, 10);
+    r._phone10 = p10;
+    return p10;
+  }
+
+  function rowAgencyKey(r) {
+    if (r._agencyKey !== undefined) return r._agencyKey;
+    const k = normText(r.agency || "").replace(/[^a-z0-9]+/g, " ").trim();
+    r._agencyKey = k;
+    return k;
+  }
+
+  function deduplicateRegionalClones(rows) {
+    if (rows.length <= 1) return rows;
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const key = `${rowAgencyKey(r)}|${rowPhone10(r)}|${r.bucket || ""}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(r);
+      }
+    }
+    return out;
   }
 
   function matchesRefine(r) {
-    if (refine.verified && r.last_verified !== dataset.generated_at) return false;
+    if (refine.verified && !isVerified(r)) return false;
     if (refine.phone && !telHref(r.phone)) return false;
     if (refine.website && !ensureProtocol(r.website)) return false;
     if (refine.noSsn && requiresSSN(r)) return false;
@@ -1147,84 +2033,63 @@
     return true;
   }
 
-  function filterRows(state) {
+  function filterRows(state, primaryRows, compiled) {
     if (viewingSaved) {
-      return dataset.rows.filter((r) => savedIds.has(r.id) && matchesRefine(r));
+      return primaryRows.filter((r) => savedIds.has(r.id) && matchesRefine(r));
     }
-    if (!state.placeValue && !state.bucket && !state.search && !refine.noSsn && !refine.onlySsn) return null;
+    if (!state.placeValue && !state.bucket && !state.search && !refine.noSsn && !refine.onlySsn) {
+      return null;
+    }
+    if (compiled) precomputeSearchIndex(primaryRows);
+
+    const isStatewideSel = state.placeValue === "Statewide";
     const placeKey = state.placeType === "county" ? "county" : "city";
-    const compiled = compileSearchQuery(state.search);
-    const matched = dataset.rows.filter((r) => {
-      if (state.placeValue && (r[placeKey] || "") !== state.placeValue) return false;
-      if (state.bucket && (r.bucket || "") !== state.bucket) return false;
-      if (!matchesSearch(r, compiled)) return false;
-      if (!matchesRefine(r)) return false;
-      return true;
-    });
+    const matched = [];
+    for (let i = 0; i < primaryRows.length; i++) {
+      const r = primaryRows[i];
+      if (state.placeValue) {
+        if (isStatewideSel) {
+          if (r.county !== "Statewide") continue;
+        } else if ((r[placeKey] || "") !== state.placeValue) {
+          continue;
+        }
+      }
+      if (state.bucket && (r.bucket || "") !== state.bucket) continue;
+      if (compiled && !matchesSearch(r, compiled)) continue;
+      if (!matchesRefine(r)) continue;
+      matched.push(r);
+    }
+
     if (compiled && matched.length > 1) {
-      matched.sort((a, b) => (scoreSearch(b, compiled) - scoreSearch(a, compiled)) || (a._idx - b._idx));
+      schwartzianSort(matched, compiled);
+    }
+
+    const shouldDedupe = !state.placeValue || (state.placeType === "city" && !isStatewideSel);
+    return shouldDedupe ? deduplicateRegionalClones(matched) : matched;
+  }
+
+  function filterStatewideSupplement(state, swRows, compiled, primaryIds) {
+    if (viewingSaved || !state.placeValue || state.placeValue === "Statewide" || !swRows || !swRows.length) {
+      return [];
+    }
+    if (compiled) precomputeSearchIndex(swRows);
+    const matched = [];
+    for (let i = 0; i < swRows.length; i++) {
+      const r = swRows[i];
+      if (r.county !== "Statewide") continue;
+      if (primaryIds && primaryIds.has(r.id)) continue;
+      if (state.bucket && (r.bucket || "") !== state.bucket) continue;
+      if (compiled && !matchesSearch(r, compiled)) continue;
+      if (!matchesRefine(r)) continue;
+      matched.push(r);
+    }
+    if (compiled && matched.length > 1) {
+      schwartzianSort(matched, compiled);
     }
     return matched;
   }
 
-  function filterStatewideSupplement(state) {
-    if (viewingSaved || !state.placeValue || state.placeValue === "Statewide") return [];
-    const compiled = compileSearchQuery(state.search);
-    const matched = dataset.rows.filter((r) => {
-      if (r.county !== "Statewide" && r.city !== "Statewide") return false;
-      if (state.bucket && (r.bucket || "") !== state.bucket) return false;
-      if (!matchesSearch(r, compiled)) return false;
-      if (!matchesRefine(r)) return false;
-      return true;
-    });
-    if (compiled && matched.length > 1) {
-      matched.sort((a, b) => (scoreSearch(b, compiled) - scoreSearch(a, compiled)) || (a._idx - b._idx));
-    }
-    return matched;
-  }
-
-  function flagFor(notes, noContact) {
-    if (noContact) return "caution";
-    if (!notes) return null;
-    const n = notes.toLowerCase();
-    if (n.includes("critical") || n.includes("safety-critical")) return "critical";
-    if (
-      n.includes("phone confirmation") ||
-      n.includes("recommend phone") ||
-      n.includes("unreachable") ||
-      n.includes("no longer active") ||
-      n.includes("dead") ||
-      n.includes("waitlist") ||
-      n.includes("closed") ||
-      n.includes("audit ")
-    ) return "caution";
-    return null;
-  }
-
-  const SHORT_CODES = new Set(["211", "311", "411", "511", "611", "711", "811", "911", "988"]);
-  function telHref(phone) {
-    if (!phone) return null;
-    const digits = String(phone).replace(/\D/g, "");
-    if (SHORT_CODES.has(digits)) return `tel:${digits}`;
-    if (digits.length < 7) return null;
-    return `tel:${digits.length === 10 ? "+1" + digits : digits}`;
-  }
-
-  function mapsHref(addr, city, zip) {
-    if (!addr || city === "Statewide") return null;
-    const parts = [addr, city, "NC", zip].filter(Boolean);
-    if (!parts.length) return null;
-    const q = encodeURIComponent(parts.join(", "));
-    return `https://www.google.com/maps/search/?api=1&query=${q}`;
-  }
-
-  function ensureProtocol(url) {
-    if (!url) return null;
-    const stripped = String(url).trim().replace(/^https?:\/\//i, "");
-    if (/\s/.test(stripped)) return null;
-    if (!/^[\w.-]+\.[a-z]{2,}/i.test(stripped)) return null;
-    return /^https?:\/\//i.test(url) ? url : `https://${stripped}`;
-  }
+  /* ---------- Formatting & Card Rendering (Sprite Icons, 40/page) ---------- */
 
   function formatVerifiedDate(s) {
     if (!s) return "";
@@ -1244,14 +2109,16 @@
     const lines = [formatAgencyName(row.agency)];
     if (row.program) lines.push(row.program);
     const addr = [row.address, row.city && row.city !== "Statewide" ? row.city : null, row.zip].filter(Boolean).join(", ");
-    if (addr) lines.push(`Address: ${addr}`);
-    if (row.phone) lines.push(`Phone: ${row.phone}`);
-    if (row.schedule) lines.push(`Hours: ${row.schedule}`);
-    if (row.website) lines.push(`Website: ${ensureProtocol(row.website) || row.website}`);
+    if (addr) lines.push(`${t("shareAddr")} ${addr}`);
+    if (row.phone) lines.push(`${t("sharePhone")} ${row.phone}`);
+    if (row.schedule) lines.push(`${t("shareHours")} ${row.schedule}`);
+    const web = ensureProtocol(row.website);
+    if (web) lines.push(`${t("shareWeb")} ${web}`);
     return lines.join("\n");
   }
 
   function cardHTML(r) {
+    const idEsc = escapeHtml(r.id);
     const displayName = formatAgencyName(r.agency);
     const agencyEsc = escapeHtml(displayName);
     const tel = telHref(r.phone);
@@ -1262,20 +2129,20 @@
     const flagAttr = flag ? `data-flag="${flag}"` : "";
     const needsSsn = requiresSSN(r);
     const ssnAttr = needsSsn ? ' data-ssn="true"' : "";
-    const isStatewide = r.county === "Statewide" || r.city === "Statewide";
-    const isFresh = dataset && r.last_verified === dataset.generated_at && !flag;
+    const isStatewide = r.county === "Statewide";
+    const isFresh = isVerified(r) && !flag;
     const isSaved = savedIds.has(r.id);
     const meta = CATEGORY_META[r.bucket] || { tone: "blue" };
 
     const badges = [`<span class="badge" data-tone="${meta.tone}">${escapeHtml(catLabel(r.bucket || "Other"))}</span>`];
     if (needsSsn) {
-      badges.push(`<span class="badge badge-ssn">${ICONS.ssnCheck}<span>${escapeHtml(t("ssnBadge"))}</span></span>`);
+      badges.push(`<span class="badge badge-ssn">${useIc("ok", 13)}<span>${escapeHtml(t("ssnBadge"))}</span></span>`);
     }
     if (isStatewide) {
       badges.push(`<span class="badge badge-statewide">${escapeHtml(t("statewideBadge"))}</span>`);
     }
     if (isFresh) {
-      badges.push(`<span class="badge badge-verified">${ICONS.verifiedCheck}<span>${escapeHtml(t("verifiedBadge"))}</span></span>`);
+      badges.push(`<span class="badge badge-verified">${useIc("ok", 12)}<span>${escapeHtml(t("verifiedBadge"))}</span></span>`);
     }
     if (r.program && r.program !== r.bucket) {
       badges.push(`<span class="badge badge-prog">${escapeHtml(r.program)}</span>`);
@@ -1289,38 +2156,42 @@
       ? `<span class="county-tag">${escapeHtml(r.county)} ${currentLang === "es" ? "Co." : "County"}</span>`
       : "";
 
+    const elig = cleanField(r.eligibility);
+    const docs = cleanField(r.documents);
+    const apply = cleanField(r.apply);
+
     const rowsHtml = [];
     if (r.schedule) {
-      rowsHtml.push(`<div class="row"><span class="row-icon">${ICONS.clock}</span><span class="row-text">${escapeHtml(r.schedule)}</span></div>`);
+      rowsHtml.push(`<div class="row"><span class="row-icon">${useIc("clock", 16)}</span><span class="row-text">${escapeHtml(r.schedule)}</span></div>`);
     }
-    if (r.eligibility || needsSsn) {
+    if (elig || needsSsn) {
       const ssnTag = needsSsn
-        ? `<span class="ssn-check-tag">${ICONS.ssnCheck}<span>${escapeHtml(t("ssnWhoTag"))}</span></span>`
+        ? `<span class="ssn-check-tag">${useIc("ok", 13)}<span>${escapeHtml(t("ssnWhoTag"))}</span></span>`
         : "";
-      const eligText = r.eligibility ? ` ${escapeHtml(r.eligibility)}` : "";
-      rowsHtml.push(`<div class="row row-who${needsSsn ? " is-ssn" : ""}"><span class="row-icon">${ICONS.check}</span><span class="row-text"><strong>${escapeHtml(t("whoLabel"))}</strong>${eligText}${ssnTag}</span></div>`);
+      const eligText = elig ? ` ${escapeHtml(elig)}` : "";
+      rowsHtml.push(`<div class="row row-who${needsSsn ? " is-ssn" : ""}"><span class="row-icon">${useIc("check", 16)}</span><span class="row-text"><strong>${escapeHtml(t("whoLabel"))}</strong>${eligText}${ssnTag}</span></div>`);
     }
-    if (r.documents && r.documents !== "None") {
-      rowsHtml.push(`<div class="row row-docs${needsSsn ? " is-ssn" : ""}"><span class="row-icon">${ICONS.doc}</span><span class="row-text"><strong>${escapeHtml(t("bringLabel"))}</strong> ${escapeHtml(r.documents)}</span></div>`);
+    if (docs) {
+      rowsHtml.push(`<div class="row row-docs${needsSsn ? " is-ssn" : ""}"><span class="row-icon">${useIc("doc", 16)}</span><span class="row-text"><strong>${escapeHtml(t("bringLabel"))}</strong> ${escapeHtml(docs)}</span></div>`);
     }
-    if (r.apply) {
-      rowsHtml.push(`<div class="row"><span class="row-icon">${ICONS.arrow}</span><span class="row-text"><strong>${escapeHtml(t("howLabel"))}</strong> ${escapeHtml(r.apply)}</span></div>`);
+    if (apply) {
+      rowsHtml.push(`<div class="row"><span class="row-icon">${useIc("arrow", 16)}</span><span class="row-text"><strong>${escapeHtml(t("howLabel"))}</strong> ${escapeHtml(apply)}</span></div>`);
     }
 
     const ctas = [];
     if (tel) {
-      ctas.push(`<a class="cta" href="${tel}" aria-label="${escapeHtml(t("callBtn"))} ${agencyEsc} ${escapeHtml(r.phone)}">${ICONS.phone}<span>${escapeHtml(t("callBtn"))} ${escapeHtml(r.phone)}</span></a>`);
+      ctas.push(`<a class="cta" href="${escapeHtml(tel)}" aria-label="${escapeHtml(t("callBtn"))} ${agencyEsc} ${escapeHtml(r.phone)}">${useIc("phone", 16)}<span>${escapeHtml(t("callBtn"))} ${escapeHtml(r.phone)}</span></a>`);
     }
     if (noContact) {
-      ctas.unshift(`<a class="cta" href="tel:211">${ICONS.phone}<span>${escapeHtml(t("call211Btn"))}</span></a>`);
+      ctas.unshift(`<a class="cta" href="tel:211">${useIc("phone", 16)}<span>${escapeHtml(t("call211Btn"))}</span></a>`);
     }
     if (map) {
-      ctas.push(`<a class="cta alt" href="${map}" target="_blank" rel="noopener">${ICONS.pin}<span>${escapeHtml(t("directionsBtn"))}</span></a>`);
+      ctas.push(`<a class="cta alt" href="${escapeHtml(map)}" data-action="directions" target="_blank" rel="noopener">${useIc("pin", 15)}<span>${escapeHtml(t("directionsBtn"))}</span></a>`);
     }
     if (web) {
-      ctas.push(`<a class="cta alt" href="${escapeHtml(web)}" target="_blank" rel="noopener">${ICONS.globe}<span>${escapeHtml(t("websiteBtn"))}</span></a>`);
+      ctas.push(`<a class="cta alt" href="${escapeHtml(web)}" target="_blank" rel="noopener">${useIc("globe", 16)}<span>${escapeHtml(t("websiteBtn"))}</span></a>`);
     }
-    ctas.push(`<button type="button" class="cta alt share-btn" data-share-id="${r.id}" aria-label="${escapeHtml(t("shareBtn"))} ${agencyEsc}">${ICONS.share}<span>${escapeHtml(t("shareBtn"))}</span></button>`);
+    ctas.push(`<button type="button" class="cta alt share-btn" data-share-id="${idEsc}" aria-label="${escapeHtml(t("shareBtn"))} ${agencyEsc}">${useIc("share", 16)}<span>${escapeHtml(t("shareBtn"))}</span></button>`);
 
     let notesText = r.notes || "";
     if (noContact) {
@@ -1336,7 +2207,7 @@
       : "";
 
     const dataAttrs = [
-      `data-listing-id="${r.id}"`,
+      `data-listing-id="${idEsc}"`,
       r.county ? `data-county="${escapeHtml(r.county)}"` : "",
       r.city ? `data-city="${escapeHtml(r.city)}"` : "",
       r.bucket ? `data-bucket="${escapeHtml(r.bucket)}"` : "",
@@ -1347,21 +2218,21 @@
       <header class="card-head">
         <div class="card-top-row">
           <div class="card-badges">${badges.join("")}</div>
-          <button type="button" class="save-btn${isSaved ? " is-saved" : ""}" data-save-id="${r.id}" aria-pressed="${isSaved ? "true" : "false"}" aria-label="${escapeHtml(isSaved ? t("unsaveAria") : t("saveAria"))}">${ICONS.bookmark}</button>
+          <button type="button" class="save-btn${isSaved ? " is-saved" : ""}" data-save-id="${idEsc}" aria-pressed="${isSaved ? "true" : "false"}" aria-label="${escapeHtml(isSaved ? t("unsaveAria") : t("saveAria"))}">${useIc("bookmark", 17, 'fill="none"')}</button>
         </div>
         <h3 class="card-name">${agencyEsc}</h3>
-        <div class="card-loc">${ICONS.pin}<span class="card-loc-text"><span>${loc}</span>${countyTag ? ` ${countyTag}` : ""}</span></div>
+        <div class="card-loc">${useIc("pin", 15)}<span class="card-loc-text"><span>${loc}</span>${countyTag ? ` ${countyTag}` : ""}</span></div>
       </header>
       ${rowsHtml.length ? `<div class="card-rows">${rowsHtml.join("")}</div>` : ""}
       <div class="cta-row">${ctas.join("")}</div>
       ${notesHtml}
       <div class="card-foot">
-        <button class="expand-toggle" type="button" aria-expanded="false" data-row-id="${r.id}"><span>${escapeHtml(t("detailsOpen"))}</span>${ICONS.chevron}</button>
+        <button class="expand-toggle" type="button" aria-expanded="false" data-row-id="${idEsc}"><span>${escapeHtml(t("detailsOpen"))}</span>${useIc("chevron", 15)}</button>
         ${verified}
-        <button type="button" class="report-outdated-btn seo-flag-btn" data-listing-id="${r.id}" data-agency="${agencyEsc}" aria-expanded="false">${escapeHtml(t("reportOutdated"))}</button>
+        <button type="button" class="report-outdated-btn seo-flag-btn" data-listing-id="${idEsc}" data-agency="${agencyEsc}" aria-expanded="false">${escapeHtml(t("reportOutdated"))}</button>
       </div>
       <div class="detail">
-        <p data-detail-for="${r.id}"><em>${escapeHtml(t("loadingShort"))}</em></p>
+        <p data-detail-for="${idEsc}"><em>${escapeHtml(t("loadingShort"))}</em></p>
       </div>
     </article>`;
   }
@@ -1392,7 +2263,7 @@
     if (viewingSaved) {
       parts.push(t("savedHeading"));
     } else {
-      if (state.placeValue) parts.push(state.placeValue === "Statewide" ? "Statewide NC" : state.placeValue);
+      if (state.placeValue) parts.push(state.placeValue === "Statewide" ? t("statewideBadge") : state.placeValue);
       if (state.bucket) parts.push(catLabel(state.bucket));
       if (state.search) parts.push(`"${state.search}"`);
     }
@@ -1400,8 +2271,8 @@
       year: "numeric", month: "short", day: "numeric",
     });
     printHeaderEl.innerHTML = `
-      <h2>NC Resources — ${escapeHtml(parts.join(" · ") || "North Carolina Directory")} (${count})</h2>
-      <p>nc-resources.org · Printed ${escapeHtml(today)} · Please call agencies before visiting · 24/7 referrals: 2-1-1 · Crisis: 988 · Emergency: 911</p>`;
+      <h2>NC Resources — ${escapeHtml(parts.join(" · ") || t("printDirectoryName"))} (${count})</h2>
+      <p>${escapeHtml(t("printMetaPrefix"))} ${escapeHtml(today)} · ${escapeHtml(t("printMetaSuffix"))}</p>`;
   }
 
   function loadMoreMarkup(remaining) {
@@ -1410,8 +2281,9 @@
     return `<div class="load-more-wrap"><button type="button" class="load-more-btn" data-load-more="true">${escapeHtml(t("showMore"))} (+${nextBatch.toLocaleString()} · ${remaining.toLocaleString()} ${escapeHtml(t("remainingLabel"))})</button></div>`;
   }
 
-  function renderMoreResults(expandAll) {
+  function renderMoreResults(expandAll, focusNewCard) {
     if (!activeRenderedRows.length || renderedCount >= activeRenderedRows.length) return;
+    const firstNewIdx = renderedCount;
     const existingWrap = resultsEl.querySelector(".load-more-wrap");
     if (existingWrap) existingWrap.remove();
     const nextEnd = expandAll
@@ -1420,32 +2292,60 @@
     const chunkHtml = activeRenderedRows.slice(renderedCount, nextEnd).map(cardHTML).join("");
     renderedCount = nextEnd;
     resultsEl.insertAdjacentHTML("beforeend", chunkHtml + loadMoreMarkup(activeRenderedRows.length - renderedCount));
+    if (focusNewCard) {
+      const cards = resultsEl.querySelectorAll(".card");
+      const firstNew = cards[firstNewIdx];
+      if (firstNew) {
+        firstNew.setAttribute("tabindex", "-1");
+        firstNew.focus();
+      }
+    }
   }
 
-  function render(state) {
+  function renderWithLoadedData(state, loaded) {
     updateSavedBadges();
     syncRefineButtons();
-    const rows = filterRows(state);
+
+    if (loaded === null) {
+      activeRenderedRows = [];
+      renderedCount = 0;
+      if (homeDiscoveryEl) homeDiscoveryEl.classList.remove("is-hidden");
+      if (toolbarEl) toolbarEl.classList.add("is-hidden");
+      if (statewideSectionEl) statewideSectionEl.classList.add("is-hidden");
+      if (copyListBtn) copyListBtn.classList.add("is-hidden");
+      if (resultsEl) resultsEl.innerHTML = "";
+      if (statewideListEl) statewideListEl.innerHTML = "";
+      if (statusEl) statusEl.innerHTML = "";
+      return;
+    }
+
+    const compiled = state.search ? compileSearchQuery(state.search) : null;
+    const rows = filterRows(state, loaded.primary, compiled);
 
     if (rows === null) {
       activeRenderedRows = [];
       renderedCount = 0;
-      homeDiscoveryEl.classList.remove("is-hidden");
-      toolbarEl.classList.add("is-hidden");
-      statewideSectionEl.classList.add("is-hidden");
+      if (homeDiscoveryEl) homeDiscoveryEl.classList.remove("is-hidden");
+      if (toolbarEl) toolbarEl.classList.add("is-hidden");
+      if (statewideSectionEl) statewideSectionEl.classList.add("is-hidden");
       if (copyListBtn) copyListBtn.classList.add("is-hidden");
-      resultsEl.innerHTML = "";
-      statewideListEl.innerHTML = "";
-      statusEl.innerHTML = "";
+      if (resultsEl) resultsEl.innerHTML = "";
+      if (statewideListEl) statewideListEl.innerHTML = "";
+      if (statusEl) statusEl.innerHTML = "";
       return;
     }
 
-    homeDiscoveryEl.classList.add("is-hidden");
-    toolbarEl.classList.remove("is-hidden");
+    if (homeDiscoveryEl) homeDiscoveryEl.classList.add("is-hidden");
+    if (toolbarEl) toolbarEl.classList.remove("is-hidden");
     if (copyListBtn) copyListBtn.classList.toggle("is-hidden", !viewingSaved || rows.length === 0);
     renderActivePills(state);
 
-    const statewideExtra = filterStatewideSupplement(state);
+    let primaryIds = null;
+    if (loaded.statewide && loaded.statewide.length && rows.length) {
+      primaryIds = new Set();
+      for (let i = 0; i < rows.length; i++) primaryIds.add(rows[i].id);
+    }
+    const statewideExtra = filterStatewideSupplement(state, loaded.statewide, compiled, primaryIds);
 
     if (viewingSaved) {
       const word = rows.length === 1 ? t("agencySingular") : t("agencyPlural");
@@ -1471,13 +2371,23 @@
     if (rows.length === 0) {
       activeRenderedRows = [];
       renderedCount = 0;
-      resultsEl.innerHTML = viewingSaved
-        ? `<div class="empty"><p><strong>${escapeHtml(t("savedHeading"))}</strong></p><p>${escapeHtml(t("savedEmpty"))}</p></div>`
-        : `<div class="empty">
-            <p><strong>${escapeHtml(t("noMatchesTitle"))}</strong></p>
-            <p>${escapeHtml(t("noMatchesBody"))}</p>
-            <p>${escapeHtml(t("noMatches211"))} <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+      if (viewingSaved) {
+        if (savedIds.size === 0) {
+          resultsEl.innerHTML = `<div class="empty"><p><strong>${escapeHtml(t("savedHeading"))}</strong></p><p>${escapeHtml(t("savedEmpty"))}</p></div>`;
+        } else {
+          resultsEl.innerHTML = `<div class="empty">
+            <p><strong>${escapeHtml(t("savedHeading"))} (${savedIds.size})</strong></p>
+            <p>${escapeHtml(t("savedFilteredEmpty"))}</p>
+            <p><button type="button" class="tool-btn tool-btn-primary" data-clear-refine="true">${escapeHtml(t("resetRefineBtn"))}</button></p>
           </div>`;
+        }
+      } else {
+        resultsEl.innerHTML = `<div class="empty">
+          <p><strong>${escapeHtml(t("noMatchesTitle"))}</strong></p>
+          <p>${escapeHtml(t("noMatchesBody"))}</p>
+          <p>${escapeHtml(t("noMatches211"))} <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+        </div>`;
+      }
     } else {
       activeRenderedRows = rows;
       renderedCount = Math.min(RENDER_PAGE_SIZE, rows.length);
@@ -1496,6 +2406,42 @@
     }
   }
 
+  function showFatalError(message, keepHomeVisible) {
+    if (!keepHomeVisible && homeDiscoveryEl) {
+      // Keep static discovery links accessible even on error!
+      homeDiscoveryEl.classList.remove("is-hidden");
+    }
+    if (toolbarEl) toolbarEl.classList.add("is-hidden");
+    if (statewideSectionEl) statewideSectionEl.classList.add("is-hidden");
+    if (resultsEl) {
+      resultsEl.innerHTML = `<div class="empty" role="alert">
+        <p><strong>${escapeHtml(t("fatalTitle"))}</strong></p>
+        <p>${escapeHtml(t("fatalBody"))}</p>
+        <p>${escapeHtml(t("fatal211"))} <a href="tel:211"><strong>2-1-1</strong></a>.</p>
+        <p><button type="button" class="tool-btn tool-btn-primary" data-retry-load="true">${escapeHtml(t("retryBtn"))}</button></p>
+        ${message ? `<p class="meta-error">${escapeHtml(t("fatalDetail"))} ${escapeHtml(message)}</p>` : ""}
+      </div>`;
+    }
+  }
+
+  function loadDetailForCard(rowId, detail, toggle, para) {
+    para.innerHTML = `<em>${escapeHtml(t("loadingShort"))}</em>`;
+    loadDetailText(rowId)
+      .then((text) => {
+        if (text) {
+          para.textContent = text;
+          para.dataset.loaded = "true";
+        } else {
+          detail.classList.add("is-hidden");
+          toggle.classList.add("is-hidden");
+          para.dataset.loaded = "true";
+        }
+      })
+      .catch(() => {
+        para.innerHTML = `${escapeHtml(t("detailError"))} <button type="button" class="tool-btn" data-retry-detail="${escapeHtml(rowId)}">${escapeHtml(t("retryBtn"))}</button>`;
+      });
+  }
+
   function cardPosition(cardEl) {
     if (!cardEl) return undefined;
     const parent = cardEl.closest("#results, #statewideList") || cardEl.parentElement;
@@ -1510,9 +2456,41 @@
   function handleCardActions(container) {
     if (!container) return;
     container.addEventListener("click", (e) => {
+      const retryLoadBtn = e.target.closest("[data-retry-load]");
+      if (retryLoadBtn) {
+        retryLoadBtn.disabled = true;
+        loadBoot()
+          .then(() => {
+            populateFacets(readState(), true);
+            applyState(readState(), false);
+          })
+          .catch((err) => showFatalError(err && err.message ? err.message : "", true));
+        return;
+      }
+
+      const clearRefineBtn = e.target.closest("[data-clear-refine]");
+      if (clearRefineBtn) {
+        refine = { verified: false, phone: false, website: false, noSsn: false, onlySsn: false };
+        applyState(readState(), false);
+        return;
+      }
+
       const loadMoreBtn = e.target.closest("[data-load-more]");
       if (loadMoreBtn) {
-        renderMoreResults(false);
+        renderMoreResults(false, true);
+        return;
+      }
+
+      const retryDetailBtn = e.target.closest("[data-retry-detail]");
+      if (retryDetailBtn) {
+        const card = retryDetailBtn.closest(".card");
+        const detail = card && card.querySelector(".detail");
+        const toggle = card && card.querySelector(".expand-toggle");
+        const para = detail && detail.querySelector("p[data-detail-for]");
+        const rowId = retryDetailBtn.dataset.retryDetail;
+        if (detail && toggle && para && rowId) {
+          loadDetailForCard(rowId, detail, toggle, para);
+        }
         return;
       }
 
@@ -1538,7 +2516,7 @@
         });
         persistSavedIds();
         if (viewingSaved) {
-          render(readState());
+          applyState(readState(), false);
         } else {
           document.querySelectorAll(`.save-btn[data-save-id="${id}"]`).forEach((b) => {
             b.classList.toggle("is-saved", willSave);
@@ -1570,16 +2548,7 @@
         const rowId = toggle.dataset.rowId;
         const para = detail.querySelector("p[data-detail-for]");
         if (!para || !rowId || para.dataset.loaded === "true") return;
-        loadDetails().then((cache) => {
-          const text = cache[rowId];
-          if (text) {
-            para.textContent = text;
-          } else {
-            detail.classList.add("is-hidden");
-            toggle.classList.add("is-hidden");
-          }
-          para.dataset.loaded = "true";
-        });
+        loadDetailForCard(rowId, detail, toggle, para);
         return;
       }
 
@@ -1605,7 +2574,9 @@
           trigger.setAttribute("aria-expanded", "false");
         }
         if (picker) {
-          picker.innerHTML = `<span class="report-thanks">${escapeHtml(t("reportThanks"))} <a href="/about#suggest">${escapeHtml(t("reportMoreHelp"))}</a></span>`;
+          picker.innerHTML = `<span class="report-thanks" tabindex="-1" role="status">${escapeHtml(t("reportThanks"))} <a href="/about#suggest">${escapeHtml(t("reportMoreHelp"))}</a></span>`;
+          const thanksEl = picker.querySelector(".report-thanks");
+          if (thanksEl) thanksEl.focus();
         }
         showToast(t("reportToast"));
         return;
@@ -1638,13 +2609,15 @@
           card.appendChild(picker);
         }
         reportBtn.setAttribute("aria-expanded", "true");
+        const firstOpt = picker.querySelector(".report-issue-btn");
+        if (firstOpt) firstOpt.focus();
         return;
       }
 
       const shareBtn = e.target.closest(".share-btn");
-      if (shareBtn && dataset) {
+      if (shareBtn) {
         const id = Number(shareBtn.dataset.shareId);
-        const row = dataset.rows.find((r) => r.id === id);
+        const row = rowsById.get(id);
         if (!row) return;
         const shareCard = shareBtn.closest(".card");
         track("resource_share", {
@@ -1653,28 +2626,24 @@
           help_category: row.bucket || "",
           card_position: cardPosition(shareCard),
         });
-        const text = formatListingForShare(row) + "\nFound via https://nc-resources.org/ (please call before going)";
-        if (navigator.share) {
-          navigator.share({ title: formatAgencyName(row.agency), text }).catch(() => {});
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(t("copiedToast"))).catch(() => {});
-        }
+        const text = formatListingForShare(row) + "\n" + t("shareSuffix");
+        shareOrCopy(formatAgencyName(row.agency), text, t("copiedToast"));
       }
     });
   }
 
-  function applyState(state, push) {
-    populateFacets(state);
-    render(state);
+  function updateDocumentMeta(state, push) {
     const titleParts = ["NC Resources"];
     if (viewingSaved) {
-      titleParts.push("Saved List");
+      titleParts.push(t("titleSaved"));
     } else {
-      if (state.placeValue) titleParts.push(state.placeValue);
+      if (state.placeValue) {
+        titleParts.push(state.placeValue === "Statewide" ? t("statewideChip") : state.placeValue);
+      }
       if (state.bucket) titleParts.push(catLabel(state.bucket));
       if (state.search) titleParts.push(`"${state.search}"`);
     }
-    document.title = titleParts.join(" · ") + " — Free help across North Carolina";
+    document.title = `${titleParts.join(" · ")} — ${t("titleSuffix")}`;
 
     if (state.placeType === "county" && state.placeValue) {
       document.documentElement.dataset.county = state.placeValue;
@@ -1693,12 +2662,30 @@
     }
 
     const newUrl = urlFromState(state);
+    lastUrlLangParam = currentLang === "es" ? "es" : "";
+    const historyState = {
+      placeType: state.placeType,
+      placeValue: state.placeValue,
+      bucket: state.bucket,
+      search: state.search,
+      lang: currentLang,
+      saved: viewingSaved,
+      refine: {
+        verified: refine.verified,
+        phone: refine.phone,
+        website: refine.website,
+        noSsn: refine.noSsn,
+        onlySsn: refine.onlySsn,
+      },
+    };
     if (push) {
-      history.pushState(state, "", newUrl);
+      history.pushState(historyState, "", newUrl);
     } else {
-      history.replaceState(state, "", newUrl);
+      history.replaceState(historyState, "", newUrl);
     }
+  }
 
+  function trackAfterRender(state, push) {
     if (push && (state.placeValue || state.bucket)) {
       const sig = `${state.placeType}|${state.placeValue}|${state.bucket}`;
       if (sig !== lastFilterSig) {
@@ -1713,7 +2700,7 @@
       }
     }
 
-    if (push && state.search && state.search.length >= 2) {
+    if (state.search && state.search.length >= 2) {
       clearTimeout(searchTrackTimer);
       searchTrackTimer = setTimeout(() => {
         const cur = readState();
@@ -1740,11 +2727,60 @@
     }
   }
 
+  function applyState(state, push, forceFacets) {
+    const token = ++activeRenderToken;
+    updateDocumentMeta(state, push);
+
+    if (!boot) {
+      loadBoot()
+        .then(() => {
+          if (token !== activeRenderToken) return;
+          applyState(state, false, true);
+        })
+        .catch((err) => {
+          if (token !== activeRenderToken) return;
+          showFatalError(err && err.message ? err.message : "", true);
+        });
+      return;
+    }
+
+    populateFacets(state, Boolean(forceFacets));
+
+    const plan = planShardsForState(state);
+    const cached = getCachedRowsForPlan(plan);
+    if (cached !== undefined) {
+      renderWithLoadedData(state, cached);
+      trackAfterRender(state, push);
+      return;
+    }
+
+    // Async shard load — lightweight inline status without hiding controls
+    if (homeDiscoveryEl) homeDiscoveryEl.classList.add("is-hidden");
+    if (toolbarEl) toolbarEl.classList.remove("is-hidden");
+    if (statusEl) statusEl.textContent = t("loadingAgencies");
+    renderActivePills(state);
+    syncRefineButtons();
+    if (resultsEl) {
+      resultsEl.innerHTML = `<div class="empty"><p><em>${escapeHtml(t("loadingAgencies"))}</em></p></div>`;
+    }
+
+    loadRowsForPlan(plan)
+      .then((loaded) => {
+        if (token !== activeRenderToken) return;
+        renderWithLoadedData(state, loaded);
+        trackAfterRender(state, push);
+      })
+      .catch((err) => {
+        if (token !== activeRenderToken) return;
+        showFatalError(err && err.message ? err.message : "", true);
+      });
+  }
+
   function clearAll() {
     viewingSaved = false;
     refine = { verified: false, phone: false, website: false, noSsn: false, onlySsn: false };
-    placeValueEl.value = "";
-    bucketEl.value = "";
+    if (placeValueEl) placeValueEl.value = "";
+    if (bucketEl) bucketEl.value = "";
     if (searchEl) searchEl.value = "";
     applyState(readState(), true);
   }
@@ -1752,10 +2788,13 @@
   function openSavedView() {
     viewingSaved = true;
     applyState(readState(), true);
-    toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (toolbarEl) toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function bindControls() {
+    if (controlsBound) return;
+    controlsBound = true;
+
     document.querySelectorAll(".seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextType = btn.dataset.placeType;
@@ -1768,52 +2807,67 @@
       });
     });
 
-    placeValueEl.addEventListener("change", () => {
-      viewingSaved = false;
-      applyState(readState(), true);
-    });
-    bucketEl.addEventListener("change", () => {
-      viewingSaved = false;
-      applyState(readState(), true);
-    });
+    if (placeValueEl) {
+      placeValueEl.addEventListener("change", () => {
+        viewingSaved = false;
+        applyState(readState(), true);
+      });
+    }
+    if (bucketEl) {
+      bucketEl.addEventListener("change", () => {
+        viewingSaved = false;
+        applyState(readState(), true);
+      });
+    }
 
     if (searchEl) {
       let searchTimer = null;
       searchEl.addEventListener("input", () => {
         viewingSaved = false;
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => applyState(readState(), true), 180);
+        if (searchEl.value.trim() === "") {
+          applyState(readState(), false);
+        } else {
+          searchTimer = setTimeout(() => applyState(readState(), false), 150);
+        }
+      });
+      searchEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          clearTimeout(searchTimer);
+          viewingSaved = false;
+          applyState(readState(), false);
+        }
       });
     }
 
-    clearBtn.addEventListener("click", clearAll);
+    if (clearBtn) clearBtn.addEventListener("click", clearAll);
     if (allCategoriesBtn) allCategoriesBtn.addEventListener("click", clearAll);
-    if (printBtn) printBtn.addEventListener("click", () => {
-      renderMoreResults(true);
-      const s = readState();
-      track("print_list", {
-        county: s.placeType === "county" ? s.placeValue : "",
-        city: s.placeType === "city" ? s.placeValue : "",
-        help_category: s.bucket,
-        result_count: activeRenderedRows.length,
-        viewing_saved: viewingSaved ? "yes" : "no",
+
+    if (printBtn) {
+      printBtn.addEventListener("click", () => {
+        renderMoreResults(true, false);
+        const s = readState();
+        track("print_list", {
+          county: s.placeType === "county" ? s.placeValue : "",
+          city: s.placeType === "city" ? s.placeValue : "",
+          help_category: s.bucket,
+          result_count: activeRenderedRows.length,
+          viewing_saved: viewingSaved ? "yes" : "no",
+        });
+        window.print();
       });
-      window.print();
-    });
-    window.addEventListener("beforeprint", () => renderMoreResults(true));
+    }
+    window.addEventListener("beforeprint", () => renderMoreResults(true, false));
 
     if (copyListBtn) {
       copyListBtn.addEventListener("click", () => {
-        if (!dataset) return;
-        const savedRows = dataset.rows.filter((r) => savedIds.has(r.id));
+        const savedRows = activeRenderedRows.length
+          ? activeRenderedRows
+          : [...savedIds].map((id) => rowsById.get(id)).filter(Boolean);
         if (!savedRows.length) return;
-        const text = "NC Resources Shortlist (nc-resources.org — please call before going)\n\n" +
+        const text = t("shareListHeader") + "\n\n" +
           savedRows.map(formatListingForShare).join("\n\n---\n\n");
-        if (navigator.share) {
-          navigator.share({ title: "NC Resources Shortlist", text }).catch(() => {});
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(t("copiedListToast"))).catch(() => {});
-        }
+        shareOrCopy(t("shareListTitle"), text, t("copiedListToast"));
       });
     }
 
@@ -1824,12 +2878,20 @@
       activePillsEl.addEventListener("click", (e) => {
         const pill = e.target.closest("[data-clear-key]");
         if (!pill) return;
+        const pillsBefore = Array.from(activePillsEl.querySelectorAll(".active-pill"));
+        const removedIdx = pillsBefore.indexOf(pill);
         const k = pill.dataset.clearKey;
         if (k === "saved") viewingSaved = false;
-        if (k === "place") placeValueEl.value = "";
-        if (k === "bucket") bucketEl.value = "";
+        if (k === "place" && placeValueEl) placeValueEl.value = "";
+        if (k === "bucket" && bucketEl) bucketEl.value = "";
         if (k === "search" && searchEl) searchEl.value = "";
         applyState(readState(), true);
+        const remaining = activePillsEl.querySelectorAll(".active-pill");
+        if (remaining.length > 0) {
+          remaining[Math.min(Math.max(removedIdx, 0), remaining.length - 1)].focus();
+        } else if (searchEl) {
+          searchEl.focus();
+        }
       });
     }
 
@@ -1838,11 +2900,8 @@
       btn.addEventListener("click", () => {
         refine[key] = !refine[key];
         if (refine[key] && exclusiveKey) refine[exclusiveKey] = false;
-        if (key === "noSsn" || key === "onlySsn") {
-          applyState(readState(), true);
-        } else {
-          render(readState());
-        }
+        const push = (key === "noSsn" || key === "onlySsn") && !activeRenderedRows.length;
+        applyState(readState(), push);
       });
     };
     bindRefine(toggleVerifiedBtn, "verified");
@@ -1865,36 +2924,28 @@
 
     if (scenariosGridEl) {
       scenariosGridEl.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const card = e.target.closest("[data-scenario-bucket]");
         if (!card) return;
+        e.preventDefault();
         viewingSaved = false;
         const s = readState();
         s.bucket = card.dataset.scenarioBucket || "";
         applyState(s, true);
-        toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-
-    if (categoryGridEl) {
-      categoryGridEl.addEventListener("click", (e) => {
-        const card = e.target.closest(".cat-card");
-        if (!card) return;
-        viewingSaved = false;
-        const s = readState();
-        s.bucket = card.dataset.bucket || "";
-        applyState(s, true);
-        toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (toolbarEl) toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
     if (viewStatewideBtn) {
       viewStatewideBtn.addEventListener("click", () => {
         viewingSaved = false;
+        if (placeTypeEl) placeTypeEl.value = "county";
         const s = readState();
+        s.placeType = "county";
         s.placeValue = "Statewide";
         s.bucket = "";
         applyState(s, true);
-        toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (toolbarEl) toolbarEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
@@ -1905,10 +2956,10 @@
         currentLang = lang;
         applyTranslations();
         track("language_switch", { ui_language: lang });
-        if (dataset && dataDateEl && dataset.generated_at) {
-          dataDateEl.textContent = formatVerifiedDate(dataset.generated_at);
+        if (boot && dataDateEl && boot.generated_at) {
+          dataDateEl.textContent = formatVerifiedDate(boot.generated_at);
         }
-        applyState(readState(), false);
+        applyState(readState(), false, true);
       });
     });
 
@@ -1921,6 +2972,33 @@
       });
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const active = document.activeElement;
+      let targetPicker =
+        active && active.closest ? active.closest(".report-picker") : null;
+      if (targetPicker && !targetPicker.querySelector(".report-issue-btn")) {
+        targetPicker = null;
+      }
+      if (!targetPicker) {
+        const pickers = document.querySelectorAll(".card .report-picker");
+        for (let i = 0; i < pickers.length; i++) {
+          if (pickers[i].querySelector(".report-issue-btn")) {
+            targetPicker = pickers[i];
+            break;
+          }
+        }
+      }
+      if (!targetPicker) return;
+      const card = targetPicker.closest(".card");
+      const trigger = card && card.querySelector(".report-outdated-btn");
+      targetPicker.remove();
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.focus();
+      }
+    });
+
     handleCardActions(resultsEl);
     handleCardActions(statewideListEl);
 
@@ -1928,8 +3006,8 @@
       if (e.key !== SAVED_STORAGE_KEY) return;
       savedIds = loadSavedIds();
       updateSavedBadges();
-      if (viewingSaved && dataset) {
-        render(readState());
+      if (viewingSaved) {
+        applyState(readState(), false);
       } else {
         document.querySelectorAll(".save-btn[data-save-id]").forEach((b) => {
           const id = Number(b.dataset.saveId);
@@ -1943,94 +3021,87 @@
 
     window.addEventListener("popstate", (e) => {
       const fromUrl = stateFromUrl();
-      const s = e.state || fromUrl;
+      const s = e.state && typeof e.state === "object" ? e.state : fromUrl;
       viewingSaved = Boolean(fromUrl.saved);
-      currentLang = s.lang === "es" ? "es" : "en";
-      applyTranslations();
-      placeTypeEl.value = s.placeType || "city";
-      placeValueEl.value = s.placeValue || "";
-      bucketEl.value = s.bucket || "";
+      refine = s.refine
+        ? {
+            verified: Boolean(s.refine.verified),
+            phone: Boolean(s.refine.phone),
+            website: Boolean(s.refine.website),
+            noSsn: Boolean(s.refine.noSsn),
+            onlySsn: Boolean(s.refine.onlySsn),
+          }
+        : { ...fromUrl.refine };
+
+      const urlLangParam = new URLSearchParams(window.location.search).get("lang") || "";
+      if (urlLangParam !== lastUrlLangParam) {
+        lastUrlLangParam = urlLangParam;
+        const nextLang = urlLangParam === "es" ? "es" : "en";
+        if (nextLang !== currentLang) {
+          currentLang = nextLang;
+          applyTranslations();
+          if (boot && dataDateEl && boot.generated_at) {
+            dataDateEl.textContent = formatVerifiedDate(boot.generated_at);
+          }
+        }
+      }
+
+      if (placeTypeEl) placeTypeEl.value = s.placeType || "city";
+      if (placeValueEl) placeValueEl.value = s.placeValue || "";
+      if (bucketEl) bucketEl.value = s.bucket || "";
       if (searchEl) searchEl.value = s.search || "";
-      applyState(s, false);
+      applyState({
+        placeType: s.placeType || "city",
+        placeValue: s.placeValue || "",
+        bucket: s.bucket || "",
+        search: s.search || "",
+        lang: currentLang,
+      }, false, true);
     });
-  }
-
-  function setLoading(loading) {
-    [placeTypeEl, placeValueEl, bucketEl, clearBtn].forEach((el) => {
-      if (!el) return;
-      el.disabled = loading;
-      el.setAttribute("aria-busy", loading ? "true" : "false");
-    });
-    document.querySelectorAll(".seg-btn").forEach((btn) => { btn.disabled = loading; });
-    if (loading) {
-      placeValueEl.innerHTML = `<option>${escapeHtml(t("loadingAgencies"))}</option>`;
-      bucketEl.innerHTML = `<option>${escapeHtml(t("loadingShort"))}</option>`;
-      document.body.classList.add("is-loading");
-    } else {
-      document.body.classList.remove("is-loading");
-    }
-  }
-
-  function showFatalError(message) {
-    homeDiscoveryEl.classList.add("is-hidden");
-    toolbarEl.classList.add("is-hidden");
-    resultsEl.innerHTML = `<div class="empty">
-      <p><strong>The directory couldn't load.</strong> Please try refreshing the page.</p>
-      <p>If the problem continues, dial <a href="tel:211"><strong>2-1-1</strong></a> for 24/7 community help referrals.</p>
-      <p class="meta-error">Technical detail: ${escapeHtml(message)}</p>
-    </div>`;
   }
 
   async function init() {
+    ensureCardSprite();
+
     const initial = stateFromUrl();
     currentLang = initial.lang === "es" ? "es" : "en";
-    applyTranslations();
-    updateSavedBadges();
-    setLoading(true);
+    lastUrlLangParam = initial.hasLangParam ? initial.lang : "";
+    viewingSaved = Boolean(initial.saved);
+    refine = { ...initial.refine };
 
-    window.addEventListener("error", (e) => {
-      console.error("Uncaught error:", e.error || e.message);
-      if (!dataset) showFatalError(e.error?.message || e.message || "Unknown error");
-    });
-    window.addEventListener("unhandledrejection", (e) => {
-      console.error("Unhandled rejection:", e.reason);
-      if (!dataset) showFatalError(String(e.reason).slice(0, 120));
-    });
+    if (currentLang !== "en") {
+      applyTranslations();
+    }
+    updateSavedBadges();
+    syncRefineButtons();
+    if (placeTypeEl) placeTypeEl.value = initial.placeType;
+    if (searchEl && initial.search) searchEl.value = initial.search;
+    bindControls();
 
     try {
-      const res = await fetch("/data.json", { mode: "cors", credentials: "omit" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      dataset = await res.json();
-      if (dataset && Array.isArray(dataset.rows)) {
-        precomputeSearchIndex(dataset.rows);
-      }
+      await loadBoot();
     } catch (err) {
-      console.error("data.json fetch failed:", err);
-      showFatalError(err.message || "Could not reach the directory file.");
-      if (clearBtn) clearBtn.disabled = false;
+      console.error("Boot load failed:", err);
+      showFatalError(err && err.message ? err.message : "Could not reach the directory file.", true);
       return;
     }
 
-    if (dataDateEl && dataset.generated_at) {
-      dataDateEl.textContent = formatVerifiedDate(dataset.generated_at);
-    }
-    if (statTotalEl && dataset.total) {
-      statTotalEl.textContent = dataset.total.toLocaleString();
-    }
-    if (statCitiesEl && dataset.facets && dataset.facets.cities) {
-      statCitiesEl.textContent = String(dataset.facets.cities.filter((c) => c !== "Statewide").length);
-    }
-    if (statBucketsEl && dataset.facets && dataset.facets.buckets) {
-      statBucketsEl.textContent = String(dataset.facets.buckets.length);
-    }
+    populateFacets(initial, true);
 
-    setLoading(false);
+    const hasActiveView = Boolean(
+      viewingSaved ||
+      initial.placeValue ||
+      initial.bucket ||
+      initial.search ||
+      refine.noSsn ||
+      refine.onlySsn
+    );
 
-    viewingSaved = Boolean(initial.saved);
-    placeTypeEl.value = initial.placeType;
-    if (searchEl && initial.search) searchEl.value = initial.search;
-    bindControls();
-    applyState(initial, false);
+    if (hasActiveView) {
+      applyState(initial, false, false);
+    } else {
+      updateDocumentMeta(initial, false);
+    }
   }
 
   if (document.readyState === "loading") {

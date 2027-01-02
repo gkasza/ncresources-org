@@ -1,10 +1,12 @@
-/* NC Resources — Smart search, No-SSN filter, shortlist sync, outdated-info picker, share & print for static SEO pages
- * Zero external dependencies, no 7.5MB data.json fetch required, strict CSP compliant.
+/* NC Resources — Smart search, lazy card index, No-SSN filter, shortlist sync,
+ * outdated-info picker, share, county index UX & print for static SEO pages.
+ * Zero external dependencies, no data.json fetch required, strict CSP compliant (0 inline styles).
  */
 (function () {
   "use strict";
 
   var SAVED_STORAGE_KEY = "ncresources_saved_v1";
+  var ACCENT_RE = /[\u00c0-\u024f]/;
   var isEs = document.documentElement.lang === "es";
 
   var searchInput = document.getElementById("seoSearchInput") || document.getElementById("seoSearch");
@@ -20,9 +22,14 @@
   var activeCat = "";
   var noSsnOnly = false;
   var lastVisibleCount = cards.length;
-  var searchTimer = null;
+  var filterDebounceTimer = null;
+  var searchTrackTimer = null;
   var toastTimer = null;
   var savedIds = loadSavedIds();
+
+  // Lazy card index — built only on first interaction (never on DOMContentLoaded!)
+  var cardIndex = null;
+  var searchTextIndexed = false;
 
   function track(eventName, params) {
     if (typeof window.ncrTrack === "function") {
@@ -46,7 +53,9 @@
 
   function normText(s) {
     if (!s) return "";
-    return String(s)
+    var str = String(s);
+    if (!ACCENT_RE.test(str)) return str.toLowerCase();
+    return str
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
@@ -54,6 +63,62 @@
 
   function escapeRegex(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function showToast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.id = "toast";
+      toastEl.className = "toast";
+      toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      toastEl.setAttribute("aria-atomic", "true");
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  function fallbackExecCopy(text) {
+    var ta = null;
+    try {
+      ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.className = "visually-hidden";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (_) {
+      if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      return false;
+    }
+  }
+
+  function copyText(text, successMsg) {
+    var failMsg = isEs
+      ? "No se pudo copiar automáticamente — selecciona y copia el texto."
+      : "Could not copy automatically — please select and copy the text.";
+    var onOk = function () { showToast(successMsg); };
+    var onFail = function () { showToast(failMsg); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onOk, function () {
+        if (fallbackExecCopy(text)) onOk();
+        else onFail();
+      });
+    } else if (fallbackExecCopy(text)) {
+      onOk();
+    } else {
+      onFail();
+    }
   }
 
   var SHORT_EXACT_WORDS = {
@@ -306,33 +371,52 @@
     return true;
   }
 
-  var cardIndex = cards.map(function (card) {
-    var telEl = card.querySelector('a[href^="tel:"]');
-    var rawDigits = telEl ? (telEl.getAttribute("href") || "").replace(/\D/g, "") : "";
-    var d10 = rawDigits.length === 11 && rawDigits[0] === "1" ? rawDigits.slice(1) : rawDigits;
-    var phoneDigits = d10 ? (rawDigits !== d10 ? rawDigits + " " + d10 : d10) : "";
-    var baseSearch = card.dataset.search || card.textContent || "";
-    var fullSearch = normText(baseSearch + " " + (card.dataset.bucket || "") + " " + (card.dataset.county || "") + " " + (card.dataset.city || "") + " " + phoneDigits);
-    var isNoSsn = card.dataset.nossn !== undefined
-      ? card.dataset.nossn === "1"
-      : card.dataset.ssn !== "true";
-    return {
-      el: card,
-      bucket: card.dataset.bucket || "",
-      isNoSsn: isNoSsn,
-      phoneDigits: phoneDigits,
-      text: fullSearch,
-    };
-  });
+  function ensureCardIndex(needSearchText) {
+    if (!cardIndex) {
+      var secMap = new Map();
+      for (var s = 0; s < sections.length; s++) secMap.set(sections[s], s);
 
-  function showToast(msg) {
-    if (!toastEl) return;
-    toastEl.textContent = msg;
-    toastEl.classList.add("is-visible");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove("is-visible");
-    }, 2600);
+      cardIndex = new Array(cards.length);
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var secEl = card.closest ? card.closest(".seo-cat-section") : null;
+        var secIdx = secEl && secMap.has(secEl) ? secMap.get(secEl) : -1;
+        var isNoSsn = card.dataset.nossn !== undefined
+          ? card.dataset.nossn === "1"
+          : card.dataset.ssn !== "true";
+        cardIndex[i] = {
+          el: card,
+          bucket: card.dataset.bucket || "",
+          isNoSsn: isNoSsn,
+          sectionIdx: secIdx,
+          phoneDigits: "",
+          text: "",
+        };
+      }
+    }
+
+    if (needSearchText && !searchTextIndexed) {
+      for (var j = 0; j < cardIndex.length; j++) {
+        var item = cardIndex[j];
+        var el = item.el;
+        var telEl = el.querySelector('a[href^="tel:"]');
+        var rawDigits = telEl ? (telEl.getAttribute("href") || "").replace(/\D/g, "") : "";
+        var d10 = rawDigits.length === 11 && rawDigits[0] === "1" ? rawDigits.slice(1) : rawDigits;
+        var phoneDigits = d10 ? (rawDigits !== d10 ? rawDigits + " " + d10 : d10) : "";
+        var baseSearch = el.dataset.search || el.textContent || "";
+        item.phoneDigits = phoneDigits;
+        item.text = normText(
+          baseSearch + " " +
+          (el.dataset.bucket || "") + " " +
+          (el.dataset.county || "") + " " +
+          (el.dataset.city || "") + " " +
+          phoneDigits
+        );
+      }
+      searchTextIndexed = true;
+    }
+
+    return cardIndex;
   }
 
   /* ---------- Save-to-Shortlist Sync (shared ncresources_saved_v1) ---------- */
@@ -393,7 +477,7 @@
 
   var floatingSavedEl = null;
   function updateFloatingSavedPill() {
-    if (document.getElementById("floatingSaved")) return; // homepage owns its own pill
+    if (document.getElementById("floatingSaved")) return;
     var count = savedIds.size;
     if (count === 0) {
       if (floatingSavedEl) floatingSavedEl.classList.add("is-hidden");
@@ -521,33 +605,60 @@
     deepLinkCtaEl.classList.remove("is-hidden");
   }
 
-  /* ---------- Filter Execution ---------- */
+  /* ---------- Filter Execution (Single-Pass, Zero Section querySelector) ---------- */
   function applyFilter() {
-    if (!cardIndex.length) return 0;
+    if (!cards.length) return 0;
     var rawQ = searchInput ? searchInput.value.trim() : "";
-    var compiled = compileSearchQuery(rawQ);
+    var compiled = rawQ ? compileSearchQuery(rawQ) : null;
+    var idx = ensureCardIndex(Boolean(compiled));
     var visible = 0;
+    var sectionCounts = sections.length ? new Int32Array(sections.length) : null;
 
-    for (var i = 0; i < cardIndex.length; i++) {
-      var item = cardIndex[i];
+    for (var i = 0; i < idx.length; i++) {
+      var item = idx[i];
       var matchCat = !activeCat || item.bucket === activeCat;
       var matchNoSsn = !noSsnOnly || item.isNoSsn;
       var matchQ = !compiled || matchesCompiled(item, compiled);
       var show = matchCat && matchNoSsn && matchQ;
       item.el.classList.toggle("is-hidden", !show);
-      if (show) visible++;
+      if (show) {
+        visible++;
+        if (sectionCounts && item.sectionIdx >= 0) {
+          sectionCounts[item.sectionIdx]++;
+        }
+      }
     }
 
-    sections.forEach(function (sec) {
-      var anyVisible = sec.querySelector(".card:not(.is-hidden)");
-      sec.classList.toggle("is-hidden", !anyVisible);
-    });
+    if (sectionCounts) {
+      for (var s = 0; s < sections.length; s++) {
+        sections[s].classList.toggle("is-hidden", sectionCounts[s] === 0);
+      }
+    }
 
     if (countEl) countEl.textContent = visible.toLocaleString();
     if (emptyEl) emptyEl.classList.toggle("is-hidden", visible > 0);
     updateDeepLinkCta(rawQ, visible);
     lastVisibleCount = visible;
     return visible;
+  }
+
+  function scheduleSearchTrack(rawQ) {
+    clearTimeout(searchTrackTimer);
+    if (rawQ.length >= 2) {
+      searchTrackTimer = setTimeout(function () {
+        var latest = searchInput ? searchInput.value.trim() : "";
+        if (latest.length >= 2) {
+          track("directory_search", {
+            search_term: latest,
+            result_count: lastVisibleCount,
+            is_zero_results: lastVisibleCount === 0 ? 1 : 0,
+          });
+          if (lastVisibleCount === 0) {
+            track("directory_search_empty", { search_term: latest });
+          }
+        }
+      }, 900);
+    }
   }
 
   function getCardPosition(card) {
@@ -592,43 +703,167 @@
   }
 
   if (searchInput) {
+    searchInput.addEventListener("focus", function () {
+      if (cards.length) ensureCardIndex(true);
+    }, { once: true });
+
     searchInput.addEventListener("input", function () {
-      applyFilter();
-      clearTimeout(searchTimer);
+      clearTimeout(filterDebounceTimer);
       var q = searchInput.value.trim();
-      if (q.length >= 2) {
-        searchTimer = setTimeout(function () {
-          var latest = searchInput.value.trim();
-          if (latest.length >= 2) {
-            track("directory_search", {
-              search_term: latest,
-              result_count: lastVisibleCount,
-              is_zero_results: lastVisibleCount === 0 ? 1 : 0,
-            });
-            if (lastVisibleCount === 0) {
-              track("directory_search_empty", { search_term: latest });
-            }
-          }
-        }, 900);
+      if (q === "") {
+        applyFilter();
+        scheduleSearchTrack("");
+      } else {
+        filterDebounceTimer = setTimeout(function () {
+          applyFilter();
+          scheduleSearchTrack(searchInput.value.trim());
+        }, 120);
+      }
+    });
+
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        clearTimeout(filterDebounceTimer);
+        applyFilter();
+        scheduleSearchTrack(searchInput.value.trim());
+      }
+    });
+
+    searchInput.addEventListener("search", function () {
+      if (searchInput.value.trim() === "") {
+        clearTimeout(filterDebounceTimer);
+        applyFilter();
+        scheduleSearchTrack("");
       }
     });
   }
 
+  /* ---------- /counties Page Index Search UX (Live Count + Empty State) ---------- */
   var countySearch = document.getElementById("countyIndexSearch");
   if (countySearch) {
-    var countyItems = Array.prototype.slice.call(document.querySelectorAll("[data-county-search]"));
-    countySearch.addEventListener("input", function () {
-      var q = normText(countySearch.value.trim());
-      countyItems.forEach(function (el) {
-        var text = normText(el.getAttribute("data-county-search") || "");
-        el.classList.toggle("is-hidden", Boolean(q) && text.indexOf(q) === -1);
+    var countyEls = Array.prototype.slice.call(document.querySelectorAll("[data-county-search]"));
+    var countyIndex = null;
+    var countyDebounce = null;
+    var countyCountEl = document.getElementById("countyIndexCount");
+    var countyEmptyEl = document.getElementById("countyIndexEmpty");
+
+    if (!countyCountEl && filterBar) {
+      countyCountEl = document.createElement("p");
+      countyCountEl.id = "countyIndexCount";
+      countyCountEl.className = "seo-count-line";
+      countyCountEl.setAttribute("role", "status");
+      countyCountEl.setAttribute("aria-live", "polite");
+      countyCountEl.textContent = isEs
+        ? "Mostrando los " + countyEls.length + " condados de NC"
+        : "Showing all " + countyEls.length + " NC counties";
+      filterBar.appendChild(countyCountEl);
+    }
+
+    if (!countyEmptyEl && countyEls.length) {
+      var grid = countyEls[0].parentElement;
+      if (grid && grid.parentNode) {
+        countyEmptyEl = document.createElement("div");
+        countyEmptyEl.id = "countyIndexEmpty";
+        countyEmptyEl.className = "empty is-hidden";
+        grid.insertAdjacentElement("afterend", countyEmptyEl);
+      }
+    }
+
+    function ensureCountyIndex() {
+      if (countyIndex) return countyIndex;
+      countyIndex = countyEls.map(function (el) {
+        return {
+          el: el,
+          key: normText(el.getAttribute("data-county-search") || el.textContent || ""),
+        };
       });
+      return countyIndex;
+    }
+
+    function runCountyFilter() {
+      var raw = countySearch.value.trim();
+      var q = normText(raw).replace(/\s+county$/g, "").trim();
+      var list = ensureCountyIndex();
+      var matched = 0;
+
+      for (var i = 0; i < list.length; i++) {
+        var show = !q || list[i].key.indexOf(q) !== -1;
+        list[i].el.classList.toggle("is-hidden", !show);
+        if (show) matched++;
+      }
+
+      if (countyCountEl) {
+        if (!q) {
+          countyCountEl.textContent = isEs
+            ? "Mostrando los " + list.length + " condados de NC"
+            : "Showing all " + list.length + " NC counties";
+        } else {
+          countyCountEl.textContent = isEs
+            ? "Mostrando " + matched + " de " + list.length + " condados de NC"
+            : "Showing " + matched + " of " + list.length + " NC counties";
+        }
+      }
+
+      if (countyEmptyEl) {
+        if (matched === 0 && raw) {
+          var homeHref = "/?q=" + encodeURIComponent(raw) + (isEs ? "&lang=es" : "");
+          countyEmptyEl.innerHTML =
+            "<p><strong>" +
+            escapeHtml(
+              isEs
+                ? 'Ningún condado de NC coincide con "' + raw + '".'
+                : 'No NC county matches "' + raw + '".'
+            ) +
+            "</strong></p>" +
+            "<p>" +
+            escapeHtml(
+              isEs
+                ? "¿Buscas una ciudad, pueblo o código postal (ZIP)? Busca en todo el directorio de NC:"
+                : "Looking for a city, town, or ZIP code? Search the full North Carolina directory:"
+            ) +
+            "</p>" +
+            '<p><a class="tool-btn tool-btn-primary" href="' + escapeHtml(homeHref) + '">' +
+            escapeHtml(
+              isEs
+                ? 'Buscar "' + raw + '" en NC Resources →'
+                : 'Search "' + raw + '" across all NC listings →'
+            ) +
+            '</a> <a class="tool-btn" href="/">' +
+            escapeHtml(isEs ? "Ir al inicio" : "Browse homepage") +
+            "</a></p>";
+          countyEmptyEl.classList.remove("is-hidden");
+        } else {
+          countyEmptyEl.classList.add("is-hidden");
+        }
+      }
+    }
+
+    countySearch.addEventListener("input", function () {
+      clearTimeout(countyDebounce);
+      if (countySearch.value.trim() === "") {
+        runCountyFilter();
+      } else {
+        countyDebounce = setTimeout(runCountyFilter, 120);
+      }
+    });
+    countySearch.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        clearTimeout(countyDebounce);
+        runCountyFilter();
+      }
+    });
+    countySearch.addEventListener("search", function () {
+      if (countySearch.value.trim() === "") {
+        clearTimeout(countyDebounce);
+        runCountyFilter();
+      }
     });
   }
 
-  /* ---------- Back-to-Top Auto-Injected Button ---------- */
-  if (!document.getElementById("backToTop")) {
-    var btt = document.createElement("button");
+  /* ---------- Back-to-Top Button (Reuse Existing #backToTop or Create) ---------- */
+  var btt = document.getElementById("backToTop") || document.getElementById("seoBackToTop");
+  if (!btt) {
+    btt = document.createElement("button");
     btt.type = "button";
     btt.id = "seoBackToTop";
     btt.className = "back-to-top is-hidden";
@@ -636,9 +871,11 @@
     btt.innerHTML =
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
     document.body.appendChild(btt);
-
+  }
+  if (!btt.dataset.bttBound) {
+    btt.dataset.bttBound = "1";
     window.addEventListener("scroll", function () {
-      btt.classList.toggle("is-hidden", window.scrollY <= 700);
+      btt.classList.toggle("is-hidden", window.scrollY <= 500);
     }, { passive: true });
 
     btt.addEventListener("click", function () {
@@ -652,7 +889,7 @@
     var nameEl = card.querySelector(".card-name");
     var locEl = card.querySelector(".card-loc-text");
     var telEl = card.querySelector('a.cta[href^="tel:"]');
-    var webEl = card.querySelector('a.cta[href^="http"]:not([href*="maps."]):not([href*="/maps/"])');
+    var webEl = card.querySelector('a.cta[href^="http"]:not([data-action="directions"]):not([href*="maps."]):not([href*="/maps/"])');
     if (nameEl) lines.push(nameEl.textContent.trim());
     if (locEl) lines.push((isEs ? "Dirección: " : "Address: ") + locEl.textContent.replace(/\s+/g, " ").trim());
     if (telEl) lines.push((isEs ? "Teléfono: " : "Phone: ") + telEl.textContent.replace(/^(Call|Llamar(?:\s+al)?)\s*/i, "").trim());
@@ -667,6 +904,33 @@
       text: lines.join("\n"),
     };
   }
+
+  /* ---------- Escape Key Closes Open Report Picker & Restores Focus ---------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var active = document.activeElement;
+    var targetPicker = active && active.closest ? active.closest(".report-picker") : null;
+    if (targetPicker && !targetPicker.querySelector(".report-issue-btn")) {
+      targetPicker = null;
+    }
+    if (!targetPicker) {
+      var pickers = document.querySelectorAll(".card .report-picker");
+      for (var i = 0; i < pickers.length; i++) {
+        if (pickers[i].querySelector(".report-issue-btn")) {
+          targetPicker = pickers[i];
+          break;
+        }
+      }
+    }
+    if (!targetPicker) return;
+    var card = targetPicker.closest(".card");
+    var trigger = card ? card.querySelector(".report-outdated-btn, .seo-flag-btn") : null;
+    targetPicker.remove();
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.focus();
+    }
+  });
 
   /* ---------- Delegated Click Handlers ---------- */
   document.addEventListener("click", function (e) {
@@ -686,10 +950,8 @@
     if (copyBtn) {
       var srcEl = document.getElementById(copyBtn.getAttribute("data-copy-target") || "");
       var textToCopy = srcEl ? srcEl.textContent.trim() : "";
-      if (textToCopy && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(textToCopy).then(function () {
-          showToast(isEs ? "Código HTML copiado" : "Copied HTML link snippet");
-        }).catch(function () {});
+      if (textToCopy) {
+        copyText(textToCopy, isEs ? "Código HTML copiado" : "Copied HTML link snippet");
       }
       return;
     }
@@ -727,7 +989,7 @@
       var issueCard = issueBtn.closest(".card");
       var flagTrigger = issueCard ? issueCard.querySelector(".report-outdated-btn, .seo-flag-btn") : null;
       var issueType = issueBtn.getAttribute("data-issue-type") || "other";
-      var listingId = (issueCard && issueCard.dataset.listingId) || (flagTrigger && flagTrigger.getAttribute("data-listing-id")) || "";
+      var listingId = (issueCard && (issueCard.dataset.listingId || issueCard.dataset.id)) || (flagTrigger && (flagTrigger.getAttribute("data-listing-id") || flagTrigger.getAttribute("data-id"))) || "";
       var agencyName = (flagTrigger && flagTrigger.getAttribute("data-agency")) ||
         (issueCard && issueCard.querySelector(".card-name") ? issueCard.querySelector(".card-name").textContent.trim() : "");
 
@@ -751,9 +1013,11 @@
           : "Thanks for flagging this — we review reports to keep NC listings accurate.";
         var moreText = isEs ? "Más formas de ayudar" : "More ways to help";
         picker.innerHTML =
-          '<span class="report-thanks">' +
+          '<span class="report-thanks" tabindex="-1" role="status">' +
           escapeHtml(thanksText) +
           ' <a href="/about#suggest">' + escapeHtml(moreText) + "</a></span>";
+        var thanksEl = picker.querySelector(".report-thanks");
+        if (thanksEl) thanksEl.focus();
       }
       showToast(
         isEs
@@ -791,6 +1055,8 @@
         flagCard.appendChild(newPicker);
       }
       flagBtn.setAttribute("aria-expanded", "true");
+      var firstOpt = newPicker.querySelector(".report-issue-btn");
+      if (firstOpt) firstOpt.focus();
       return;
     }
 
@@ -800,6 +1066,9 @@
       var shareCard = shareBtn.closest(".card");
       if (!shareCard) return;
       var payload = buildShareText(shareCard);
+      var copiedMsg = isEs
+        ? "Detalles copiados — listos para compartir"
+        : "Copied listing details — ready to paste or text";
       track("resource_share", {
         county: shareCard.dataset.county || undefined,
         city: shareCard.dataset.city || undefined,
@@ -807,15 +1076,12 @@
         card_position: getCardPosition(shareCard),
       });
       if (navigator.share) {
-        navigator.share(payload).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload.text).then(function () {
-          showToast(
-            isEs
-              ? "Detalles copiados — listos para compartir"
-              : "Copied listing details — ready to paste or text"
-          );
-        }).catch(function () {});
+        navigator.share(payload).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          copyText(payload.text, copiedMsg);
+        });
+      } else {
+        copyText(payload.text, copiedMsg);
       }
     }
   });

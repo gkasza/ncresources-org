@@ -61,13 +61,39 @@
     window.gtag("js", new Date());
     window.gtag("config", MEASUREMENT_ID, config);
 
-    if (!document.getElementById("ncr-ga4")) {
+    var loadGtag = function () {
+      if (document.getElementById("ncr-ga4")) return;
       var s = document.createElement("script");
       s.id = "ncr-ga4";
       s.async = true;
       s.src = "https://www.googletagmanager.com/gtag/js?id=" + MEASUREMENT_ID;
       document.head.appendChild(s);
+    };
+
+    var scheduleGtag = function () {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(loadGtag, { timeout: 2500 });
+      } else {
+        window.setTimeout(loadGtag, 1500);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleGtag();
+    } else {
+      window.addEventListener("load", scheduleGtag, { once: true });
     }
+  }
+
+  var registerServiceWorker = function () {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    }
+  };
+  if (document.readyState === "complete") {
+    registerServiceWorker();
+  } else {
+    window.addEventListener("load", registerServiceWorker, { once: true });
   }
 
   function hotlineName(tel) {
@@ -145,7 +171,12 @@
       var card = link.closest(".card");
       if (card) {
         var domain = safeDomain(href);
-        if (domain.indexOf("maps.apple.com") !== -1 || domain.indexOf("maps.google.com") !== -1) {
+        var isDirections =
+          (link.dataset && link.dataset.action === "directions") ||
+          href.indexOf("/maps/") !== -1 ||
+          domain.indexOf("maps.apple.com") !== -1 ||
+          domain.indexOf("maps.google.com") !== -1;
+        if (isDirections) {
           window.ncrTrack("resource_directions", {
             county: card.dataset.county || undefined,
             city: card.dataset.city || undefined,

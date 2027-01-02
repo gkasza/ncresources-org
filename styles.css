@@ -28,7 +28,7 @@
 
   --ink: #111827;
   --ink-soft: #3E4C5E;
-  --ink-mute: #64748B;
+  --ink-mute: #4B5563;
 
   --line: #E5DFD3;
   --line-strong: #C9C0AF;
@@ -53,7 +53,6 @@ html {
   scroll-behavior: smooth;
   overflow-x: clip;
   overscroll-behavior-x: none;
-  touch-action: pan-y;
 }
 body {
   margin: 0;
@@ -68,7 +67,6 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: clip;
   overscroll-behavior-x: none;
-  touch-action: pan-y;
   max-width: 100%;
 }
 
@@ -83,7 +81,8 @@ a:hover { color: var(--navy); }
 
 .is-hidden { display: none !important; }
 
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute !important;
   clip: rect(1px, 1px, 1px, 1px);
   clip-path: inset(50%);
@@ -128,7 +127,7 @@ a:hover { color: var(--navy); }
 .urgent-bar-inner {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0.48rem max(1rem, env(safe-area-inset-right, 0px)) 0.48rem max(1rem, env(safe-area-inset-left, 0px));
+  padding: 0.36rem max(1rem, env(safe-area-inset-right, 0px)) 0.36rem max(1rem, env(safe-area-inset-left, 0px));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -163,7 +162,8 @@ a:hover { color: var(--navy); }
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.16);
   text-decoration: none;
-  padding: 0.26rem 0.72rem;
+  padding: 0.35rem 0.78rem;
+  min-height: var(--tap);
   border-radius: 999px;
   font-size: 0.82rem;
   line-height: 1.3;
@@ -299,9 +299,9 @@ a:hover { color: var(--navy); }
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
-  padding: 0.42rem 0.78rem;
+  padding: 0.42rem 0.82rem;
   border-radius: 999px;
-  min-height: 40px;
+  min-height: var(--tap);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -319,21 +319,24 @@ a:hover { color: var(--navy); }
 
 .lang-switch {
   display: inline-flex;
-  background: rgba(255, 255, 255, 0.10);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   border-radius: 999px;
   padding: 2px;
-  backdrop-filter: blur(8px);
 }
 .lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.92);
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 0.35rem 0.65rem;
-  min-height: 34px;
+  padding: 0.35rem 0.72rem;
+  min-width: var(--tap);
+  min-height: var(--tap);
   border-radius: 999px;
   cursor: pointer;
   letter-spacing: 0.04em;
@@ -347,21 +350,20 @@ a:hover { color: var(--navy); }
 .nav-link {
   color: var(--paper);
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
   padding: 0.45rem 0.92rem;
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 600;
-  min-height: 40px;
+  min-height: var(--tap);
   display: inline-flex;
   align-items: center;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.48);
   color: var(--paper);
 }
 
@@ -422,9 +424,8 @@ a:hover { color: var(--navy); }
   max-width: 720px;
 }
 .metric-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 13px;
   padding: 0.65rem 0.9rem;
   display: flex;
@@ -440,7 +441,7 @@ a:hover { color: var(--navy); }
 }
 .metric-card span {
   font-size: 0.76rem;
-  color: rgba(255, 255, 255, 0.74);
+  color: rgba(255, 255, 255, 0.82);
   margin-top: 0.12rem;
 }
 
@@ -719,10 +720,10 @@ body.is-loading .filters-shell::after {
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  padding: 0.42rem 0.85rem;
+  padding: 0.45rem 0.9rem;
   border-radius: 999px;
   cursor: pointer;
-  min-height: 36px;
+  min-height: var(--tap);
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 .tool-btn:hover { background: var(--navy-soft); border-color: var(--navy-mid); }
@@ -1120,6 +1121,12 @@ body.is-loading .filters-shell::after {
   overflow-wrap: break-word;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
+.seo-listings .card,
+#results .card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+  contain: layout style paint;
+}
 .card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-sm);
@@ -1226,8 +1233,10 @@ body.is-loading .filters-shell::after {
 .save-btn {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--tap);
+  height: var(--tap);
+  min-width: var(--tap);
+  min-height: var(--tap);
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--surface-subtle);
@@ -1526,13 +1535,12 @@ body.is-loading .filters-shell::after {
   position: fixed;
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   left: max(1rem, env(safe-area-inset-left, 0px));
-  width: 44px;
-  height: 44px;
+  width: var(--tap);
+  height: var(--tap);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.98);
   color: var(--navy);
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow-sm);
@@ -1747,7 +1755,7 @@ body.is-loading .filters-shell::after {
 }
 .foot-dir-col h3 {
   margin: 0 0 0.65rem;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1843,10 +1851,6 @@ body.is-loading .filters-shell::after {
     display: inline-flex;
     align-items: center;
   }
-  .back-to-top {
-    width: 40px;
-    height: 40px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -1874,19 +1878,20 @@ body.is-loading .filters-shell::after {
     gap: 0.35rem;
   }
   .lang-btn {
-    padding: 0.3rem 0.54rem;
-    min-height: 32px;
-    font-size: 0.76rem;
+    padding: 0.3rem 0.6rem;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    font-size: 0.78rem;
   }
   .nav-link {
-    padding: 0.36rem 0.72rem;
-    font-size: 0.82rem;
-    min-height: 36px;
+    padding: 0.4rem 0.78rem;
+    font-size: 0.84rem;
+    min-height: var(--tap);
   }
   .nav-saved {
-    padding: 0.34rem 0.62rem;
-    font-size: 0.8rem;
-    min-height: 36px;
+    padding: 0.38rem 0.72rem;
+    font-size: 0.82rem;
+    min-height: var(--tap);
   }
   .hero-copy {
     margin-top: 1.45rem;
@@ -1959,7 +1964,10 @@ body.is-loading .filters-shell::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .cat-card:hover, .card:hover, .scenario-card:hover, .mini-spot:hover, .cta:hover, .chip:hover {
+  .cat-card:hover, .card:hover, .scenario-card:hover, .mini-spot:hover, .cta:hover, .chip:hover,
+  .urgent-pill:hover, .floating-saved:hover, .back-to-top:hover, .seo-pill-link:hover, .triage-chip:hover,
+  .spotlight-btn:hover, .load-more-btn:hover, .btn-primary:hover, .start-banner-cta:hover,
+  .guide-callout-cta:hover, .guides-strip-links a:hover, .cat-card:hover .cat-icon, .scenario-card:hover .scenario-arrow {
     transform: none;
   }
 }
@@ -2225,7 +2233,7 @@ body.is-loading .filters-shell::after {
   background: #F4F7FC;
   border: 1px solid #C9D8EE;
   border-left: 4px solid var(--navy);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   padding: 1rem 1.15rem;
   margin: 1rem 0 1.25rem;
 }
@@ -2243,7 +2251,7 @@ body.is-loading .filters-shell::after {
   padding: 0.95rem 1.05rem;
   background: #FDFBF5;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
 }
 .guide-step-num {
   width: 28px;
@@ -2273,7 +2281,7 @@ body.is-loading .filters-shell::after {
   padding: 0.15rem 0.35rem;
   font: inherit;
   font-size: 0.76rem;
-  color: var(--ink-muted, #64748B);
+  color: var(--ink-mute);
   cursor: pointer;
   border-radius: 4px;
   text-decoration: underline;
@@ -2536,6 +2544,7 @@ a.spotlight-btn {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
   margin: 0.9rem 0 1.4rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
@@ -2587,9 +2596,9 @@ a.spotlight-btn {
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
-  padding: 0.42rem 0.85rem;
+  padding: 0.45rem 0.9rem;
   border-radius: 999px;
-  min-height: 36px;
+  min-height: var(--tap);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -2611,14 +2620,14 @@ a.spotlight-btn {
   align-items: center;
   justify-content: center;
   gap: 0.28rem;
-  padding: 0.28rem 0.72rem;
-  min-height: 32px;
+  padding: 0.38rem 0.85rem;
+  min-height: var(--tap);
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface-subtle);
   color: #002868;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -2694,10 +2703,10 @@ a.spotlight-btn {
   border: 1px solid var(--line-strong);
   color: #002868;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 0.34rem 0.68rem;
-  min-height: 32px;
+  padding: 0.42rem 0.78rem;
+  min-height: var(--tap);
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
@@ -3185,43 +3194,6 @@ a.spotlight-btn {
   text-align: center;
 }
 
-/* ---------- Partner Kit Box (about.html) ---------- */
-
-.partner-box {
-  background: #FAF6E8;
-  border: 1.5px solid #DFD2A9;
-  border-left: 5px solid #002868;
-  border-radius: var(--radius);
-  padding: 1.1rem 1.25rem;
-  margin: 1.25rem 0;
-}
-.partner-box h3 {
-  margin: 0 0 0.4rem;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  color: #002868;
-}
-.partner-box p {
-  margin: 0.35rem 0;
-  font-size: 0.92rem;
-}
-.snippet-code {
-  display: block;
-  width: 100%;
-  overflow-x: auto;
-  background: #061529;
-  color: #FAF6E8;
-  border: 1px solid #143B6D;
-  border-radius: var(--radius-sm);
-  padding: 0.8rem 0.95rem;
-  margin: 0.65rem 0 0.5rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
 @media (max-width: 639px) {
   .flyer-sheet {
     padding: 1rem;
@@ -3248,75 +3220,31 @@ a.spotlight-btn {
   }
 }
 
+/* ---------- Print Stylesheet (Social Worker Handout & 1-Page QR Flyers) ---------- */
+
 @media print {
   @page {
     size: letter;
     margin: 0.35in;
   }
+  .urgent-bar, .hero, .filters-shell, .toolbar, .home-discovery,
+  .foot, .expand-toggle, .share-btn, .save-btn, .skip-link,
+  .toast, .floating-saved, .back-to-top, .load-more-wrap, .prose-back,
   .seo-crumbs, .seo-filter-bar, .seo-directory-block, .seo-faq, .seo-share-btn,
   .seo-flag-btn, .report-outdated-btn, .report-picker, .seo-save-btn,
   .home-seo-directory, .guide-callout-card, .guides-strip, .start-banner,
-  .flyer-toolbar, .triage-step, .triage-actions, .triage-header-bar, .triage-toolbar-actions, .triage-save-btn {
-    display: none !important;
-  }
-  .flyer-sheet {
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    font-size: 8.5pt;
-  }
-  .flyer-header {
-    padding-bottom: 4pt;
-    margin-bottom: 5pt;
-  }
-  .flyer-header h1 { font-size: 14pt; }
-  .flyer-header-sub { font-size: 7.8pt; }
-  .flyer-hotlines {
-    padding: 4pt 6pt;
-    margin-bottom: 5pt;
-    font-size: 7.6pt;
-  }
-  .flyer-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5pt 8pt;
-  }
-  .flyer-section {
-    padding: 4pt 6pt;
-  }
-  .flyer-section h2 {
-    font-size: 8pt;
-    margin-bottom: 3pt;
-  }
-  .flyer-item {
-    font-size: 7.6pt;
-    line-height: 1.25;
-    padding: 2pt 0;
-  }
-  .flyer-footer {
-    margin-top: 6pt;
-    padding-top: 5pt;
-  }
-  .flyer-footer-copy { font-size: 7.4pt; line-height: 1.3; }
-  .flyer-qr { width: 0.98in; height: 0.98in; }
-  .quick-table-wrap { overflow: visible; border: 1px solid #888; }
-  .quick-table { min-width: 0; font-size: 9pt; }
-  .quick-table thead th { background: #002868; color: #FFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}
-
-/* ---------- Print Stylesheet (Social Worker Handout Mode) ---------- */
-
-@media print {
-  .urgent-bar, .hero, .filters-shell, .toolbar, .home-discovery,
-  .foot, .expand-toggle, .share-btn, .save-btn, .skip-link,
-  .toast, .floating-saved, .back-to-top, .load-more-wrap {
+  .flyer-toolbar, .triage-step, .triage-actions, .triage-header-bar,
+  .triage-toolbar-actions, .triage-save-btn {
     display: none !important;
   }
   body { background: #FFFFFF; background-image: none; color: #000000; font-size: 10.5pt; }
   main { max-width: 100%; padding: 0; }
+
+  .triage-shell, .prose {
+    margin-top: 0;
+    box-shadow: none;
+    border: none;
+  }
 
   .print-header {
     display: block !important;
@@ -3328,6 +3256,12 @@ a.spotlight-btn {
   .print-header p { margin: 0.2rem 0 0; font-size: 9pt; color: #333; }
 
   .results { display: block; }
+  .seo-listings .card,
+  #results .card,
+  .card {
+    content-visibility: visible;
+    contain: none;
+  }
   .card {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -3362,7 +3296,8 @@ a.spotlight-btn {
     font-size: 10pt;
     min-height: 0;
   }
-  .cta::after {
+  .cta[href^="https://"]::after,
+  .cta[href^="http://"]::after {
     content: " (" attr(href) ")";
     font-weight: 400;
     font-size: 8.5pt;
@@ -3371,11 +3306,56 @@ a.spotlight-btn {
   .cta[href^="tel:"]::after,
   .cta[href*="maps."]::after,
   .cta[href*="/maps/"]::after { content: ""; }
-  .flyer-hotlines {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
   .card-foot { border-top: none; padding-top: 0.2rem; margin-top: 0.25rem; }
   .guide-article { box-shadow: none; border: none; padding: 0; }
   .guide-step, .guide-callout { break-inside: avoid; page-break-inside: avoid; box-shadow: none; }
+
+  .flyer-sheet {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 8.5pt;
+  }
+  .flyer-header {
+    padding-bottom: 4pt;
+    margin-bottom: 5pt;
+  }
+  .flyer-header h1 { font-size: 14pt; }
+  .flyer-header-sub { font-size: 7.8pt; }
+  .flyer-hotlines {
+    padding: 4pt 6pt;
+    margin-bottom: 5pt;
+    font-size: 7.6pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .flyer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5pt 8pt;
+  }
+  .flyer-section {
+    padding: 4pt 6pt;
+  }
+  .flyer-section h2 {
+    font-size: 8pt;
+    margin-bottom: 3pt;
+  }
+  .flyer-item {
+    font-size: 7.6pt;
+    line-height: 1.25;
+    padding: 2pt 0;
+  }
+  .flyer-footer {
+    margin-top: 6pt;
+    padding-top: 5pt;
+  }
+  .flyer-footer-copy { font-size: 7.4pt; line-height: 1.3; }
+  .flyer-qr { width: 0.98in; height: 0.98in; }
+  .quick-table-wrap { overflow: visible; border: 1px solid #888; }
+  .quick-table { min-width: 0; font-size: 9pt; }
+  .quick-table thead th { background: #002868; color: #FFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
